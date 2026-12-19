@@ -1,0 +1,393 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// dub-compat-poc: out-of-line parts of the JUCE-free stand-in (compat/shim/JuceHeader.h).
+// Algorithms follow JUCE 6.0.5 juce_core (ISC licence) where noted; the code is
+// written independently for this project.
+#include "JuceHeader.h"
+
+#include <locale>
+#include <sstream>
+
+#if defined(__SSE__) || defined(__x86_64__) || defined(_M_X64) || defined(_M_AMD64)
+#include <xmmintrin.h>
+#define VCOMPAT_SHIM_X86 1
+#elif defined(__aarch64__) || defined(_M_ARM64)
+#define VCOMPAT_SHIM_AARCH64 1
+#endif
+
+namespace vcompat_shim {
+
+  namespace {
+    // CharacterFunctions::isWhitespace (char) in JUCE 6.0.5.
+    bool isWhitespace(char c) noexcept {
+      return c == ' ' || (c >= 9 && c <= 13);
+    }
+
+    char asciiLower(char c) noexcept {
+      return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+    }
+
+    bool equalAt(const std::string& text, size_t pos, const std::string& sub, bool ignoreCase) noexcept {
+      for (size_t i = 0; i < sub.size(); ++i) {
+        char a = text[pos + i], b = sub[i];
+        if (ignoreCase ? asciiLower(a) != asciiLower(b) : a != b)
+          return false;
+      }
+      return true;
+    }
+  } // namespace
+
+  // ---------------------------------------------------------------- String
+
+  String String::trim() const {
+    size_t start = 0, end = text_.size();
+    while (start < end && isWhitespace(text_[start]))
+      ++start;
+    while (end > start && isWhitespace(text_[end - 1]))
+      --end;
+    return String(text_.substr(start, end - start));
+  }
+
+  String String::toLowerCase() const {
+    // JUCE lower-cases every Unicode letter; only ASCII letters are changed here.
+    std::string lowered = text_;
+    for (char& c : lowered)
+      c = asciiLower(c);
+    return String(std::move(lowered));
+  }
+
+  int String::getIntValue() const noexcept {
+    // CharacterFunctions::getIntValue: skip whitespace, optional '-', then digits.
+    // Accumulates in unsigned arithmetic (wraps like JUCE); '+' is not accepted.
+    size_t i = 0;
+    while (i < text_.size() && isWhitespace(text_[i]))
+      ++i;
+    bool negative = i < text_.size() && text_[i] == '-';
+    if (negative)
+      ++i;
+    unsigned int value = 0;
+    for (; i < text_.size() && text_[i] >= '0' && text_[i] <= '9'; ++i)
+      value = value * 10u + static_cast<unsigned int>(text_[i] - '0');
+    if (negative)
+      value = 0u - value;
+    int result;
+    std::memcpy(&result, &value, sizeof(result));
+    return result;
+  }
+
+  double String::getDoubleValue() const {
+    // CharacterFunctions::readDoubleValue: skip whitespace, optional sign, "nan"/"inf",
+    // then the longest [digits][.digits][(e|E)[sign]digits] prefix parsed in the C
+    // locale (JUCE uses strtold_l with the "C" locale). No digits gives 0.
+    size_t i = 0;
+    const size_t n = text_.size();
+    while (i < n && isWhitespace(text_[i]))
+      ++i;
+    std::string number;
+    if (i < n && (text_[i] == '-' || text_[i] == '+')) {
+      if (text_[i] == '-')
+        number += '-';
+      ++i;
+    }
+    auto lowerAt = [&](size_t k) { return k < n ? asciiLower(text_[k]) : '\0'; };
+    if (lowerAt(i) == 'n' && lowerAt(i + 1) == 'a' && lowerAt(i + 2) == 'n')
+      return std::numeric_limits<double>::quiet_NaN();
+    if (lowerAt(i) == 'i' && lowerAt(i + 1) == 'n' && lowerAt(i + 2) == 'f')
+      return number == "-" ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity();
+
+    bool digits = false;
+    while (i < n && text_[i] >= '0' && text_[i] <= '9') { number += text_[i++]; digits = true; }
+    if (i < n && text_[i] == '.') {
+      number += text_[i++];
+      while (i < n && text_[i] >= '0' && text_[i] <= '9') { number += text_[i++]; digits = true; }
+    }
+    if (!digits)
+      return 0.0;
+    if (i < n && (text_[i] == 'e' || text_[i] == 'E')) {
+      size_t k = i + 1;
+      std::string exponent = "e";
+      if (k < n && (text_[k] == '-' || text_[k] == '+'))
+        exponent += text_[k++];
+      bool exponentDigits = false;
+      while (k < n && text_[k] >= '0' && text_[k] <= '9') { exponent += text_[k++]; exponentDigits = true; }
+      if (exponentDigits)
+        number += exponent;
+    }
+    std::istringstream stream(number);
+    stream.imbue(std::locale::classic());
+    double value = 0.0;
+    stream >> value;
+    return stream.fail() ? 0.0 : value;
+  }
+
+  bool String::containsOnly(const String& chars) const noexcept {
+    for (char c : text_) {
+      if (chars.text_.find(c) == std::string::npos)
+        return false;
+    }
+    return true;
+  }
+
+  int String::indexOf(const String& sub, bool ignoreCase) const noexcept {
+    const std::string& s = sub.text_;
+    if (s.size() > text_.size())
+      return -1;
+    for (size_t pos = 0; pos + s.size() <= text_.size(); ++pos) {
+      if (equalAt(text_, pos, s, ignoreCase))
+        return static_cast<int>(pos);
+    }
+    return -1;
+  }
+
+  int String::lastIndexOf(const String& sub, bool ignoreCase) const noexcept {
+    const std::string& s = sub.text_;
+    if (s.empty() || s.size() > text_.size())
+      return -1;  // JUCE's lastIndexOf returns -1 for an empty substring
+    for (size_t pos = text_.size() - s.size() + 1; pos-- > 0;) {
+      if (equalAt(text_, pos, s, ignoreCase))
+        return static_cast<int>(pos);
+    }
+    return -1;
+  }
+
+  String String::upToFirstOccurrenceOf(const String& sub, bool includeSubString, bool ignoreCase) const {
+    int i = indexOf(sub, ignoreCase);
+    if (i < 0)
+      return *this;
+    return substring(0, includeSubString ? i + sub.length() : i);
+  }
+
+  String String::upToLastOccurrenceOf(const String& sub, bool includeSubString, bool ignoreCase) const {
+    int i = lastIndexOf(sub, ignoreCase);
+    if (i < 0)
+      return *this;
+    return substring(0, includeSubString ? i + sub.length() : i);
+  }
+
+  String String::fromFirstOccurrenceOf(const String& sub, bool includeSubString, bool ignoreCase) const {
+    int i = indexOf(sub, ignoreCase);
+    if (i < 0)
+      return String();
+    return substring(includeSubString ? i : i + sub.length());
+  }
+
+  String String::fromLastOccurrenceOf(const String& sub, bool includeSubString, bool ignoreCase) const {
+    int i = lastIndexOf(sub, ignoreCase);
+    if (i < 0)
+      return *this;
+    return substring(includeSubString ? i : i + sub.length());
+  }
+
+  String String::substring(int start) const {
+    if (start <= 0)
+      return *this;
+    if (static_cast<size_t>(start) >= text_.size())
+      return String();
+    return String(text_.substr(static_cast<size_t>(start)));
+  }
+
+  String String::substring(int start, int end) const {
+    if (start < 0)
+      start = 0;
+    if (end <= start)
+      return String();
+    if (static_cast<size_t>(start) >= text_.size())
+      return String();
+    size_t stop = std::min(static_cast<size_t>(end), text_.size());
+    return String(text_.substr(static_cast<size_t>(start), stop - static_cast<size_t>(start)));
+  }
+
+  String String::removeCharacters(const String& charactersToRemove) const {
+    std::string kept;
+    kept.reserve(text_.size());
+    for (char c : text_) {
+      if (charactersToRemove.text_.find(c) == std::string::npos)
+        kept += c;
+    }
+    return String(std::move(kept));
+  }
+
+  // ----------------------------------------------------------- StringArray
+
+  int StringArray::addTokens(const String& text, bool preserveQuotedStrings) {
+    return addTokens(text, String(" \n\r\t"), String(preserveQuotedStrings ? "\"" : ""));
+  }
+
+  int StringArray::addTokens(const String& text, const String& breakCharacters, const String& quoteCharacters) {
+    // StringArray::addTokens + CharacterFunctions::findEndOfToken in JUCE 6.0.5.
+    const std::string& in = text.toStdString();
+    const std::string& breaks = breakCharacters.toStdString();
+    const std::string& quotes = quoteCharacters.toStdString();
+    if (in.empty())
+      return 0;
+    int num = 0;
+    size_t start = 0;
+    for (;;) {
+      char currentQuote = 0;
+      size_t end = start;
+      for (; end < in.size(); ++end) {
+        char c = in[end];
+        if (currentQuote == 0 && breaks.find(c) != std::string::npos)
+          break;
+        if (quotes.find(c) != std::string::npos) {
+          if (currentQuote == 0)
+            currentQuote = c;
+          else if (currentQuote == c)
+            currentQuote = 0;
+        }
+      }
+      strings_.push_back(String(in.substr(start, end - start)));
+      ++num;
+      if (end >= in.size())
+        break;
+      start = end + 1;
+    }
+    return num;
+  }
+
+  String StringArray::operator[](int index) const {
+    if (index < 0 || index >= size())
+      return String();
+    return strings_[static_cast<size_t>(index)];
+  }
+
+  // ------------------------------------------------------------------ File
+
+  String File::getFileExtension() const {
+    const std::string& p = path_.toStdString();
+    size_t dot = p.rfind('.');
+    size_t slash = p.rfind('/');
+    if (dot != std::string::npos && (slash == std::string::npos || dot > slash))
+      return String(p.substr(dot));
+    return String();
+  }
+
+  String File::getFileNameWithoutExtension() const {
+    const std::string& p = path_.toStdString();
+    size_t slash = p.rfind('/');
+    size_t nameStart = slash == std::string::npos ? 0 : slash + 1;
+    size_t dot = p.rfind('.');
+    if (dot != std::string::npos && dot > nameStart)
+      return String(p.substr(nameStart, dot - nameStart));
+    return String(p.substr(nameStart));
+  }
+
+  // ---------------------------------------------------- MemoryOutputStream
+
+  bool MemoryOutputStream::write(const void* data, size_t numBytes) {
+    if (numBytes == 0)
+      return true;
+    if (size_ + numBytes > storage_.size())
+      storage_.resize(size_ + numBytes, 0);
+    std::memcpy(storage_.data() + size_, data, numBytes);
+    size_ += numBytes;
+    return true;
+  }
+
+  // ---------------------------------------------------------------- Base64
+
+  bool Base64::convertFromBase64(MemoryOutputStream& binaryOutput, const String& base64TextInput) {
+    // Base64::convertFromBase64 in JUCE 6.0.5. The text ends at the first NUL, as a
+    // C string does in JUCE.
+    const std::string& s = base64TextInput.toStdString();
+    const size_t n = s.size();
+    size_t pos = 0;
+    auto atEnd = [&](size_t k) { return k >= n || s[k] == '\0'; };
+
+    while (!atEnd(pos)) {
+      uint8_t data[4];
+      for (int i = 0; i < 4; ++i) {
+        uint32_t c = atEnd(pos) ? 0u : static_cast<unsigned char>(s[pos]);
+        ++pos;
+        if (c >= 'A' && c <= 'Z')         c -= 'A';
+        else if (c >= 'a' && c <= 'z')    c = c - 'a' + 26;
+        else if (c >= '0' && c <= '9')    c = c - '0' + 52;
+        else if (c == '+')                c = 62;
+        else if (c == '/')                c = 63;
+        else if (c == '=')                { c = 64; if (i <= 1) return false; }
+        else                              return false;
+        data[i] = static_cast<uint8_t>(c);
+      }
+
+      binaryOutput.writeByte(static_cast<char>((data[0] << 2) | (data[1] >> 4)));
+      if (data[2] < 64) {
+        binaryOutput.writeByte(static_cast<char>((data[1] << 4) | (data[2] >> 2)));
+        if (data[3] < 64)
+          binaryOutput.writeByte(static_cast<char>((data[2] << 6) | data[3]));
+      }
+    }
+    return true;
+  }
+
+  String Base64::toBase64(const void* sourceData, size_t sourceDataSize) {
+    static const char lookup[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    const uint8_t* source = static_cast<const uint8_t*>(sourceData);
+    std::string out;
+    out.reserve((sourceDataSize + 2) / 3 * 4);
+    while (sourceDataSize > 0) {
+      uint8_t byte0 = *source++;
+      out += lookup[(byte0 & 0xfcu) >> 2];
+      uint32_t bits = (byte0 & 0x03u) << 4;
+      if (sourceDataSize > 1) {
+        uint8_t byte1 = *source++;
+        out += lookup[bits | ((byte1 & 0xf0u) >> 4)];
+        bits = (byte1 & 0x0fu) << 2;
+        if (sourceDataSize > 2) {
+          uint8_t byte2 = *source++;
+          out += lookup[bits | ((byte2 & 0xc0u) >> 6)];
+          out += lookup[byte2 & 0x3fu];
+          sourceDataSize -= 3;
+        }
+        else {
+          out += lookup[bits];
+          out += '=';
+          sourceDataSize = 0;
+        }
+      }
+      else {
+        out += lookup[bits];
+        out += "==";
+        sourceDataSize = 0;
+      }
+    }
+    return String(std::move(out));
+  }
+
+  // ------------------------------------------------- FloatVectorOperations
+
+  intptr_t FloatVectorOperations::getFpStatusRegister() noexcept {
+#if VCOMPAT_SHIM_X86
+    return static_cast<intptr_t>(_mm_getcsr());
+#elif VCOMPAT_SHIM_AARCH64
+    uint64_t fpcr;
+    asm volatile("mrs %0, fpcr" : "=r"(fpcr));
+    return static_cast<intptr_t>(fpcr);
+#else
+    return 0;
+#endif
+  }
+
+  void FloatVectorOperations::setFpStatusRegister(intptr_t value) noexcept {
+#if VCOMPAT_SHIM_X86
+    _mm_setcsr(static_cast<unsigned int>(value));
+#elif VCOMPAT_SHIM_AARCH64
+    uint64_t fpcr = static_cast<uint64_t>(value);
+    asm volatile("msr fpcr, %0" : : "r"(fpcr));
+#else
+    (void)value;
+#endif
+  }
+
+  void FloatVectorOperations::disableDenormalisedNumberSupport(bool shouldDisable) noexcept {
+#if VCOMPAT_SHIM_X86
+    constexpr intptr_t mask = 0x8040;            // FTZ (bit 15) | DAZ (bit 6)
+#elif VCOMPAT_SHIM_AARCH64
+    constexpr intptr_t mask = intptr_t(1) << 24; // FZ
+#else
+    constexpr intptr_t mask = 0;
+#endif
+    if (mask != 0)
+      setFpStatusRegister((getFpStatusRegister() & ~mask) | (shouldDisable ? mask : 0));
+  }
+
+} // namespace vcompat_shim

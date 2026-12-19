@@ -1,0 +1,41 @@
+dub-compat-poc local patch 0002-atomic-seed
+Upstream: src/synthesis/framework/utils.h line 49, utils.cpp line 26 (Vital 1.0.6, commit 636ca0e)
+Reason: RandomGenerator::next_seed_ was a plain static int incremented by every
+  RandomGenerator constructor (voice clones included): a data race when two
+  threads construct engines at once (handoff A6, R8). std::atomic<int> gives the
+  same sequence of seeds when construction is single-threaded, and well-defined
+  wrap-around on overflow. Making seeds history-independent for tests
+  (resetSeedCounterForTesting) is later work (milestone P6).
+Test: builds (engine_link_smoke). Race-freedom is T-TSAN (milestone P5, not run yet).
+--- a/src/synthesis/framework/utils.h
++++ b/src/synthesis/framework/utils.h
+@@ -18,6 +18,7 @@
+ 
+ #include "common.h"
+ 
++#include <atomic>
+ #include <cmath>
+ #include <complex>
+ #include <cstdlib>
+@@ -46,7 +47,9 @@
+ 
+     class RandomGenerator {
+       public:
+-        static int next_seed_;
++        // dub-compat-poc patch 0002-atomic-seed: was a plain `static int`, raced when two
++        // threads construct engines at once. Same sequence of values when single-threaded.
++        static std::atomic<int> next_seed_;
+           
+         RandomGenerator(mono_float min, mono_float max) : engine_(next_seed_++), distribution_(min, max) { }
+         RandomGenerator(const RandomGenerator& other) :
+--- a/src/synthesis/framework/utils.cpp
++++ b/src/synthesis/framework/utils.cpp
+@@ -23,7 +23,7 @@
+   constexpr float kComplexPhasePcmScale = 10000.0f;
+ 
+   namespace utils {
+-    int RandomGenerator::next_seed_ = 0;
++    std::atomic<int> RandomGenerator::next_seed_(0);
+ 
+     mono_float encodeOrderToFloat(int* order, int size) {
+       // Max array size you can encode in 32 bits.

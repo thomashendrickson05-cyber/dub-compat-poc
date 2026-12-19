@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Build-isolation checks for milestone P2 (T-BUILD). Needs a Ninja build tree.
+
+Usage: check_build_isolation.py BUILD_DIR
+
+1. No JUCE on any include path: for every compile command in
+   compile_commands.json, every -I / -isystem / -iquote / -idirafter directory
+   (and the compiler's built-in search directories) is searched for juce_*
+   module directories, juce_*.h files, JUCE directories, or a JuceHeader.h other
+   than compat/shim/JuceHeader.h.
+2. Real header dependencies: `ninja -t deps` lists every header each object
+   actually included. Every JuceHeader.h must be compat/shim/JuceHeader.h and no
+   header may come from a JUCE tree.
+3. -ffast-math only in compile commands of upstream sources, never in a link
+   command (handoff R6: crtfastmath.o would change the whole process's FP mode).
+4. The shim directory does not leak: no target outside this repository's
+   upstream/shim/test targets gets compat/shim on its include path. (The
+   compile-time half of this check is tests/build/no_shim_leak.cpp.)
+Exit status is non-zero on any failure.
+"""
+import json
+import os
+import re
+import shlex
+import subprocess
+import sys
+
+BUILD = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else "build")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SHIM = os.path.join(ROOT, "compat", "shim", "JuceHeader.h")
+JUCE_NAME = re.compile(r"^(juce_.*|JUCE)$")
+failures = []
+
+
+def fail(msg):
+    failures.append(msg)
+    print("FAIL", msg)
+
+
+def scan_dir(d, seen):
+    """Return offending paths under an include directory."""
+    bad = []
+    d = os.path.realpath(d)
+    if d in seen or not os.path.isdir(d):
+        return bad
+    seen.add(d)
+    for base, dirs, files in os.walk(d):
+        for name in dirs:
+            if JUCE_NAME.match(name):
+                bad.append(os.path.join(base, name))
+        for name in files:
+            full = os.path.join(base, name)
+            if name.startswith("juce_") and name.endswith(".h"):
+                bad.append(full)
+            if name == "JuceHeader.h" and os.path.realpath(full) != os.path.realpath(SHIM):
+                bad.append(full)
+    return bad
+
+
+# 1. include paths
+with open(os.path.join(BUILD, "compile_commands.json")) as f:
+    commands = json.load(f)
+seen = set()
+shim_users = set()
+include_flags = ("-I", "-isystem", "-iquote", "-idirafter")
+for entry in commands:
+    args = entry.get("arguments") or shlex.split(entry["command"])
+    dirs = []
+    i = 0
+    while i < len(args):
+        a = args[i]
+        for flag in include_flags:
+            if a == flag and i + 1 < len(args):
+                dirs.append(args[i + 1]); i += 1
+                break
+            if a.startswith(flag) and len(a) > len(flag):
+                dirs.append(a[len(flag):])
+                break
+        i += 1
+    for d in dirs:
+        if os.path.realpath(d) == os.path.realpath(os.path.dirname(SHIM)):
+            shim_users.add(os.path.relpath(entry["file"], ROOT))
+        for bad in scan_dir(d, seen):
+            fail(f"JUCE found on include path of {entry['file']}: {bad}")
+compiler = (commands[0].get("arguments") or shlex.split(commands[0]["command"]))[0]
+probe = subprocess.run([compiler, "-x", "c++", "-E", "-v", "-"], input="", capture_output=True, text=True)
+builtin, collecting = [], False
+for line in probe.stderr.splitlines():
+    if line.startswith("#include <...> search starts here"):
+        collecting = True
+        continue
+    if line.startswith("End of search list"):
+        break
+    if collecting:
+        builtin.append(line.strip().split(" (")[0])
+for d in builtin:
+    for bad in scan_dir(d, seen):
+        fail(f"JUCE found in compiler built-in include directory: {bad}")
+print(f"[1] include paths: {len(commands)} compile commands, {len(seen)} directories scanned "
+      f"(including {len(builtin)} built-in), no JUCE" if not failures else "[1] include paths: FAILED")
+
+# 2. actual header dependencies (Ninja deps log)
+deps = subprocess.run(["ninja", "-C", BUILD, "-t", "deps"], capture_output=True, text=True, check=True).stdout
+objects, headers, juceheaders = 0, set(), set()
+for line in deps.splitlines():
+    if line and not line.startswith(" "):
+        objects += 1
+        continue
+    h = line.strip()
+    if not h:
+        continue
+    p = os.path.realpath(os.path.join(BUILD, h))
+    headers.add(p)
+    if os.path.basename(p) == "JuceHeader.h":
+        juceheaders.add(p)
+    if re.search(r"(/JUCE/|/juce_[^/]*/|/juce_[^/]*\.h$)", p):
+        fail(f"object depends on a JUCE header: {p}")
+for p in juceheaders:
+    if p != os.path.realpath(SHIM):
+        fail(f"a JuceHeader.h other than the shim was included: {p}")
+print(f"[2] header deps: {objects} objects, {len(headers)} distinct headers; JuceHeader.h resolved to: "
+      + ", ".join(os.path.relpath(p, ROOT) for p in sorted(juceheaders)))
+
+# 3. -ffast-math placement
+cmds = subprocess.run(["ninja", "-C", BUILD, "-t", "commands"], capture_output=True, text=True, check=True).stdout
+fast_compiles = 0
+for line in cmds.splitlines():
+    if "-ffast-math" not in line:
+        continue
+    is_compile = " -c " in line
+    m = re.search(r" -c (\S+)", line)
+    src = m.group(1) if m else ""
+    if not is_compile:
+        fail(f"-ffast-math in a non-compile (link) command: {line[:200]}")
+    elif "/third_party/vital/src/unity_build/" not in src:
+        fail(f"-ffast-math used for a non-upstream source: {src}")
+    else:
+        fast_compiles += 1
+print(f"[3] -ffast-math: {fast_compiles} compile commands (upstream unity units only), 0 link commands"
+      if fast_compiles else "[3] -ffast-math: not found in any command")
+
+# 4. who sees the shim directory
+allowed = re.compile(r"^(third_party/vital/src/|compat/shim/|tests/unit/)")
+for f in sorted(shim_users):
+    if not allowed.match(f):
+        fail(f"compat/shim is on the include path of an unexpected source: {f}")
+print(f"[4] shim include path used by {len(shim_users)} sources: " + ", ".join(sorted(shim_users)))
+
+print("RESULT:", "FAIL (%d)" % len(failures) if failures else "PASS")
+sys.exit(1 if failures else 0)

@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Milestone P2 tests. Labels: build (T-BUILD and isolation), unit (T-SHIM, patch checks).
+
+set(_test_warnings -Wall -Wextra -Werror)
+
+# Test code is ours and is held to -Werror. The upstream headers it includes are not
+# (their warnings are visible in the vcompat_upstream build log instead), so for test
+# targets ONLY the upstream directories are -isystem. compat/shim stays a normal -I:
+# JuceHeader.h is our code and keeps being checked here.
+add_library(vcompat_test_includes INTERFACE)
+target_include_directories(vcompat_test_includes INTERFACE "${PROJECT_SOURCE_DIR}/compat/shim")
+target_include_directories(vcompat_test_includes SYSTEM INTERFACE ${VCOMPAT_UPSTREAM_INCLUDE_DIRS})
+add_library(vcompat_test_config INTERFACE)
+target_link_libraries(vcompat_test_config INTERFACE vcompat_test_includes)
+target_compile_definitions(vcompat_test_config INTERFACE ${_fft_defs})
+
+# T-SHIM: the JUCE-free stand-in, plus the trimmed upstream LoadSave on top of it.
+add_executable(test_shim unit/test_shim.cpp)
+target_link_libraries(test_shim PRIVATE vcompat_upstream vcompat_test_config)
+target_compile_options(test_shim PRIVATE ${_test_warnings})
+add_test(NAME shim_unit COMMAND test_shim)
+add_test(NAME shim_no_file_access COMMAND ${PROJECT_SOURCE_DIR}/tests/build/check_shim_file_access.sh $<TARGET_FILE:test_shim>)
+set_tests_properties(shim_unit shim_no_file_access PROPERTIES LABELS unit)
+set_tests_properties(shim_no_file_access PROPERTIES SKIP_RETURN_CODE 77)
+
+# Patch 0004 (FFT), both KISS modes. Header-only: these do NOT link the library,
+# so their FFT mode can differ from the library's without breaking the ODR.
+foreach(_mode fixed upstream)
+  add_executable(test_fft_kiss_${_mode} unit/test_fft_patch.cpp)
+  target_link_libraries(test_fft_kiss_${_mode} PRIVATE vcompat_test_includes)
+  if(_mode STREQUAL "fixed")
+    target_compile_definitions(test_fft_kiss_${_mode} PRIVATE VCOMPAT_FFT_KISS_FIXED=1 VCOMPAT_FFT_FORCE_KISS=1)
+  else()
+    target_compile_definitions(test_fft_kiss_${_mode} PRIVATE VCOMPAT_FFT_KISS_FIXED=0 VCOMPAT_FFT_FORCE_KISS=1)
+  endif()
+  target_compile_options(test_fft_kiss_${_mode} PRIVATE ${_test_warnings})
+  find_package(Threads REQUIRED)
+  target_link_libraries(test_fft_kiss_${_mode} PRIVATE Threads::Threads)
+  add_test(NAME fft_patch_kiss_${_mode} COMMAND test_fft_kiss_${_mode})
+  set_tests_properties(fft_patch_kiss_${_mode} PROPERTIES LABELS unit)
+endforeach()
+
+# T-BUILD: link + smoke (the closure is complete enough to link and run one block).
+add_executable(test_engine_link_smoke unit/test_engine_link_smoke.cpp)
+target_link_libraries(test_engine_link_smoke PRIVATE vcompat_upstream vcompat_test_config)
+target_compile_options(test_engine_link_smoke PRIVATE ${_test_warnings})
+add_test(NAME engine_link_smoke COMMAND test_engine_link_smoke)
+
+# Consumer view: linking vcompat_upstream alone must not expose the shim (compile-time check).
+add_executable(test_no_shim_leak build/no_shim_leak.cpp)
+target_link_libraries(test_no_shim_leak PRIVATE vcompat_upstream)
+target_compile_options(test_no_shim_leak PRIVATE ${_test_warnings})
+add_test(NAME no_shim_leak COMMAND test_no_shim_leak)
+
+add_test(NAME verify_upstream COMMAND ${PROJECT_SOURCE_DIR}/tools/scripts/verify_upstream.sh)
+add_test(NAME verify_upstream_negative COMMAND ${PROJECT_SOURCE_DIR}/tests/build/verifier_negative_test.sh)
+add_test(NAME symbol_scan COMMAND ${PROJECT_SOURCE_DIR}/tools/scripts/scan_symbols.sh ${PROJECT_BINARY_DIR})
+set_tests_properties(engine_link_smoke no_shim_leak verify_upstream verify_upstream_negative symbol_scan
+                     PROPERTIES LABELS build)
+if(CMAKE_GENERATOR STREQUAL "Ninja")
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME build_isolation COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/scripts/check_build_isolation.py ${PROJECT_BINARY_DIR})
+  set_tests_properties(build_isolation PROPERTIES LABELS build)
+endif()

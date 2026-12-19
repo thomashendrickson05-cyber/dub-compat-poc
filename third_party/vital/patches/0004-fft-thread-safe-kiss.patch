@@ -1,0 +1,125 @@
+dub-compat-poc local patch 0004-fft-thread-safe-kiss
+Upstream: src/common/fourier_transform.h lines 80, 121-171, 177 (Vital 1.0.6, commit 636ca0e)
+Reason: (1) The KISS branch keeps mutable scratch (buffer_) in FourierTransform and
+  FFT<bits>::transform() returns one process-wide instance, used by wavetable
+  rendering on any loader thread: a data race (handoff R2). For the KISS branch the
+  singleton becomes thread_local (one instance and scratch per thread). It is not
+  made thread-local scratch inside the transform, because per-oscillator
+  transforms run on audio threads and must not allocate there.
+  (2) VCOMPAT_FFT_KISS_FIXED=1 makes the KISS branch follow the vDSP branch's
+  contract: forward keeps the Nyquist bin in data[size_] (upstream overwrites it
+  with data[1] = Im(DC) = 0) and leaves data[size_+2 .. 2*size_) untouched;
+  inverse reads only data[0], data[size_] and bins 1 .. size_/2-1 (upstream also
+  reads data[size_+2 ..), which spectral-morph buffers leave filled with wrapped
+  time samples, and counts the Nyquist bin twice). VCOMPAT_FFT_KISS_FIXED=0 keeps
+  the upstream arithmetic unchanged so it stays measurable.
+  (3) VCOMPAT_FFT_FORCE_KISS=1 selects the KISS branch on Apple too (for
+  cross-architecture comparisons). The vDSP branch itself is untouched.
+Test: fft_patch_kiss_fixed and fft_patch_kiss_upstream (double-precision DFT
+  comparison, packing contract, thread-local instances). Concurrency under TSan is
+  T-TSAN (P5); vDSP comparison is T-FFT on macOS (P9). Neither has run yet.
+--- a/src/common/fourier_transform.h
++++ b/src/common/fourier_transform.h
+@@ -77,7 +77,7 @@
+       JUCE_LEAK_DETECTOR(FourierTransform)
+   };
+ 
+-  #elif __APPLE__
++  #elif __APPLE__ && !VCOMPAT_FFT_FORCE_KISS // dub-compat-poc patch 0004: VCOMPAT_FFT_FORCE_KISS selects KISS on Apple
+   #define VIMAGE_H
+   #include <Accelerate/Accelerate.h>
+ 
+@@ -122,14 +122,65 @@
+ 
+   #include "kissfft/kissfft.h"
+ 
++  // dub-compat-poc patch 0004-fft-thread-safe-kiss:
++  //  * The process-wide FFT<bits> singleton below becomes thread_local for this branch,
++  //    because buffer_ is mutable scratch shared by every caller (data race when two
++  //    loader threads render wavetables at once). Each per-oscillator FourierTransform
++  //    still owns its scratch and is only used by its own engine's audio thread.
++  //  * With VCOMPAT_FFT_KISS_FIXED=1 the packing matches the vDSP branch's contract:
++  //    forward keeps the Nyquist bin in data[size_] (upstream overwrote it with
++  //    data[1] = Im(DC) = 0) and leaves data[size_ + 2 .. 2 * size_) untouched;
++  //    inverse reads only data[0], data[size_] and bins 1 .. size_ / 2 - 1 (upstream
++  //    also read data[size_ + 2 ..) and counted the Nyquist bin twice).
++  //    Without it (VCOMPAT_FFT_KISS_FIXED=0) the upstream arithmetic is unchanged.
++  #define VCOMPAT_FFT_THREAD_LOCAL_SINGLETON 1
++
+   class FourierTransform {
+     public:
+       FourierTransform(size_t bits) : bits_(bits), size_(1 << bits), forward_(size_, false), inverse_(size_, true) {
+         buffer_ = std::make_unique<std::complex<float>[]>(size_);
++  #if VCOMPAT_FFT_KISS_FIXED
++        input_ = std::make_unique<std::complex<float>[]>(size_);
++  #endif
+       }
+ 
+       ~FourierTransform() { }
+ 
++  #if VCOMPAT_FFT_KISS_FIXED
++      void transformRealForward(float* data) {
++        for (size_t i = 0; i < size_; ++i)
++          input_[i] = std::complex<float>(data[i], 0.0f);
++
++        forward_.transform(input_.get(), buffer_.get());
++
++        data[0] = buffer_[0].real();
++        data[1] = 0.0f;
++        for (size_t i = 1; i < size_ / 2; ++i) {
++          data[2 * i] = buffer_[i].real();
++          data[2 * i + 1] = buffer_[i].imag();
++        }
++        data[size_] = buffer_[size_ / 2].real();
++        data[size_ + 1] = 0.0f;
++      }
++
++      void transformRealInverse(float* data) {
++        input_[0] = std::complex<float>(data[0], 0.0f);
++        input_[size_ / 2] = std::complex<float>(data[size_], 0.0f);
++        for (size_t i = 1; i < size_ / 2; ++i) {
++          std::complex<float> bin(data[2 * i], data[2 * i + 1]);
++          input_[i] = bin;
++          input_[size_ - i] = std::conj(bin);
++        }
++
++        inverse_.transform(input_.get(), buffer_.get());
++
++        float multiplier = 1.0f / size_;
++        for (size_t i = 0; i < size_; ++i)
++          data[i] = buffer_[i].real() * multiplier;
++
++        memset(data + size_, 0, size_ * sizeof(float));
++      }
++  #else
+       void transformRealForward(float* data) {
+         for (int i = size_ - 1; i >= 0; --i) {
+           data[2 * i] = data[i];
+@@ -157,11 +208,15 @@
+ 
+         memset(data + size_, 0, size_ * sizeof(float));
+       }
++  #endif
+ 
+     private:
+       size_t bits_;
+       size_t size_;
+       std::unique_ptr<std::complex<float>[]> buffer_;
++  #if VCOMPAT_FFT_KISS_FIXED
++      std::unique_ptr<std::complex<float>[]> input_;
++  #endif
+       kissfft<float> forward_;
+       kissfft<float> inverse_;
+ 
+@@ -174,7 +229,11 @@
+   class FFT {
+     public:
+       static FourierTransform* transform() {
++  #if VCOMPAT_FFT_THREAD_LOCAL_SINGLETON
++        static thread_local FFT<bits> instance; // dub-compat-poc patch 0004: one per thread
++  #else
+         static FFT<bits> instance;
++  #endif
+         return &instance.fourier_transform_;
+       }
+ 

@@ -1,0 +1,84 @@
+# Rules for anyone working in this repository (people and AI agents)
+
+This repository is an isolated proof of concept: a JUCE-free compatibility engine, derived
+from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play imported
+`.vital` presets accurately. It is not a separate synth product.
+
+## Owner's standing restrictions
+
+- Do **not** modify the original `dub-machine` repository.
+- Do **not** integrate the compatibility engine into DUB MACHINE.
+- Do **not** import proprietary presets, artwork, branding, networking or authentication
+  components.
+- Do **not** trigger macOS GitHub Actions workflows.
+- Do **not** begin a milestone without the owner's approval. Approved so far: **P0, P1, P2**.
+  P3 and later are not approved.
+- Keep the JUCE compatibility shim's include paths private (see "Shim isolation" below).
+- Keep the pristine Vital 1.0.6 reference (`third_party/vital/pristine/`) untouched.
+- Do not conceal compiler errors, warnings, failed tests or unresolved issues. Never claim
+  a test passed without real output; paste or link the output in `PROGRESS.md`.
+
+## Naming and licensing
+
+- Never use "Vital", "Vital Audio", "Tytel" or "Matt Tytel" in repository, binary, target,
+  library or product names. Use `vcompat` / "compatibility engine". Attribution in
+  provenance documents, comments and under `third_party/vital/` is fine (and required).
+- The project's own code is **AGPL-3.0-only** (`LICENSE`); start new files with
+  `// SPDX-License-Identifier: AGPL-3.0-only`.
+- Vendored Vital files keep their **GPL-3.0-or-later** headers unchanged. Bundled
+  nlohmann/json (MIT) and KISS FFT (BSD-3-Clause) keep theirs.
+- Never commit factory presets, wavetables, samples, skins, fonts or icons. `.gitignore`
+  blocks the common extensions; `check_allowlist.py` blocks unexpected vendored files.
+- No networking in any shipped target. `scan_symbols.sh` fails on networking symbols.
+- The README must keep the sentence: "This project can read .vital preset files. It is not
+  affiliated with or endorsed by the makers of Vital."
+
+## Vendored upstream code
+
+- Upstream: <https://github.com/mtytel/vital> at `636ca0ef517a4db087a6a08a6a8a5e704e21f836`.
+- Only the files in `third_party/vital/MANIFEST.tsv` may exist there.
+- Change upstream code only through `third_party/vital/patches/NNNN-slug.patch`, each with
+  `Reason:`, `Upstream:` and `Test:` lines in its header. Never hand-edit `pristine/`,
+  `src/` or `third_party/`.
+- `tools/scripts/verify_upstream.sh` must pass before every commit.
+
+## Shim isolation
+
+- `compat/shim/JuceHeader.h` declares everything in `namespace vcompat_shim`, never `juce`.
+- Its directory is added only through the INTERFACE target
+  `vcompat_upstream_private_includes`, which is linked **PRIVATE** and only by targets that
+  compile upstream code or test it. Never link it PUBLIC/INTERFACE, never add
+  `compat/shim` to a global include path, and never `install()` it.
+- `tests/build/no_shim_leak.cpp` and `tools/scripts/check_build_isolation.py` enforce this.
+
+## Build flags
+
+- `-ffast-math` is a compile option of the upstream unity units only. Never put it on a
+  link line (crtfastmath changes the whole process's FP mode); `check_build_isolation.py`
+  fails if it appears there. Our own code (shim, tests) is built without it.
+- Upstream warnings are not silenced: no `-w`, and the upstream include directories are
+  not marked SYSTEM for the library build. Test targets alone see upstream headers as
+  `-isystem`, so `-Werror` applies to our test code only.
+- Our own code builds with `-Wall -Wextra -Werror`.
+
+## Git and CI
+
+- Work on a branch, open a **draft** pull request, never push to `main` directly.
+  (The handoff's `poc/<milestone>-<slug>` branch names are preferred where the tooling
+  allows; the P0-P2 work is on `claude/festive-feynman-hlu4ua` because the session that
+  produced it could only push there. See `docs/DESIGN.md`, deviations.)
+- Linux CI (`.github/workflows/linux.yml`) runs on push and pull request.
+- Any future macOS workflow must be `on: workflow_dispatch` only, and must not be run
+  without the owner's approval.
+
+## Where things are documented
+
+| File | Content |
+|---|---|
+| `README.md` | Plain-language status, build and test commands |
+| `PROGRESS.md` | Milestone log with real command output (newest first) |
+| `SOURCE_PROVENANCE.md` | Where every piece of code came from, with commit hashes |
+| `THIRD_PARTY_LICENSES.md` | Licences of everything vendored or consulted |
+| `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
+| `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
+| `docs/evidence/` | Raw build and test logs for the latest milestone |

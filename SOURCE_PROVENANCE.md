@@ -1,0 +1,72 @@
+# Source provenance
+
+Where every piece of this repository came from. Hashes are git blob SHA-1s
+(`git hash-object`) unless marked sha256. Remote refs were checked with `git ls-remote` on
+2026-12-19 at about 16:42 UTC.
+
+## 1. Vendored code (copied into this repository)
+
+### Vital 1.0.6 engine subset — `third_party/vital/`
+
+| Item | Value |
+|---|---|
+| Upstream | <https://github.com/mtytel/vital> |
+| Commit | `636ca0ef517a4db087a6a08a6a8a5e704e21f836` (HEAD of `main`, unchanged on 2026-12-19) |
+| Author / copyright | Matt Tytel; each file's header is preserved unchanged |
+| Licence | GPL-3.0-or-later (`third_party/vital/LICENSE`, blob `f288702d2fa16d3cdf0035b15a9fcbc552cd88e7`, sha256 `3972dc97…f9b23dde66d6af86c9dfb36986`, identical to Debian's `/usr/share/common-licenses/GPL-3`) |
+| History check | 17 commits; all engine code arrived in `047d5111ff628842b7c8a4fe3d993c9cace5afe5`; `git diff --name-only 047d511 636ca0e` lists only `README.md` |
+| Files | 199, listed with hash and line count in `third_party/vital/MANIFEST.tsv`: 188 engine-closure files (32,526 lines; = handoff Appendix A, 0 mismatches), 2 unity-build files, 7 bundled third-party files, upstream `LICENSE` and `README.md` |
+| Retrieval | `tools/scripts/fetch_upstream.sh` (blobless clone, checkout of the needed paths, copy of manifest files only, blob-hash verification) |
+| Unmodified reference | `third_party/vital/pristine/` (exact bytes; verified by `verify_upstream.sh`) |
+| Local modifications | 5 patches in `third_party/vital/patches/` touching 7 files; see `docs/DESIGN.md` section 5 |
+| Not vendored | GUI, MIDI application code, `synth_base`, `startup`, authentication, networking (Firebase), plug-in wrappers, presets, wavetables, skins, fonts, icons, upstream's bundled JUCE |
+
+Unity-build files (manifest kind `unity`):
+
+| Path | Blob | Lines |
+|---|---|---|
+| `src/unity_build/common.cpp` | `fd8e0dbaa45582d521cce4e277c8ddb74b40cdd0` | 45 |
+| `src/unity_build/synthesis.cpp` | `5af4f8fc29478e35748b0705f27ba9e56e169263` | 82 |
+
+### Libraries bundled inside upstream Vital (copied with it, unchanged)
+
+| Path | What | Version | Licence | Blob |
+|---|---|---|---|---|
+| `third_party/json/json.h` | nlohmann/json (<https://github.com/nlohmann/json>) | 3.1.2 | MIT (notice in the file header) | `6b6655af8a76bbadecbe9d85b7508ed75c75924d` |
+| `third_party/kissfft/kissfft.h` | KISS FFT C++ header (<https://github.com/mborgerding/kissfft>), Mark Borgerding | CHANGELOG top entry 1.3.0 (2012-07-18); file uses SPDX headers, so it is a later snapshot | BSD-3-Clause (`COPYING`, `LICENSES/BSD-3-Clause`) | `4cc922bcfd32d5b49f33ea6c0d4fa06383db4ba8` |
+| `third_party/kissfft/{COPYING,CHANGELOG,README,LICENSES/*}` | KISS FFT licence and documentation files | — | — | see `MANIFEST.tsv` |
+
+The exact upstream KISS FFT commit that Vital copied is not recorded by Vital and was
+not determined.
+
+## 2. Code written for this project
+
+Everything outside `third_party/` was written for this repository and is licensed
+AGPL-3.0-only (`LICENSE`). This includes `compat/shim/`, `tools/`, `cmake/`, `tests/`,
+`CMakeLists.txt`, and the patch files' content (the patches modify GPL-3.0-or-later files,
+which stay GPL-3.0-or-later; the combined work is distributed under AGPL-3.0, as GPLv3
+section 13 permits).
+
+`LICENSE` (AGPL-3.0 text, 661 lines, sha256
+`8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef`) came from
+<https://raw.githubusercontent.com/github/choosealicense.com/gh-pages/_licenses/agpl-3.0.txt>
+with the YAML front matter removed. It was compared word for word with SPDX's
+`AGPL-3.0-only.txt` and differs only in `http`/`https` in URLs.
+
+## 3. Consulted, not copied
+
+These were read to check behaviour or to compare approaches. No code was copied from them
+into this repository.
+
+| Source | Ref | Licence | Used for |
+|---|---|---|---|
+| JUCE 6.0.5 as bundled in Vital (`third_party/JUCE/modules/juce_core/text/juce_String.cpp`, `juce_Base64.cpp/.h`, `juce_core/text/juce_StringArray.cpp`, `juce_core/text/juce_CharacterFunctions.h/.cpp`, `juce_audio_basics/buffers/juce_FloatVectorOperations.cpp`, `juce_core/streams/juce_MemoryOutputStream.cpp`) | mtytel/vital `636ca0e` | ISC for these modules (stated in each file) | Behaviour the shim matches (section 4 of `docs/DESIGN.md`). The shim is written independently. |
+| SUBstation, <https://github.com/OpenMusicStuff/SUBstation> | `master` = `5ac3a0d` | MIT | Compared its JUCE stand-in and patches with ours. Its file-reading stand-in and lenient Base64 decoder were **not** adopted; its "unity common.cpp without application code" idea matches our patch 0005 (written independently). |
+| sloppy-synth, <https://github.com/nfsp-ta/sloppy-synth> | `claude/vital-engine-arm-2f4ebh` = `21a8746`, `main` = `4ad82b2` | (as published there) | Pin check only in P2; it is a planned independent reference build for later milestones. |
+| JUCE 8.0.6, <https://github.com/juce-framework/JUCE> | tag `8.0.6` = `51a8a6d` (lightweight tag) | dual (AGPLv3 / commercial) | Pin check only. Not downloaded; coexistence testing is P7. |
+| DUB MACHINE repository | pin `1670f0a` (from the handoff) | — | **Not checked**: the repository was not accessible from the session that did this work. Not modified. |
+
+## 4. Tools used to produce and check the build (not distributed)
+
+Ubuntu 24.04 container: GCC 13.3.0, Clang 18.1.3, CMake 3.28.3, Ninja 1.11.1, Python 3,
+GNU patch, binutils `nm`, strace.
