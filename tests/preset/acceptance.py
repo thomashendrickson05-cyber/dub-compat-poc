@@ -65,9 +65,15 @@ def main():
     parser.add_argument("cli")
     parser.add_argument("fixtures", type=Path)
     parser.add_argument("--goldens", type=Path)
+    parser.add_argument("--golden-overrides", type=Path)
     parser.add_argument("--generator", type=Path)
     parser.add_argument("--record", action="store_true")
     args = parser.parse_args()
+    assert not (args.record and args.golden_overrides), "recording needs an explicit destination directory"
+    def golden_path(name):
+        if args.golden_overrides and (args.golden_overrides / name).is_file():
+            return args.golden_overrides / name
+        return args.goldens / name
     args.cli = str(Path(args.cli).resolve())
     manifest = json.loads((args.fixtures / "manifest.json").read_text())
     if args.mode == "render":
@@ -126,7 +132,7 @@ def main():
     if args.mode == "upgrade":
         path = args.fixtures / "version_0_x.vital"
         upgraded, data = run(args.cli, "upgrade", path)
-        golden = args.goldens / "version_0_x.upgraded.json"
+        golden = golden_path("version_0_x.upgraded.json")
         if args.record:
             golden.parent.mkdir(parents=True, exist_ok=True)
             golden.write_bytes(data)
@@ -155,7 +161,7 @@ def main():
         assert original == document and path.read_bytes() == original_bytes
         dump, data = run(args.cli, "dump", path)
         independently_check_dump(dump, document, specs, upgraded)
-        golden = args.goldens / (path.stem + ".state.json")
+        golden = golden_path(path.stem + ".state.json")
         if args.record:
             golden.parent.mkdir(parents=True, exist_ok=True)
             golden.write_bytes(data)

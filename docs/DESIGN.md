@@ -119,6 +119,7 @@ Deliberately absent: `jassert` (the closure never uses it), any `juce::` namespa
 | 0003 | `synth_oscillator.cpp` | random phase: float to `uint32_t` through `int64_t` (was UB) | build; codegen probe (`docs/UB_REPORT.md`) | T-UBSAN (P5), T-ARCH (P9) |
 | 0004 | `fourier_transform.h` | KISS: `thread_local` FFT singleton; optional vDSP packing contract; `VCOMPAT_FFT_FORCE_KISS` | `fft_patch_kiss_fixed`, `fft_patch_kiss_upstream` | T-FFT (P9, macOS), T-TSAN (P5) |
 | 0005 | `unity_build/common.cpp` | drop GUI/application `.cpp` includes; include the three engine headers they had supplied | build, CMake coverage check | none |
+| 0006 | `synth_oscillator.cpp` | offset optional modulation buffers only when non-null | P3 valid renders / ASan / UBSan | broader P5 audit |
 
 Every patch header carries `Reason:`, `Upstream:` and `Test:` lines; the full rationale
 is there. `diff -rq pristine/src src` shows exactly these 7 files differing.
@@ -224,9 +225,10 @@ Corrections or additions to the handoff:
 - ARM64 Linux: not built.
 - Windows / MSVC: not built.
 - Coexistence with real JUCE 8.0.6 in one binary (T-JUCE8, P7).
-- Thread-safety (TSan), UB under sanitizers (UBSan/ASan): not run (P5).
-- Any audio comparison with upstream Vital: none yet (P3+). The link smoke test renders
-  128 samples of **silence** only; it proves linking and basic execution, not sound.
+- Thread-safety (TSan) and broad real-time UB audit remain P5. Applicable P3
+  ASan/UBSan construction/render/rejection tests passed (PROGRESS.md).
+- Any audio comparison with upstream Vital: none yet (P3+). The P2 link smoke test renders silence; P3 tests additionally play notes and
+  check finite audio. Neither is a reference sound comparison.
 - The DUB MACHINE pin `1670f0a` (repository not accessible from this session).
 
 ## 10. P3 preset pipeline and public API
@@ -363,3 +365,12 @@ comparisons against a reference synth or proof of audible equivalence.
 Exact bit patterns can also vary with libm/toolchain versions. CI compares reviewed
 platform-specific goldens; unexpected differences fail, with actual states/raw
 values saved for investigation. No tolerance masks a hash mismatch.
+
+Ubuntu exact overrides were independently reviewed from Linux CI diagnostics at
+`652f7d4` (run 50534129972). Only frame hashes of file-source and modifier/Shepard
+fixtures differ from Debian baselines; complete state hashes match the reviewed
+JSON. `tests/CMakeLists.txt` auto-selects `ubuntu-24.04` on that OS and otherwise
+uses the tested `debian-13` baseline; `VCOMPAT_GOLDEN_PROFILE` can select one
+explicitly for reproducibility. This does not make other environments validated.
+Missing overrides fall back to the baseline and still fail on any difference.
+See `docs/evidence/p3/ubuntu-golden-review.json`.

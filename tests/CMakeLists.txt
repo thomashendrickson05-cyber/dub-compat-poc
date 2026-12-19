@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# Milestone P2 tests. Labels: build (T-BUILD and isolation), unit (T-SHIM, patch checks).
+# P2 regressions and P3 acceptance tests.
 
 set(_test_warnings -Wall -Wextra -Werror)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
@@ -12,6 +12,24 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 else()
   set(_golden_compiler clang)
 endif()
+set(VCOMPAT_GOLDEN_PROFILE "auto" CACHE STRING "Exact golden profile: auto | debian-13 | ubuntu-24.04")
+set(_golden_profile "${VCOMPAT_GOLDEN_PROFILE}")
+if(_golden_profile STREQUAL "auto")
+  set(_golden_profile debian-13)
+  if(EXISTS "/etc/os-release")
+    file(READ "/etc/os-release" _os_release)
+    if(_os_release MATCHES "ID=ubuntu\n" AND _os_release MATCHES "VERSION_ID=\"24.04\"")
+      set(_golden_profile ubuntu-24.04)
+    endif()
+  endif()
+endif()
+set(_golden_profile_args)
+if(_golden_profile STREQUAL "ubuntu-24.04")
+  list(APPEND _golden_profile_args --golden-overrides ${CMAKE_CURRENT_SOURCE_DIR}/goldens/ubuntu-24.04/${_golden_compiler})
+elseif(NOT _golden_profile STREQUAL "debian-13")
+  message(FATAL_ERROR "Unrecognized exact golden profile: ${_golden_profile}")
+endif()
+message(STATUS "vcompat: exact golden profile ${_golden_profile}/${_golden_compiler}")
 foreach(_mode validate tier linked render)
   add_test(NAME preset_${_mode} COMMAND ${Python3_EXECUTABLE} -I
     ${CMAKE_CURRENT_SOURCE_DIR}/preset/acceptance.py ${_mode} $<TARGET_FILE:vcompat-preset>
@@ -22,7 +40,7 @@ if(VCOMPAT_FFT_RESOLVED STREQUAL "kiss_fixed")
   foreach(_mode load upgrade)
     add_test(NAME preset_${_mode} COMMAND ${Python3_EXECUTABLE} -I
       ${CMAKE_CURRENT_SOURCE_DIR}/preset/acceptance.py ${_mode} $<TARGET_FILE:vcompat-preset>
-      ${CMAKE_CURRENT_SOURCE_DIR}/fixtures --goldens ${CMAKE_CURRENT_SOURCE_DIR}/goldens/${_golden_compiler})
+      ${CMAKE_CURRENT_SOURCE_DIR}/fixtures --goldens ${CMAKE_CURRENT_SOURCE_DIR}/goldens/${_golden_compiler} ${_golden_profile_args})
     set_tests_properties(preset_${_mode} PROPERTIES LABELS preset TIMEOUT 180)
   endforeach()
   add_test(NAME fixture_reproducibility COMMAND ${Python3_EXECUTABLE} -I
