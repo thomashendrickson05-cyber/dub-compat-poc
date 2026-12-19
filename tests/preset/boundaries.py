@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Exercise safe boundaries and reported compatibility decisions through the CLI."""
 import copy
+import base64
 import json
 from pathlib import Path
 import subprocess
@@ -66,6 +67,20 @@ with tempfile.TemporaryDirectory(prefix="vcompat-boundaries-", dir=Path.cwd()) a
     # Validate a legacy alias even if both names are present (the upgrader replaces it).
     d = copy.deepcopy(base); d["synth_version"] = "0.2.0"; d["settings"]["wave_tables"] = [{}] * 4
     call(d, code="wavetables.too_many", path="/settings/wave_tables")
+    # Verify the upstream mono-sample cap against an actually constructed engine,
+    # including its warning and preservation of the original input file.
+    d = copy.deepcopy(base)
+    length = 1764001
+    d["settings"]["sample"] = {"name": "Original generated long silence", "length": length,
+                                "sample_rate": 48000,
+                                "samples": base64.b64encode(bytes(length * 2)).decode()}
+    _, report = call(d, warning="sample.mono_truncated")
+    assert any(i["code"] == "sample.mono_truncated" and i["path"] == "/settings/sample/length"
+               and i["stage"] == "validate_upgraded" for i in report["issues"])
+    output, _ = call(d, "dump", warning="sample.mono_truncated")
+    assert output["sample"]["length"] == 1764000
+    assert d["settings"]["sample"]["length"] == length
+
     # Byte cap in the linked file-reading CLI, using a sparse 64 MiB + 1 file.
     file = Path(directory) / "oversize.vital"
     with file.open("wb") as stream: stream.truncate(64 * 1024 * 1024 + 1)

@@ -1,5 +1,28 @@
 # Progress log (newest first)
 
+## 2026-12-19 — Resumed final P3 review after usage interruption
+
+Preserved the checkout and all delivery files. Initial tree was clean at
+`c0d686c922469fb476a94685f1e73c8e5e5d633e`, identical to the remote branch.
+Reconfirmed successful push/PR Linux runs **50534647264** and **50534652255**:
+all four GCC/Clang jobs printed `100% tests passed, 0 tests failed out of 22`.
+Receipt: `docs/evidence/p3/ci-c0d686c.json`.
+
+Compared every original P3 requirement with implementation and acceptance evidence;
+see `docs/P3_COMPLETION.md`. One narrow reporting gap remained: upstream truncates
+long mono samples at 1,764,000 frames without a warning. P3 now reports
+`sample.mono_truncated`, retaining the original document. The focused linked test
+uses generated 1,764,001-frame silence and verifies inspection warnings, actual
+built length, and unchanged input. It passes with GCC, Clang, and ASan/UBSan:
+`resume-boundaries-{gcc,clang,sanitize}.log` (22 boundary cases, 0 failures).
+Existing fixtures and exact goldens are unchanged; no full clean builds or old
+suites were restarted locally. CI will run the full matrix on this small follow-up.
+
+Corrected stale P3 status / compile-flag wording in repository AGENTS.md. No
+standing restriction changed. P4, DUB MACHINE, merge, and macOS remain untouched.
+
+
+
 ## 2026-12-19 — P3 implementation and acceptance complete
 
 Scope stopped at P3. No P4 engine host, GUI, DUB MACHINE integration or merge.

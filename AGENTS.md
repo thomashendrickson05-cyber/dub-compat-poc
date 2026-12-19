@@ -12,7 +12,8 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   components.
 - Do **not** trigger macOS GitHub Actions workflows.
 - Do **not** begin a milestone without the owner's approval. Approved so far: **P0, P1, P2, P3**
-  (P3 unfinished, see `HANDOFF.md`). P4 and later are not approved. Never merge the pull request.
+  (P3 implemented, see `HANDOFF.md` and `PROGRESS.md`). P4 and later are not approved.
+  Never merge the pull request.
 - Keep the JUCE compatibility shim's include paths private (see "Shim isolation" below).
 - Keep the pristine Vital 1.0.6 reference (`third_party/vital/pristine/`) untouched.
 - Do not conceal compiler errors, warnings, failed tests or unresolved issues. Never claim
@@ -57,12 +58,14 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 
 ## Build flags
 
-- `-ffast-math` is a compile option of the upstream unity units only. Never put it on a
+- `-ffast-math` is a compile option only of upstream unity units, private engine
+  wrappers in `src/core/engine/`, and the deliberate fast-math boundary test. Never put it on a
   link line (crtfastmath changes the whole process's FP mode); `check_build_isolation.py`
-  fails if it appears there. Our own code (shim, tests) is built without it.
+  fails if it appears there. Safe loader code, the shim and all other tests are
+  built without it; safe loader objects explicitly disable finite-math assumptions and LTO.
 - Upstream warnings are not silenced: no `-w`, and the upstream include directories are
-  not marked SYSTEM for the library build. Test targets alone see upstream headers as
-  `-isystem`, so `-Werror` applies to our test code only.
+  not marked SYSTEM for the upstream unity build. Test targets and private engine
+  wrappers see upstream headers as `-isystem`, so `-Werror` applies to our code.
 - Our own code builds with `-Wall -Wextra -Werror`.
 
 ## Git and CI
@@ -86,4 +89,4 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Complete handoff: state of unfinished P3 work, decisions, exact next steps |
+| `HANDOFF.md` | Current P3 completion state, historical handoff, restrictions and later milestones |

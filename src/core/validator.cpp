@@ -550,6 +550,14 @@ namespace {
       return;
 
     size_t length = static_cast<size_t>(sample->find("length")->asDouble());
+    // Pinned upstream Sample::loadSample(mono) limits the loaded frame count;
+    // report the correction while retaining the complete original document.
+    constexpr size_t kEngineMonoSampleLimit = 1764000;
+    if (!stereo && length > kEngineMonoSampleLimit)
+      c.warning("sample.mono_truncated", childPath(path, "length"),
+                "the mono sample has " + std::to_string(length) +
+                " frames; the 1.0.6 engine loads only the first " +
+                std::to_string(kEngineMonoSampleLimit) + "; the original document is retained");
     // Before 0.3.7 the sample was stored as 32-bit floats; upgrade step 0.3.7 converts
     // it to 16-bit PCM (convertBufferToPcm).
     bool float_format = legacy && versionBefore(options.version, 0, 3, 7);

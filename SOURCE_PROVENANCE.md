@@ -119,3 +119,7 @@ GNU patch, binutils `nm`, strace.
 Patch 0006 was written in P3 after an actual UBSan null-pointer arithmetic report.
 It changes only optional modulation-buffer address formation in the two upstream
 oscillator paths; GPL-3.0-or-later headers remain unchanged.
+
+P3 completion review: the mono-sample truncation warning mirrors the hard cap
+observed in pinned upstream `Sample::loadSample` (`sample_source.cpp`); no upstream
+code was changed. Its regression input is original generated silence.

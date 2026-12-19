@@ -5,6 +5,14 @@
 The original Claude handoff below is historical; sections 6–7 describing unbuilt
 work are superseded by this section and the newest PROGRESS.md entry.
 
+Resumed completion review preserved the clean `c0d686c` checkout and independently
+confirmed both final Linux runs, all four jobs / 22 tests each. A small P3
+follow-up now reports upstream mono sample truncation, with focused GCC/Clang /
+ASan/UBSan proof. Existing fixture/golden data is unchanged. See
+`docs/P3_COMPLETION.md` and the newest PROGRESS.md entry. The previous usage
+interruption prevented the PR description/final report from being delivered;
+those are the remaining administrative closeout steps.
+
 Takeover was verified at `a0f5bf5614de6df5d6e703fcefbd4b0bfc7b2a93` on
 `claude/festive-feynman-hlu4ua`, existing draft PR #1. Continuation checkpoints:
 `59b69a073e6677b4618fda8862765c5ea467a586` (pipeline/fixtures),

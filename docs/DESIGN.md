@@ -286,7 +286,7 @@ for newer 1.x documents this raises tier 3. Missing controls use upstream defaul
 | Wave data | Canonical RFC 4648 Base64; exactly 8,192 decoded bytes; all float32 values finite, magnitude at most 1e6 |
 | File sources | Even PCM byte count, at most 10,000,000 samples; empty normalized audio refused; sample rate 1,000–384,000; enum ranges checked; positive window size 1e-3–1e6, nonnegative start at most 1e8 and derived integer-index bound |
 | File fades / modifiers | Fade in [0,1]; one-sample fade singularity rejected at keyframes and interpolated rendered frames; phase mix and filter shape constrained to [0,1] to prevent chained gain/exponential overflow; other numeric modifier bounds checked before int/exp paths |
-| Sample | 1–10,000,000 frames, rate 1,000–384,000; exact 2 bytes/frame/channel (4 before legacy 0.3.7), strict Base64, legacy floats finite; optional stereo length checked separately |
+| Sample | 1–10,000,000 frames, rate 1,000–384,000; exact 2 bytes/frame/channel (4 before legacy 0.3.7), strict Base64, legacy floats finite; optional stereo length checked separately; mono frames above upstream's 1,764,000 cap produce `sample.mono_truncated` while the original document remains complete |
 | Resources | Sample/file-source estimated peak memory at most 128 MiB: 40 B/sample frame/channel and 16 B/file-source sample; this is an estimate for payload-related allocations, **not** a total process RSS guarantee |
 | Upgraded document | Re-check dimensions, embedded data, numbers and memory; reject newly created fourth wavetable or NaN before construction |
 

@@ -154,6 +154,13 @@ export mirrors upstream; state dumps instead hash actual channel data at offset 
 independently checked in Python. Reference-loader comparison and a decision about
 serialization behavior belong to later work; input sample data is not rewritten.
 
+The upstream mono loader also keeps at most 1,764,000 frames, unlike the stereo
+overload. P3 now emits `sample.mono_truncated` at `/settings/sample/length` for
+this correction. A generated 1,764,001-frame input is tested through the linked
+CLI: inspection warns, the built engine contains exactly 1,764,000 frames, and
+the complete input file remains unchanged. The check passes with both compilers
+and ASan/UBSan. The engine behavior itself is unchanged.
+
 ## F5 follow-up. P3 FP restoration
 
 Builder/catalog/upgrade/default/dump/render operations use an RAII FP guard.
