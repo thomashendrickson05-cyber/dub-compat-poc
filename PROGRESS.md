@@ -1,5 +1,19 @@
 # Progress log (newest first)
 
+## 2026-12-19 — Both identified Intel math runtimes independently verified
+
+The exact 6975P-C profile passed in the GCC push job of run 50541986768. The PR
+job encountered Intel Xeon 6973P-C instead. Its same-runtime c0d686c comparison
+also showed identical complete state and 530,432 raw samples, zero changed
+samples and zero maximum/RMS delta, with exactly the same reviewed variant hash.
+Evidence: `docs/evidence/p3/ci-runtime-comparison-6973.json` (run 50541992183 /
+job 155951724405). Auto-selection now explicitly recognizes only these two
+identified models on Ubuntu/GCC 13; all numeric goldens and exact comparisons are
+unchanged. Other unverified runtime differences still fail. No engine arithmetic
+was changed. Existing work and previous artifacts remain preserved.
+
+
+
 ## 2026-12-19 — Exact GCC CPU/runtime profile verified against c0d686c
 
 The same unchanged follow-up code passed 22/22 in one GCC CI job and failed only

@@ -382,3 +382,8 @@ new hash. The exact CPU-specific override is selected ahead of the OS/compiler
 profile; all other states use the existing exact goldens. See
 `docs/evidence/p3/ci-runtime-comparison.json`. No tolerance or golden autoupdate
 is used, and no cross-CPU bit-identity or reference-sound claim follows.
+
+The same comparison was repeated independently on Intel Xeon 6973P-C: identical
+reference/current raw data and exactly the same variant hashes. The override
+therefore explicitly covers the observed 6973P-C and 6975P-C models, with no
+broader CPU-family assumption. See `ci-runtime-comparison-6973.json`.
