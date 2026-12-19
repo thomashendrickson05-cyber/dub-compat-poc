@@ -17,13 +17,13 @@ integrated into DUB MACHINE yet.
 | P0 | Repository, rules (`AGENTS.md`), licence, documentation, Linux CI | Done |
 | P1 | Import exactly the needed Vital 1.0.6 files, prove they match upstream byte for byte, audit licences | Done |
 | P2 | Compile that engine **without JUCE**, using a small private stand-in | Done: builds and links with GCC 13 and Clang 18 on Linux; 10/10 tests pass |
-| P3 | Preset loading, validation, version upgrade | **In progress, unfinished** (approved; partial code in `src/core/`, not built yet; see `HANDOFF.md`) |
+| P3 | Preset loading, validation, version upgrade | **Implemented; final CI verification in progress** (loader, CLI, 24 original fixtures, validation and finite renders; see `PROGRESS.md`) |
 | P4 and later | Rendering audio, comparing it with Vital, macOS, DUB MACHINE | **Not started** (not approved) |
 
 What P2 proves: the engine code compiles and links with no JUCE at all, no JUCE names
 leak out of the library, and a sound engine can be created and run for one block.
-What it does **not** prove yet: that anything *sounds* right. No preset has been loaded and no
-audio has been compared yet. See `PROGRESS.md` for the full test output and the list of
+P3 now loads generated presets, constructs engines and checks finite nonzero audio.
+No audio has been compared against a reference synth, so sound reproduction is unverified. See `PROGRESS.md` for the full test output and the list of
 what is still unverified.
 
 ## Build and test (Linux)

@@ -1,27 +1,18 @@
-# src/core — P3 preset loader (WORK IN PROGRESS, NOT BUILT)
+# src/core — P3 preset loader
 
-**Status: unfinished.** Nothing in this directory or in `include/vcompat/` is wired into
-CMake yet, so CI does not compile it. Every `.cpp` here passes
-`g++`/`clang++ -std=c++17 -fsyntax-only -Wall -Wextra -Werror -Iinclude -Isrc/core`
-(log: `docs/evidence/p3-wip/syntax-check.log`), but none of it has been linked, run or
-tested. See `HANDOFF.md` (repository root), sections 6 and 7, for the exact state of
-each file and the remaining work.
+Implemented and built as `vcompat_core` (C++17). Public API:
+`include/vcompat/{preset,import_report}.h`. The CLI is `vcompat-preset`.
 
-| File | State |
-|---|---|
-| `float_bits.h` | Done (bit-level finiteness tests; immune to fast-math) |
-| `json_value.h/.cpp` | Done, untested (strict RFC 8259 parser, canonical writer) |
-| `codec.h/.cpp` | Done, untested (strict Base64, SHA-256) |
-| `import_report.cpp` | Done, untested |
-| `version.h/.cpp` | Done, untested |
-| `validator.h/.cpp` | Written, untested; depends on `catalog.h` (not implemented) |
-| `classify.h/.cpp` | Written, untested (tier classifier, 1.x layer, stub-feature warnings) |
-| `catalog.h` | Interface only; implementation `engine/catalog.cpp` not written |
-| `document.h` | Internal `PresetDocument` definition |
-| normalizer, preset reader pipeline | **Not written** |
-| `engine/` (catalog, json bridge, upgrade, builder, dump, default document, render check) | **Not written** (directory empty) |
+The files directly in this directory form the safe half: strict JSON, codecs,
+reports, version classification, validation, normalization, immutable original /
+loadable documents and out-of-line finite checks. They include no upstream,
+nlohmann or shim headers; they explicitly disable fast-math and LTO.
 
-Build rule to implement (see HANDOFF.md 5.3): everything directly in `src/core/` is the
-"safe half", compiled **without** fast-math and without any upstream or nlohmann
-header; `src/core/engine/` is the only part that includes upstream headers and is
-compiled with upstream's flags.
+Only `engine/` sees upstream headers. Its catalog, DOM bridge, legacy conversion,
+fresh-engine builder, actual state dumps, default export and render smoke check
+use upstream's compile definitions and arithmetic flags. Shim paths remain private.
+Every accept/reject or rendered-buffer finite check runs in the safe half.
+
+Read `docs/DESIGN.md` section 10 for ranges, tiers, deviations and the distinction
+between format compatibility, finite rendering and unmeasured sound reproduction.
+`HANDOFF.md` and `PROGRESS.md` record current verification and remaining work.

@@ -3,7 +3,7 @@
 | Component | Where | Licence | Licence text | Status |
 |---|---|---|---|---|
 | This project's own code | outside `third_party/`, except adapted files below | AGPL-3.0-only | `LICENSE` | — |
-| Vital 1.0.6 engine subset (Matt Tytel) | `third_party/vital/src/`, `third_party/vital/pristine/src/` | GPL-3.0-or-later | `third_party/vital/LICENSE`; grant in every file header | Vendored, 5 local patches |
+| Vital 1.0.6 engine subset (Matt Tytel) | `third_party/vital/src/`, `third_party/vital/pristine/src/` | GPL-3.0-or-later | `third_party/vital/LICENSE`; grant in every file header | Vendored, 6 local patches |
 | nlohmann/json 3.1.2 (Niels Lohmann) | `third_party/vital/third_party/json/json.h` | MIT | header of `json.h` | Vendored with Vital, unchanged |
 | KISS FFT (Mark Borgerding) | `third_party/vital/third_party/kissfft/` | BSD-3-Clause | `kissfft/COPYING`, `kissfft/LICENSES/BSD-3-Clause` | Vendored with Vital, unchanged |
 | JUCE 6.0.5 `juce_core`, `juce_audio_basics` (Raw Material Software Limited) | adapted parts in `compat/shim/vcompat_shim.cpp` and `JuceHeader.h` | ISC (for these modules) | verbatim in `compat/shim/vcompat_shim.cpp` and `compat/shim/NOTICE-JUCE-ISC.txt` | **Adapted** (Base64 closely; other members' logic); notice preserved. Corrected after the PR #1 audit: earlier text said "no code copied". |

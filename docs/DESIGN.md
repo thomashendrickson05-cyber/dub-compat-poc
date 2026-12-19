@@ -1,6 +1,7 @@
-# Design notes: milestones P0-P2
+# Design notes: milestones P0-P3
 
-Status: P0, P1 and P2 are implemented. P3 has **not** been started (not approved).
+Status: P0–P2 and the P3 preset pipeline are implemented. Final P3 verification
+and current CI results are recorded in PROGRESS.md; P4 is not started.
 Everything marked "measured" below was run on 2026-12-19 in an Ubuntu 24.04 x86-64
 container with GCC 13.3.0, Clang 18.1.3, CMake 3.28.3 and Ninja 1.11.1; the logs are in
 `docs/evidence/`. Nothing here was run on macOS or ARM64.
@@ -20,7 +21,7 @@ docs/evidence/                 raw logs of the P2 build and test runs
 ```
 
 Build products: `libvcompat_upstream.a` (static, PIC), containing upstream's two unity
-translation units plus the shim objects. No `vcompat_core` yet: that is P3/P4 code.
+translation units plus the shim objects. P3 adds `libvcompat_core.a` and the `vcompat-preset` CLI (section 10).
 
 ## 2. How upstream is compiled
 
@@ -214,7 +215,7 @@ Corrections or additions to the handoff:
 - Under `-ffast-math`, `std::isfinite` compiles to a constant `true` (measured with
   GCC 13 and Clang 18). Inside the engine it is only used in `VITAL_ASSERT` (compiled out
   in Release), but nlohmann/json's overflow and non-finite checks also disappear. This
-  matters for the P3 preset loader (`docs/UB_REPORT.md`, F4). Decision deferred to P3.
+  matters for the P3 preset loader (`docs/UB_REPORT.md`, F4). Resolved for the P3 entry points by the safe parsing/validation boundary (section 10).
 
 ## 9. Not verified (honest list)
 
@@ -227,3 +228,138 @@ Corrections or additions to the handoff:
 - Any audio comparison with upstream Vital: none yet (P3+). The link smoke test renders
   128 samples of **silence** only; it proves linking and basic execution, not sound.
 - The DUB MACHINE pin `1670f0a` (repository not accessible from this session).
+
+## 10. P3 preset pipeline and public API
+
+`vcompat_core` exposes only standard C++ types in `include/vcompat/`. Opaque
+`PresetDocument` and `BuiltEngine` have out-of-line destructors; consumers can use
+`unique_ptr` without engine or shim headers. The only public include directory is
+`include/`. The CLI and public API consumer tests do not see upstream headers.
+
+Pipeline on a loader thread:
+
+```
+original bytes -> size/hash/strict JSON -> top-level validation/classification
+ -> original structural/numeric/payload validation -> legacy or provisional 1.x conversion
+ -> safe finite scan -> full validation again -> clamp/snap controls -> fresh engine
+ -> actual wavetable/spectral/LFO/mapping finite checks -> inspect/dump/smoke render
+```
+
+The original DOM is retained separately and exposed by `originalDocumentJson`.
+The upgraded/normalized copy is separate; no input file is ever rewritten. The
+report records original-byte SHA-256/size/version, tier/reason, conversion checks,
+and every issue with severity, stable code, RFC 6901 path and stage. Unknown keys
+are retained and reported. Unknown modulation endpoints are skipped with warnings;
+for newer 1.x documents this raises tier 3. Missing controls use upstream defaults.
+
+### Safe code versus engine code (audit item 5)
+
+- `src/core/*.cpp`: OBJECT `vcompat_core_safe`, no upstream or nlohmann headers,
+  `-fno-fast-math -fno-finite-math-only -fno-lto -Wall -Wextra -Werror`.
+- `src/core/engine/*.cpp`: OBJECT `vcompat_core_engine`, private upstream/shim
+  definitions matching the engine and fast-math flags. Upstream headers alone use
+  `-isystem` in these wrappers; the upstream unity build retains visible warnings.
+- Direct DOM-to-DOM conversion preserves signed/unsigned/floating number kinds;
+  no untrusted input is parsed with nlohmann. Upstream conversion exceptions are
+  caught, and the returned DOM is checked in safe code before any build.
+- Engine/render checks pass raw buffer bytes to out-of-line integer finite scans
+  in safe code. A sanitizer run demonstrated why a bit test in a fast-math caller
+  is insufficient: finite assumptions can still propagate through it. No acceptance
+  or rendered-buffer decision depends on an inline fast-math finite check.
+- `preset_engine_boundary` deliberately calls these safe functions from fast-math
+  code with NaN/Inf buffers and an upgraded NaN DOM. Linked CLI tests additionally
+  reject literal overflow, float overflow and embedded NaN/Inf. Build isolation
+  checks actual Ninja header dependencies, flags, link commands and public consumers.
+
+### Validation rules and limits
+
+| Area | Rule / protection |
+|---|---|
+| Bytes / JSON | 64 MiB; valid UTF-8; no BOM, duplicate keys, comments, NaN/Infinity; depth 64; 2,000,000 values; double overflow rejected; underflow becomes signed zero |
+| Version / metadata | Strict decimal MAJOR.MINOR.PATCH, four digits per part; required settings object; metadata strings at most 64 KiB |
+| Controls | Numbers only, finite and within float magnitude; legacy numeric settings bounded to 1e7 before int conversions; normalization clamps and rounds indexed values with one warning per correction |
+| Modulations / LFOs | At most 64 connections, 8 LFOs; endpoint strings required; optional mappings checked like LFOs |
+| Line data | 1–100 points; exactly 2N coordinates and N powers; x in [0,1], nondecreasing; y in [-16,16], power in [-50,50]; warnings outside editor y [0,1] / power [-20,20]; matching line-source point counts |
+| Wavetables | At most 3; up to 16 groups, 16 components/group, 257 keyframes/component; ten known component names; unique integer keyframe positions 0–256 |
+| Wave data | Canonical RFC 4648 Base64; exactly 8,192 decoded bytes; all float32 values finite, magnitude at most 1e6 |
+| File sources | Even PCM byte count, at most 10,000,000 samples; empty normalized audio refused; sample rate 1,000–384,000; enum ranges checked; positive window size 1e-3–1e6, nonnegative start at most 1e8 and derived integer-index bound |
+| File fades / modifiers | Fade in [0,1]; one-sample fade singularity rejected at keyframes and interpolated rendered frames; phase mix and filter shape constrained to [0,1] to prevent chained gain/exponential overflow; other numeric modifier bounds checked before int/exp paths |
+| Sample | 1–10,000,000 frames, rate 1,000–384,000; exact 2 bytes/frame/channel (4 before legacy 0.3.7), strict Base64, legacy floats finite; optional stereo length checked separately |
+| Resources | Sample/file-source estimated peak memory at most 128 MiB: 40 B/sample frame/channel and 16 B/file-source sample; this is an estimate for payload-related allocations, **not** a total process RSS guarantee |
+| Upgraded document | Re-check dimensions, embedded data, numbers and memory; reject newly created fourth wavetable or NaN before construction |
+
+The file cap also bounds total embedded Base64 text. Both legacy wavetable keys are
+validated because an old upgrader can replace the modern key with its legacy alias.
+Missing historical settings can make the upstream upgrader throw; this is a clean
+`upgrade.failed` rejection, not an attempt to invent historical defaults.
+
+### Compatibility tiers (format assessment, not measured sound fidelity)
+
+| Tier | Accepted behavior |
+|---|---|
+| 1 | 1.0.x or older, with upstream legacy upgrade where needed; 1.0.7+ patch releases reported as newer patches |
+| 2 | 1.5/1.6 with only supported 1.0.6 features and provisional conversion rules |
+| 3 | Other 1.x, unsupported unison/spectral choices, non-default 1.6 additions or unknown modulation endpoints: approximated/skipped with explicit warnings |
+| 4 | 2.0+ refused |
+
+Retail 1.5/1.6 rules are **provisional**, inherited from SLOPPY observations, not
+independently verified against retail. Every such import emits
+`version.provisional_rules`. Renumbered unison 5–11 maps down one; new 4 approximates
+3, new 12 resets 0; unsupported choices reset to defaults and raise tier 3. Known
+1.6 additions remain in the document, with aggregate warnings and extra warnings
+when non-default. No conversion or sound equivalence is certified.
+
+Unsupported legacy wavetable formats below 0.3.9, Line Source formats below 0.7.7,
+and wavetable formats 2.0+ are refused explicitly. Formant vocal-tract style is an
+upstream stub and warns. Cubic interpolation for non-Wave-Source components is an
+upstream no-op and warns; values remain intact.
+
+### Construction, dump and render semantics
+
+Construction holds a process-wide mutex shared with catalog and legacy conversions.
+A fresh tuning/engine/three creators are initialized; sample rate and modulation
+switches are set before loading. Controls/defaults and mod wheel follow upstream;
+modulations connect directly, in slot order, while the engine is not live. The
+self-destination case is skipped and reported. Sample, wavetables, LFOs, oversampling
+and all-sounds-off follow. No engine swap, host or audio-thread allocation policy
+is implemented here.
+
+Canonical dumps read actual engine controls, all 64 slots/amounts/mappings, eight
+LFO shapes, each wavetable frame's little-endian float32 SHA-256, and actual sample
+metadata and float32 channel hashes. `dump-waves` additionally exposes frame values
+for numerical diagnostics. Sample hashes deliberately avoid upstream
+`Sample::stateToJson`, which serializes its four leading guard values and omits
+four trailing samples; default-document mirrors that serializer for a fresh engine.
+
+`render-check` is a bounded smoke check: note 60, 0.1 seconds plus 0.05 seconds tail,
+128-frame blocks, finite check before measuring peak/RMS. The public helper accepts
+other bounded notes/durations. RAII restores FP state even if a call throws. No WAV,
+MIDI host, sound comparison or real-time safety claim is part of P3.
+
+### New deviations and test evidence
+
+P3 intentionally adds control clamping/index snapping, missing-sample fallback with
+warning, strict parser/Base64 policies, unsupported legacy refusals and the
+`default-document` fixture bootstrap tool. Each differs from an unchecked upstream
+load and is reported/documented. Original generated fixtures cover all ten wavetable
+component types; strict golden and resource tests live in `tests/preset/`.
+
+The sample seed counter, allocations (A1–A5), spin waits, real host FP restoration,
+concurrency/TSan, deterministic seeds (P6), x86/NEON and vDSP/KISS differences remain
+for the later milestones. macOS, ARM64, Windows and JUCE 8 coexistence are untested.
+No audio has been compared against the original synth.
+
+### Compiler comparison measured in P3
+
+On Debian 13 / glibc 2.41, GCC 14.2 versus Clang 19.1.7: 22 of 25 golden files
+are byte-identical. Only generated wavetable data differs. `dump-waves` values
+were independently re-packed as little-endian float32 and every stored frame hash
+verified with Python hashlib. Maximum absolute wavetable deltas: custom
+1.1920928955078125e-7, file-source 8.344650268554688e-7, modifiers/Shepard
+3.376323729753494e-5. Full counts and RMS deltas:
+`docs/evidence/p3/compiler-comparison.json`. These are compiler diagnostics, not
+comparisons against a reference synth or proof of audible equivalence.
+
+Exact bit patterns can also vary with libm/toolchain versions. CI compares reviewed
+platform-specific goldens; unexpected differences fail, with actual states/raw
+values saved for investigation. No tolerance masks a hash mismatch.

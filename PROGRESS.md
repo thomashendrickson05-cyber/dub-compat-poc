@@ -26,12 +26,14 @@ The first ASan/UBSan run failed 3/5 selected tests. Full evidence retained in
   `docs/evidence/p3/ctest-sanitize-2.log`.
 
 Expanded to 24 valid fixtures (all ten wavetable component types) and 82 malformed
-fixtures. Added 21 linked boundary decisions, interpolated fade singularity checks,
+fixtures. Added 20 linked boundary decisions, interpolated fade singularity checks,
 strict future wavetable refusal, unsupported cubic modifier warnings, and corrected
 classification of fractional unknown indexed choices and unknown modulation endpoints.
 `dump-waves` exports diagnostic wavetable values so CI hash differences can be
-measured without weakening exact golden tests. The full expanded sanitizer run,
-clean final builds, Ubuntu golden investigation and final documentation are pending.
+measured without weakening exact golden tests. The expanded ASan/UBSan run passed **8/8** selected tests, including all 24
+valid-fixture renders and all 82 malformed rejections. See
+`docs/evidence/p3/ctest-sanitize-final.log`. Clean final builds are running.
+Ubuntu exact golden investigation and final documentation remain pending.
 
 ## 2026-12-19 — Codex P3 implementation checkpoint (acceptance expansion in progress)
 

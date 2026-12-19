@@ -1,7 +1,7 @@
-# Undefined behaviour and floating-point report (initial, P2)
+# Undefined behaviour and floating-point report (P2–P3)
 
-Scope: what was measured or read while making the upstream closure build in P2. The
-sanitizer runs (UBSan, ASan, TSan) are milestone P5 and **have not been run**.
+Scope: what was measured or read while making the upstream closure build in P2. P3 ran applicable ASan/UBSan parser, construction and rendering tests (results
+below). Full real-time/concurrency/TSan coverage remains P5.
 Environment: Ubuntu 24.04 x86-64, GCC 13.3.0, Clang 18.1.3.
 
 ## F1. Random-phase float to `uint32_t` conversion (fixed by patch 0003)
@@ -49,7 +49,7 @@ has a mutable scratch buffer. Patch 0004 makes the instance `thread_local` on th
 branch. `fft_patch_kiss_fixed` checks that another thread gets a different instance.
 TSan proof is P5. The vDSP branch is untouched and has not been examined under TSan.
 
-## F4. `-ffast-math` removes `std::isfinite` / NaN checks (open; P3 decision)
+## F4. `-ffast-math` removes finite checks (P3 boundary implemented)
 
 Upstream is built with `-ffast-math`, and so is this project's copy of it, to match
 upstream's arithmetic. Fast-math implies `-ffinite-math-only`. **Measured:**
@@ -73,10 +73,17 @@ Clang's default warnings flag this (`-Wnan-infinity-disabled`, 8 instances in
 - Our shim (`String::getDoubleValue`) is built **without** fast-math, so its NaN/inf
   handling is real.
 
-Options for P3 (not decided, needs owner approval of P3 first): validate parameter values
-in the new loader (`vcompat_core`, no fast-math) before they reach the engine; or compile
-the JSON parsing path without fast-math. Upstream Vital as shipped has the same
-behaviour, so "fixing" it may itself be a deviation from upstream that must be recorded.
+P3 resolution: strict input parsing and every validation decision execute in safe
+code without fast-math or LTO. Engine buffers are inspected through out-of-line
+raw-byte integer finite checks, rather than inline FP predicates. The first
+sanitizer run exposed a fast-math inline bit scan that failed to produce the
+expected upgrade error; the post-upgrade validator still rejected it. The scan
+was moved to the safe half, and the exact error-code tests were retained.
+`preset_engine_boundary` exercises NaN/Inf from a fast-math caller; the linked CLI
+rejection tests cover both input and conversion output. See
+`docs/evidence/p3/ctest-sanitize.log`, `ctest-sanitize-2.log`, and
+`ctest-sanitize-final.log`. Upstream arithmetic remains fast-math; bypassing this
+loader still bypasses its protections.
 
 ## F5. Flush-to-zero left enabled by the engine (observation)
 
@@ -109,3 +116,47 @@ expected size out of a `MemoryOutputStream` regardless of how many bytes were de
 With real JUCE that copies uninitialised memory when the Base64 text is short or
 invalid; the shim zero-fills its preallocation, so the result is deterministic zeros.
 Validating lengths belongs to the P3 loader.
+
+## F8 follow-up. P3 embedded-data protection
+
+Strict Base64, exact byte lengths, finite embedded float32 scans, resource limits
+and pre/post-upgrade checks prevent the previously identified overreads through
+`readPreset`/`buildEngine`. The upstream helpers remain unchanged. Malformed and
+truncated wave/sample fixtures are rejected in the actual linked executable.
+
+## F9. Legacy conversion and wavetable hazards (P3 boundary protection)
+
+Unchecked legacy float-to-int conversions, effect-order indexing, non-finite
+pow/sqrt results, unknown component null dereferences, dangerous dimensions,
+negative file-source indices, single-sample fade division by zero and extreme
+exponential/gain extrapolation were reviewed. P3 validates before conversion and
+again after it; negative/overflowing indices and unsafe ranges are refused. Both
+wavetable aliases are checked. A valid pre-upgrade document that becomes four
+wavetables or NaN is rejected at `validate_upgraded`; original input is retained.
+
+## F10. Optional null modulation-buffer arithmetic (fixed by patch 0006)
+
+Actual ASan/UBSan note-on/note-off rendering exposed UB at upstream
+`synth_oscillator.cpp:417` (and the matching detuned path at 316):
+`voice_block.modulation_buffer + start` when the optional FM/RM buffer is null.
+Patch 0006 offsets only non-null pointers. Modes that need the buffer still get
+the same address; modes that ignore it retain null. No floating arithmetic or
+sample data changes. Pristine files are untouched and the patch reproducer passes.
+Initial failing log retained; subsequent public-API and all generated-fixture
+renders pass ASan/UBSan. This does not substitute for the broader P5 UB audit.
+
+## F11. Sample serializer guard offset (observed, not changed upstream)
+
+`Sample::stateToJson` converts `left_buffers[kUpsampleTimes].get()` and the right
+counterpart without adding `kBufferSamples` (4). It therefore serializes four
+leading guard values and omits four trailing original samples. The P3 default
+export mirrors upstream; state dumps instead hash actual channel data at offset 4,
+independently checked in Python. Reference-loader comparison and a decision about
+serialization behavior belong to later work; input sample data is not rewritten.
+
+## F5 follow-up. P3 FP restoration
+
+Builder/catalog/upgrade/default/dump/render operations use an RAII FP guard.
+The public API test checks MXCSR is exactly restored after note rendering. A future
+real-time host must implement the same ownership rule around every engine call;
+P3 does not supply that host or claim audio-thread safety.

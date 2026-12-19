@@ -165,6 +165,20 @@ def main():
             artifact.write_bytes(data)
             _, raw = run(args.cli, "dump-waves", path)
             artifact.with_suffix(".raw.json").write_bytes(raw)
+            waves = json.loads(raw)
+            maximum = 0.0
+            for table in waves["wavetables"]:
+                for samples, digest in zip(table["frame_data"], table["frame_sha256"]):
+                    assert len(samples) == 2048 and all(math.isfinite(v) for v in samples)
+                    assert hashlib.sha256(struct.pack("<2048f", *samples)).hexdigest() == digest
+                    maximum = max(maximum, max(map(abs, samples)))
+            expected = json.loads(golden.read_bytes())
+            changed = {key: value for key, value in dump.items() if value != expected.get(key)}
+            # Compact, independently hash-checked test evidence is available in
+            # job logs as well as artifacts. Never accept/update a golden here.
+            print("GOLDEN_DIAGNOSTIC " + json.dumps({"fixture": path.stem,
+                  "state_sha256": hashlib.sha256(data).hexdigest(), "changed_fields": changed,
+                  "raw_frame_hashes_verified": True, "max_abs_wave": maximum}, separators=(",", ":")), flush=True)
             mismatches.append(test["file"])
         render, _ = run(args.cli, "render-check", path)
         assert render["finite"] and render["samples"] == 7200

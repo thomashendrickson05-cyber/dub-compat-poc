@@ -18,7 +18,7 @@ Where every piece of this repository came from. Hashes are git blob SHA-1s
 | Files | 199, listed with hash and line count in `third_party/vital/MANIFEST.tsv`: 188 engine-closure files (32,526 lines; = handoff Appendix A, 0 mismatches), 2 unity-build files, 7 bundled third-party files, upstream `LICENSE` and `README.md` |
 | Retrieval | `tools/scripts/fetch_upstream.sh` (blobless clone, checkout of the needed paths, copy of manifest files only, blob-hash verification) |
 | Unmodified reference | `third_party/vital/pristine/` (exact bytes; verified by `verify_upstream.sh`) |
-| Local modifications | 5 patches in `third_party/vital/patches/` touching 7 files; see `docs/DESIGN.md` section 5 |
+| Local modifications | 6 patches in `third_party/vital/patches/` touching 7 files; see `docs/DESIGN.md` section 5 |
 | Not vendored | GUI, MIDI application code, `synth_base`, `startup`, authentication, networking (Firebase), plug-in wrappers, presets, wavetables, skins, fonts, icons, upstream's bundled JUCE |
 
 Unity-build files (manifest kind `unity`):
@@ -115,3 +115,7 @@ GNU patch, binutils `nm`, strace.
   No factory presets, commercial assets or third-party audio included.
 - P3 local tools: Debian 13 x86-64, GCC 14.2 / Clang 19.1.7, CMake 4.5.1, Ninja
   1.13.2, Python 3.12.14, Git 2.56.1, GNU patch 2.8, strace 6.13.
+
+Patch 0006 was written in P3 after an actual UBSan null-pointer arithmetic report.
+It changes only optional modulation-buffer address formation in the two upstream
+oscillator paths; GPL-3.0-or-later headers remain unchanged.
