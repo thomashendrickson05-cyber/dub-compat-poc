@@ -374,3 +374,11 @@ uses the tested `debian-13` baseline; `VCOMPAT_GOLDEN_PROFILE` can select one
 explicitly for reproducibility. This does not make other environments validated.
 Missing overrides fall back to the baseline and still fail on any difference.
 See `docs/evidence/p3/ubuntu-golden-review.json`.
+
+A same-runtime reference build later identified a separate exact modifier-frame
+result on Ubuntu 24.04 / GCC 13 / Intel Xeon 6975P-C. The approved c0d686c and
+current executable produce identical 530,432 raw samples there, including the
+new hash. The exact CPU-specific override is selected ahead of the OS/compiler
+profile; all other states use the existing exact goldens. See
+`docs/evidence/p3/ci-runtime-comparison.json`. No tolerance or golden autoupdate
+is used, and no cross-CPU bit-identity or reference-sound claim follows.

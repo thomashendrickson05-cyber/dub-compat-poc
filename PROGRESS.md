@@ -1,5 +1,27 @@
 # Progress log (newest first)
 
+## 2026-12-19 — Exact GCC CPU/runtime profile verified against c0d686c
+
+The same unchanged follow-up code passed 22/22 in one GCC CI job and failed only
+one modifier frame hash in another. The failure-only diagnostic built c0d686c
+and the current engine on the same Intel Xeon 6975P-C / glibc 2.39 / GCC 13
+runner. They are byte-identical in state and raw wavetable data: **530,432 samples,
+0 changed samples, maximum/RMS delta 0**. Both differ from the prior Ubuntu GCC
+profile in the single modifier-chain frame; the warning did not change rendering.
+Current output also matched its immediate repetition. Independent raw-frame hash
+checks passed. Evidence: `docs/evidence/p3/ci-runtime-comparison.json`,
+run 50541505502 / job 155950175012.
+
+Added one reviewed exact golden for this identified GCC 13 / Ubuntu / Intel CPU
+combination, selected by OS, compiler version and CPU model. Existing goldens are
+unchanged. The complete canonical state SHA-256 was independently reconstructed
+and matched `7b828b37af0e68dfcede72e10a42ba8a5fa1f691385d348d07579c7adcea1035`.
+All fields other than the one frame hash are unchanged. Tests retain exact byte
+comparisons, no tolerance or automatic rewriting. Unknown runtime differences
+still fail. This is P3 golden validation, not measured sound parity or P4 work.
+
+
+
 ## 2026-12-19 — Follow-up GCC golden diagnosis (acceptance remains enforced)
 
 Commit `be1d91e0fad1465d638247aa3fcf4f98ee7884ac`: Clang push/PR jobs passed

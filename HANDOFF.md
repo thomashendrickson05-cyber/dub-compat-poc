@@ -9,7 +9,10 @@ Resumed completion review preserved the clean `c0d686c` checkout and independent
 confirmed both final Linux runs, all four jobs / 22 tests each. A small P3
 follow-up now reports upstream mono sample truncation, with focused GCC/Clang /
 ASan/UBSan proof. Existing fixture/golden data is unchanged. See
-`docs/P3_COMPLETION.md` and the newest PROGRESS.md entry. The previous usage
+`docs/P3_COMPLETION.md` and the newest PROGRESS.md entry. Exact GCC goldens now include the identified Intel 6975P-C runtime profile;
+a same-machine build of c0d686c and the current engine showed zero raw-sample
+differences. Evidence is in docs/evidence/p3/ci-runtime-comparison.json.
+The previous usage
 interruption prevented the PR description/final report from being delivered;
 those are the remaining administrative closeout steps.
 

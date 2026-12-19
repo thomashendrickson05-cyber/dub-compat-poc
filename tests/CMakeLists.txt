@@ -25,6 +25,17 @@ if(_golden_profile STREQUAL "auto")
 endif()
 set(_golden_profile_args)
 if(_golden_profile STREQUAL "ubuntu-24.04")
+  # Same-runtime reference comparison proved a separate GCC 13 math result on
+  # this identified Intel runner. Keep exact CPU/OS/compiler profiles.
+  if(_golden_compiler STREQUAL "gcc" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "14" AND
+     CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "13" AND EXISTS "/proc/cpuinfo")
+    file(READ "/proc/cpuinfo" _cpu_info)
+    string(FIND "${_cpu_info}" "Intel(R) Xeon(R) 6975P-C" _intel_6975)
+    if(NOT _intel_6975 EQUAL -1)
+      list(APPEND _golden_profile_args --golden-overrides ${CMAKE_CURRENT_SOURCE_DIR}/goldens/ubuntu-24.04/gcc-intel-6975p-c)
+      message(STATUS "vcompat: exact GCC 13 Intel 6975P-C math profile")
+    endif()
+  endif()
   list(APPEND _golden_profile_args --golden-overrides ${CMAKE_CURRENT_SOURCE_DIR}/goldens/ubuntu-24.04/${_golden_compiler})
 elseif(NOT _golden_profile STREQUAL "debian-13")
   message(FATAL_ERROR "Unrecognized exact golden profile: ${_golden_profile}")

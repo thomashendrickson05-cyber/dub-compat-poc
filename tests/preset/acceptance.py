@@ -65,14 +65,15 @@ def main():
     parser.add_argument("cli")
     parser.add_argument("fixtures", type=Path)
     parser.add_argument("--goldens", type=Path)
-    parser.add_argument("--golden-overrides", type=Path)
+    parser.add_argument("--golden-overrides", type=Path, action="append", default=[])
     parser.add_argument("--generator", type=Path)
     parser.add_argument("--record", action="store_true")
     args = parser.parse_args()
     assert not (args.record and args.golden_overrides), "recording needs an explicit destination directory"
     def golden_path(name):
-        if args.golden_overrides and (args.golden_overrides / name).is_file():
-            return args.golden_overrides / name
+        for directory in args.golden_overrides:
+            if (directory / name).is_file():
+                return directory / name
         return args.goldens / name
     args.cli = str(Path(args.cli).resolve())
     manifest = json.loads((args.fixtures / "manifest.json").read_text())
