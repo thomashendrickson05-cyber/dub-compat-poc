@@ -11,8 +11,8 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 - Do **not** import proprietary presets, artwork, branding, networking or authentication
   components.
 - Do **not** trigger macOS GitHub Actions workflows.
-- Do **not** begin a milestone without the owner's approval. Approved so far: **P0, P1, P2**.
-  P3 and later are not approved.
+- Do **not** begin a milestone without the owner's approval. Approved so far: **P0, P1, P2, P3**
+  (P3 unfinished, see `HANDOFF.md`). P4 and later are not approved. Never merge the pull request.
 - Keep the JUCE compatibility shim's include paths private (see "Shim isolation" below).
 - Keep the pristine Vital 1.0.6 reference (`third_party/vital/pristine/`) untouched.
 - Do not conceal compiler errors, warnings, failed tests or unresolved issues. Never claim
@@ -86,3 +86,4 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
+| `HANDOFF.md` | Complete handoff: state of unfinished P3 work, decisions, exact next steps |

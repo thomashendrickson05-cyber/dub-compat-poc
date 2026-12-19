@@ -17,7 +17,8 @@ integrated into DUB MACHINE yet.
 | P0 | Repository, rules (`AGENTS.md`), licence, documentation, Linux CI | Done |
 | P1 | Import exactly the needed Vital 1.0.6 files, prove they match upstream byte for byte, audit licences | Done |
 | P2 | Compile that engine **without JUCE**, using a small private stand-in | Done: builds and links with GCC 13 and Clang 18 on Linux; 10/10 tests pass |
-| P3 and later | Preset loading, rendering audio, comparing it with Vital, macOS, DUB MACHINE | **Not started** (waiting for approval) |
+| P3 | Preset loading, validation, version upgrade | **In progress, unfinished** (approved; partial code in `src/core/`, not built yet; see `HANDOFF.md`) |
+| P4 and later | Rendering audio, comparing it with Vital, macOS, DUB MACHINE | **Not started** (not approved) |
 
 What P2 proves: the engine code compiles and links with no JUCE at all, no JUCE names
 leak out of the library, and a sound engine can be created and run for one block.

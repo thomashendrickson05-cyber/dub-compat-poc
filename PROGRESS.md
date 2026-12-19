@@ -1,5 +1,42 @@
 # Progress log (newest first)
 
+## 2026-12-19 — P3 started (approved), unfinished; handoff written; development stopped
+
+The owner conditionally accepted P0-P2 after an independent audit of `af325d2`,
+authorised P3, then asked for a development handoff and a stop. **P3 is not complete.**
+Full state and next steps: `HANDOFF.md`.
+
+Done in this phase:
+
+- Audit item 1: JUCE 6.0.5 (ISC) attribution for the adapted shim code; provenance and
+  licence documents corrected (commit `6cc1842`).
+- Audit item 2: CI result for `af325d2` recorded (below, in the P2 section).
+- P3 code written but **not wired into CMake, not linked, not run, not tested**:
+  `include/vcompat/{import_report,preset}.h`, `src/core/{float_bits.h, json_value,
+  codec, import_report, version, validator, classify, catalog.h, document.h}`.
+  Not written: normalizer, reader pipeline, `src/core/engine/*` (catalog, upgrade
+  wrapper, builder, dump), CLI, fixtures, P3 tests, P3 docs.
+
+Checks actually run (GCC 13.3.0, Clang 18.1.3, Ubuntu 24.04 x86-64):
+
+```bash
+for f in src/core/*.cpp; do g++ -std=c++17 -fsyntax-only -Wall -Wextra -Werror -Iinclude -Isrc/core "$f"; done   # and clang++
+tools/scripts/verify_upstream.sh
+python3 tools/scripts/check_allowlist.py
+cmake --build build && ctest --test-dir build
+cmake --build build-clang && ctest --test-dir build-clang
+```
+
+| Check | Result | Evidence |
+|---|---|---|
+| Syntax check of the 6 P3 `.cpp` files, `-Wall -Wextra -Werror` | GCC 6/6 and Clang 6/6 exit 0 (syntax only: nothing linked or executed) | `docs/evidence/p3-wip/syntax-check.log` |
+| `verify_upstream.sh` | `RESULT: PASS` (7 files differ from pristine, all via patches) | console |
+| `check_allowlist.py` | `RESULT: PASS` | console |
+| Existing tests (unchanged CMake) | GCC 10/10 passed, Clang 10/10 passed | `docs/evidence/p3-wip/regression-ctest.log` |
+| P3 tests (T-LOAD, T-VALIDATE, T-UPGRADE, T-TIER, linked fast-math test) | **Do not exist yet** | — |
+
+Open items carried forward: `HANDOFF.md` section 9.
+
 ## 2026-12-19 — P0, P1, P2 complete; stopped before P3 (awaiting approval)
 
 Branch `claude/festive-feynman-hlu4ua` (draft pull request into `main`).

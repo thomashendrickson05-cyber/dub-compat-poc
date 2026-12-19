@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// STATUS: WORK IN PROGRESS (P3, unfinished). Declared only: none of these functions is
+// implemented or built yet. See HANDOFF.md section 6.
+//
+// Public: load a .vital preset into a fresh, not-yet-live compatibility engine.
+//
+//   bytes -> read (size cap, strict JSON) -> validate (schema, ranges, decoded sizes,
+//   finite numbers, resource budget) -> classify (tier 1-4) -> upgrade (upstream
+//   updateFromOldVersion for < 1.0.6; 1.x compatibility layer for 1.5/1.6)
+//   -> validate again -> normalize (clamp/snap/reset controls, each change reported)
+//   -> build (fresh engine, mirrors upstream LoadSave::jsonToState)
+//
+// Every function here catches all exceptions internally and reports them; none
+// escapes. None of this may be called on an audio thread (it allocates).
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "vcompat/import_report.h"
+
+namespace vcompat {
+
+  // Hard limits applied before and during validation. Defaults follow the handoff
+  // (R1 mitigation) and the provisional 128 MiB-per-engine memory ceiling (G9).
+  struct LoadLimits {
+    size_t maxFileBytes = 64u * 1024u * 1024u;
+    size_t maxJsonDepth = 64;
+    size_t maxJsonValues = 2000000;
+    int maxSampleFrames = 10000000;
+    int minSampleRate = 1000;
+    int maxSampleRate = 384000;
+    int maxGroupsPerWavetable = 16;
+    int maxComponentsPerGroup = 16;
+    int maxKeyframesPerComponent = 257;
+    int maxAudioFileSamples = 10000000;
+    size_t maxEstimatedMemoryBytes = 128u * 1024u * 1024u;
+    size_t maxMetadataStringBytes = 64u * 1024u;
+  };
+
+  class PresetDocument;  // opaque: original document + upgraded/normalized document
+
+  // Runs read -> validate -> classify -> upgrade -> validate -> normalize.
+  // Returns nullptr if the report contains any Error (the report says why).
+  std::unique_ptr<PresetDocument> readPreset(const std::uint8_t* data, size_t size,
+                                             ImportReport& report,
+                                             const LoadLimits& limits = LoadLimits());
+
+  // Canonical JSON of the document as read, and after upgrade + normalization.
+  std::string originalDocumentJson(const PresetDocument& document);
+  std::string loadableDocumentJson(const PresetDocument& document);
+
+  struct BuildOptions {
+    double sampleRate = 48000.0;
+  };
+
+  class BuiltEngine;  // opaque: owns the engine, its tuning and its wavetable creators
+
+  // Builds a fresh engine from a document returned by readPreset. Returns nullptr
+  // (with an Error in the report) if building failed. Runs under a process-wide
+  // builder lock.
+  std::unique_ptr<BuiltEngine> buildEngine(const PresetDocument& document, ImportReport& report,
+                                           const BuildOptions& options = BuildOptions());
+
+  // Canonical JSON of the built engine's state (T-LOAD): every control value,
+  // modulation slots, LFO shapes, wavetable data hashes, sample metadata and hash.
+  std::string dumpEngineState(BuiltEngine& engine);
+
+  // A minimal P3 smoke render (NOT the P4 compat-render / EngineHost): note-ons at
+  // sample 0, note-offs after `seconds`, then `tail` seconds; blocks of 128 samples.
+  // Saves and restores the FP control register around processing.
+  struct RenderCheck {
+    bool finite = true;
+    double peak = 0.0;
+    double rms = 0.0;
+    long long samples = 0;
+    long long firstNonFiniteSample = -1;
+  };
+  RenderCheck renderCheck(BuiltEngine& engine, const std::vector<int>& notes, double seconds,
+                          double tail, float velocity = 0.8f);
+
+  // The document a fresh engine would save (mirror of upstream LoadSave::stateToJson
+  // for a default engine). Used by tools/fixtures/make_fixtures.py as its base.
+  std::string defaultDocumentJson(const BuildOptions& options = BuildOptions());
+
+  // Names and ranges of every engine control (for tools and tests).
+  struct ControlInfo {
+    std::string name;
+    double min = 0.0;
+    double max = 1.0;
+    double defaultValue = 0.0;
+    bool indexed = false;
+    int versionAdded = 0;
+  };
+  std::vector<ControlInfo> engineControls();
+
+} // namespace vcompat
