@@ -15,7 +15,7 @@ std::string hashFloats(const float* data, size_t count) {
   return sha256Hex(bytes.data(), bytes.size());
 }
 }
-std::string dumpEngineState(BuiltEngine& built) {
+std::string dumpEngineState(BuiltEngine& built, bool includeWaveData) {
   FpGuard fp;
   auto& d = EngineAccess::get(built);
   auto& engine = *d.engine;
@@ -52,6 +52,16 @@ std::string dumpEngineState(BuiltEngine& built) {
     t.set("author", Value::string(table->getAuthor()));
     t.set("frequency_ratio", Value::number(table->getAllData()->frequency_ratio));
     t.set("sample_rate", Value::number(table->getAllData()->sample_rate));
+    if (includeWaveData) {
+      Value frames = Value::array();
+      for (int frame = 0; frame < table->numFrames(); ++frame) {
+        Value samples = Value::array();
+        for (int s = 0; s < vital::WaveFrame::kWaveformSize; ++s)
+          samples.push(Value::number(table->getBuffer(frame)[s]));
+        frames.push(std::move(samples));
+      }
+      t.set("frame_data", std::move(frames));
+    }
     tables.push(std::move(t));
   }
   out.set("wavetables", std::move(tables));

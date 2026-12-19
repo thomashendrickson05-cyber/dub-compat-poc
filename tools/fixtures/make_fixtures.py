@@ -112,6 +112,20 @@ def generate(cli, output):
                         "osc_1_spectral_morph_type": 100.0}, 3, "1.6.0")
     modified("normalize", {"oversampling": 30.0, "osc_1_unison_voices": 2.3, "osc_1_level": -1.0})
 
+    d = copy.deepcopy(base)
+    modifiers = []
+    for kind, fields, frame in [
+        ("Phase Shift", {"style": 0}, {"phase": .5, "mix": .5}),
+        ("Wave Window", {"window_shape": 0}, {"left_position": .1, "right_position": .9}),
+        ("Frequency Filter", {"style": 0, "normalize": True}, {"cutoff": 5.0, "shape": .5}),
+        ("Slew Limiter", {}, {"up_run_rise": .1, "down_run_rise": .1}),
+        ("Wave Folder", {}, {"fold_boost": 2.0}),
+        ("Wave Warp", {"horizontal_asymmetric": False, "vertical_asymmetric": False}, {"horizontal_power": 1.0, "vertical_power": 1.0})]:
+        modifiers.append({"type": kind, **fields, "keyframes": [{"position": 0, **frame}]})
+    d["settings"]["wavetables"][0]["groups"][0]["components"].extend(modifiers)
+    d["settings"]["wavetables"][1]["groups"][0]["components"][0]["type"] = "Shepard Tone Source"
+    save("wavetable_modifiers", d)
+
     tiny = {"synth_version": "1.0.6", "settings": {}}
     def bad(name, code, path, change=None, source=tiny, raw=None, stage=None):
         doc = copy.deepcopy(source)
@@ -218,6 +232,26 @@ def generate(cli, output):
     bad("post_upgrade_four_tables", "wavetables.too_many", "/settings/wavetables", source=d, stage="validate_upgraded")
     bad("legacy_number", "upgrade.implausible_value", "/settings/filter_1_model", setting("filter_1_model", 1e8), {"synth_version": "0.7.0", "settings": {}})
     bad("legacy_negative_order", "upgrade.effect_chain_order_range", "/settings/effect_chain_order", setting("effect_chain_order", -1), {"synth_version": "0.3.0", "settings": {}})
+    comp = copy.deepcopy(component)
+    comp["keyframes"][0]["window_fade"] = 0.0
+    comp["keyframes"][1]["window_fade"] = 0.1
+    bad("interpolated_fade", "wavetable.fade_singularity", wp + "/keyframes",
+        lambda d: d["settings"]["wavetables"][0]["groups"][0].update(components=[comp]), filesource)
+    bad("future_wavetable", "wavetable.unsupported_future_version", "/settings/wavetables/0/version",
+        lambda d: d["settings"]["wavetables"][0].update(version="2.0.0"), base)
+    bad("sample_type", "sample.not_object", "/settings/sample", setting("sample", []))
+    bad("sample_missing", "sample.missing_field", "/settings/sample/samples", setting("sample", {"length": 1, "sample_rate": 48000}))
+    bad("line_type", "line.not_object", "/settings/lfos/0", setting("lfos", [0]))
+    bad("line_missing", "line.missing_field", "/settings/lfos/0/points", setting("lfos", [{"num_points": 2, "powers": [0, 0]}]))
+    bad("components_excess", "wavetable.too_many_components", "/settings/wavetables/0/groups/0/components",
+        lambda d: d["settings"]["wavetables"][0]["groups"][0].update(components=[source] * 17), base)
+    bad("line_count_mismatch", "wavetable.line_point_count_mismatch", "/settings/wavetables/0/groups/1/components/0/keyframes/0/line/num_points",
+        lambda d: d["settings"]["wavetables"][0]["groups"][1]["components"][0]["keyframes"][0].update(line=line()), custom)
+    for kind, fields, key, value in [("Phase Shift", {"style": 0}, "mix", 1000),
+                                      ("Frequency Filter", {"style": 0, "normalize": True}, "shape", 1000)]:
+        comp = {"type": kind, **fields, "keyframes": [{"position": 0, "phase": 0, "mix": 1, "shape": .5, "cutoff": 4, key: value}]}
+        bad("unsafe_" + key, "wavetable.field_range", wp + "/keyframes/0/" + key,
+            lambda d, comp=comp: d["settings"]["wavetables"][0]["groups"][0].update(components=[comp]), base)
     manifest = {"valid": valid, "malformed": malformed, "tier4": "version_2_0.vital"}
     fixtures["manifest.json"] = canonical(manifest)
     for name, data in fixtures.items():

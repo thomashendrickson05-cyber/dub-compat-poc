@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #include "engine_internal.h"
-#include "float_bits.h"
+#include "finite_check.h"
 #include <algorithm>
 #include <cmath>
 namespace vcompat {
 RenderCheck renderCheck(BuiltEngine& built, const std::vector<int>& notes, double seconds,
                         double tail, float velocity) {
   RenderCheck result;
-  if (!bits::isFinite(seconds) || !bits::isFinite(tail) || !bits::isFinite(velocity) ||
-      seconds < 0 || tail < 0 || seconds + tail > 60 || velocity < 0 || velocity > 1 || notes.size() > 128) {
+  if (!validRenderOptions(notes, seconds, tail, velocity)) {
     result.finite = false;
     return result;
   }
-  for (int note : notes) if (note < 0 || note > 127) { result.finite = false; return result; }
   try {
     FpGuard fp;
     auto& d = EngineAccess::get(built);
@@ -27,14 +25,15 @@ RenderCheck renderCheck(BuiltEngine& built, const std::vector<int>& notes, doubl
         for (int note : notes) engine.noteOff(note, 0.0f, static_cast<int>(off - frame), 0);
       engine.process(size);
       const auto* output = engine.output(0)->buffer;
+      const auto first = firstNonFiniteFrame(output, size, vital::poly_float::kSize, 2);
+      if (first >= 0) {
+        result.finite = false;
+        result.firstNonFiniteSample = frame + first;
+        engine.allSoundsOff();
+        return result;
+      }
       for (int i = 0; i < size; ++i) for (int c = 0; c < 2; ++c) {
         const float value = output[i][c];
-        if (!bits::isFinite(value)) {
-          result.finite = false;
-          result.firstNonFiniteSample = frame + i;
-          engine.allSoundsOff();
-          return result;
-        }
         result.peak = std::max(result.peak, std::abs(static_cast<double>(value)));
         sum += static_cast<double>(value) * value;
       }

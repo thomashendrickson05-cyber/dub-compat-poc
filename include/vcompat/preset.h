@@ -86,7 +86,7 @@ namespace vcompat {
 
   // Canonical JSON of the built engine's state (T-LOAD): every control value,
   // modulation slots, LFO shapes, wavetable data hashes, sample metadata and hash.
-  std::string dumpEngineState(BuiltEngine& engine);
+  std::string dumpEngineState(BuiltEngine& engine, bool includeWaveData = false);
 
   // A minimal P3 smoke render (NOT the P4 compat-render / EngineHost): note-ons at
   // sample 0, note-offs after `seconds`, then `tail` seconds; blocks of 128 samples.

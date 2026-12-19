@@ -1,0 +1,27 @@
+dub-compat-poc local patch 0006-optional-modulation-buffer
+Upstream: src/synthesis/producers/synth_oscillator.cpp at 636ca0e, after patch 0003
+Reason: UBSan found null pointer arithmetic in processCenter/processDetuned when
+  an oscillator without FM/RM uses a null optional modulation buffer and a note
+  event starts inside a block. Only offset a non-null buffer; unused null buffers
+  stay null. No dereference, floating-point arithmetic or audio data is changed.
+Test: P3 preset_api and all fixture note-on/note-off finite renders under ASan/UBSan.
+--- a/src/synthesis/producers/synth_oscillator.cpp
++++ b/src/synthesis/producers/synth_oscillator.cpp
+@@ -313,7 +313,7 @@
+       poly_float distortion_inc = (voice_block.distortion - current_distortion) * sample_inc;
+       current_distortion += distortion_inc * start;
+ 
+-      const poly_float* modulation_buffer = voice_block.modulation_buffer + start;
++      const poly_float* modulation_buffer = voice_block.modulation_buffer ? voice_block.modulation_buffer + start : nullptr;
+       const poly_float* phase_inc_buffer = voice_block.phase_inc_buffer + start;
+       const poly_int* phase_buffer = voice_block.phase_buffer + start;
+       int num_samples = voice_block.end_sample - start;
+@@ -414,7 +414,7 @@
+       poly_float distortion_inc = (voice_block.distortion - current_distortion) * sample_inc;
+       current_distortion += distortion_inc * start;
+ 
+-      const poly_float* modulation_buffer = voice_block.modulation_buffer + start;
++      const poly_float* modulation_buffer = voice_block.modulation_buffer ? voice_block.modulation_buffer + start : nullptr;
+       const poly_float* phase_inc_buffer = voice_block.phase_inc_buffer + start;
+       const poly_int* phase_buffer = voice_block.phase_buffer + start;
+       int num_samples = voice_block.end_sample - start;

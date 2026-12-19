@@ -29,10 +29,10 @@ int main(int argc, char** argv) {
       }
       std::cout << json::writeCanonical(all) << '\n'; return 0;
     }
-    if (argc != 3 || (command != "inspect" && command != "dump" && command != "upgrade" &&
+    if (argc != 3 || (command != "inspect" && command != "dump" && command != "dump-waves" && command != "upgrade" &&
                       command != "original" && command != "render-check")) {
       std::cerr << "usage: vcompat-preset default-document|controls\n"
-                   "       vcompat-preset inspect|dump|upgrade|original|render-check PRESET\n";
+                   "       vcompat-preset inspect|dump|dump-waves|upgrade|original|render-check PRESET\n";
       return 4;
     }
     std::ifstream file(argv[2], std::ios::binary);
@@ -61,8 +61,8 @@ int main(int argc, char** argv) {
     }
     auto engine = buildEngine(*document, report);
     if (!engine) { printReport(report, true); return 2; }
-    if (command == "dump") {
-      std::cout << dumpEngineState(*engine) << '\n'; printReport(report, false); return 0;
+    if (command == "dump" || command == "dump-waves") {
+      std::cout << dumpEngineState(*engine, command == "dump-waves") << '\n'; printReport(report, false); return 0;
     }
     const auto check = renderCheck(*engine, {60}, 0.1, 0.05);
     auto out = json::Value::object();

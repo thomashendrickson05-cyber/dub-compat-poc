@@ -12,7 +12,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 else()
   set(_golden_compiler clang)
 endif()
-foreach(_mode validate tier linked)
+foreach(_mode validate tier linked render)
   add_test(NAME preset_${_mode} COMMAND ${Python3_EXECUTABLE} -I
     ${CMAKE_CURRENT_SOURCE_DIR}/preset/acceptance.py ${_mode} $<TARGET_FILE:vcompat-preset>
     ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
@@ -52,6 +52,16 @@ target_include_directories(test_preset_primitives PRIVATE ${PROJECT_SOURCE_DIR}/
 target_link_libraries(test_preset_primitives PRIVATE vcompat_core vcompat_test_config)
 target_compile_options(test_preset_primitives PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
 add_test(NAME preset_primitives COMMAND test_preset_primitives)
+
+add_executable(test_preset_engine_boundary unit/test_preset_engine_boundary.cpp)
+target_include_directories(test_preset_engine_boundary PRIVATE ${PROJECT_SOURCE_DIR}/src/core ${PROJECT_SOURCE_DIR}/src/core/engine)
+target_link_libraries(test_preset_engine_boundary PRIVATE vcompat_core vcompat_test_config)
+target_compile_options(test_preset_engine_boundary PRIVATE ${_test_warnings} -ffast-math -fno-math-errno)
+add_test(NAME preset_engine_boundary COMMAND test_preset_engine_boundary)
+add_test(NAME preset_boundaries COMMAND ${Python3_EXECUTABLE} -I
+  ${CMAKE_CURRENT_SOURCE_DIR}/preset/boundaries.py $<TARGET_FILE:vcompat-preset>
+  ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/init.vital)
+set_tests_properties(preset_boundaries PROPERTIES LABELS preset TIMEOUT 180)
 
 # T-SHIM: the JUCE-free stand-in, plus the trimmed upstream LoadSave on top of it.
 add_executable(test_shim unit/test_shim.cpp)

@@ -313,7 +313,7 @@ namespace vital {
       poly_float distortion_inc = (voice_block.distortion - current_distortion) * sample_inc;
       current_distortion += distortion_inc * start;
 
-      const poly_float* modulation_buffer = voice_block.modulation_buffer + start;
+      const poly_float* modulation_buffer = voice_block.modulation_buffer ? voice_block.modulation_buffer + start : nullptr;
       const poly_float* phase_inc_buffer = voice_block.phase_inc_buffer + start;
       const poly_int* phase_buffer = voice_block.phase_buffer + start;
       int num_samples = voice_block.end_sample - start;
@@ -414,7 +414,7 @@ namespace vital {
       poly_float distortion_inc = (voice_block.distortion - current_distortion) * sample_inc;
       current_distortion += distortion_inc * start;
 
-      const poly_float* modulation_buffer = voice_block.modulation_buffer + start;
+      const poly_float* modulation_buffer = voice_block.modulation_buffer ? voice_block.modulation_buffer + start : nullptr;
       const poly_float* phase_inc_buffer = voice_block.phase_inc_buffer + start;
       const poly_int* phase_buffer = voice_block.phase_buffer + start;
       int num_samples = voice_block.end_sample - start;

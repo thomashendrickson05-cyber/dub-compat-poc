@@ -12,6 +12,7 @@
 #include "validator.h"
 
 #include <cmath>
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <limits>
@@ -565,6 +566,7 @@ namespace {
   // ---------------------------------------------------------------- wavetables
 
   void checkFileSource(Checker& c, const Value& component, const std::string& path) {
+    const size_t before = c.errors();
     const LoadLimits& limits = c.limits();
     const std::string a = "wavetable";
     c.boolField(component, "normalize_gain", true, path, a);
@@ -632,6 +634,38 @@ namespace {
         }
       }
     }
+    // Check interpolated fades at every rendered integer frame as well.
+    if (c.errors() == before && keyframes->size() > 1) {
+      const Value* style = component.find("fade_style");
+      const Value* interpolation = component.find("interpolation_style");
+      if ((!style || style->asDouble() == 0) && (!interpolation || interpolation->asDouble() == 1)) {
+        std::vector<const Value*> ordered;
+        for (const auto& k : keyframes->items()) {
+          const Value* position = k.find("position");
+          if (!position || !position->isIntegerIn(0, 256)) return;
+          ordered.push_back(&k);
+        }
+        std::sort(ordered.begin(), ordered.end(), [](auto a, auto b) {
+          return a->find("position")->asDouble() < b->find("position")->asDouble();
+        });
+        for (size_t i = 1; i < ordered.size(); ++i) {
+          int from = static_cast<int>(ordered[i - 1]->find("position")->asDouble());
+          int to = static_cast<int>(ordered[i]->find("position")->asDouble());
+          float a = static_cast<float>(ordered[i - 1]->find("window_fade")->asDouble());
+          float b = static_cast<float>(ordered[i]->find("window_fade")->asDouble());
+          for (int frame = from + 1; frame < to; ++frame) {
+            float t = (frame - from) / static_cast<float>(to - from);
+            float samples = (a + t * (b - a)) * 2048;
+            // Cover fused/unfused rounding at the integer boundary.
+            if (samples > 0.9999f && samples < 2.0001f) {
+              c.error("wavetable.fade_singularity", childPath(path, "keyframes"),
+                      "interpolated fade can divide by zero at frame " + std::to_string(frame));
+              return;
+            }
+          }
+        }
+      }
+    }
   }
 
   void checkComponent(Checker& c, const Value& component, const std::string& path, const Version& wavetable_version) {
@@ -656,6 +690,11 @@ namespace {
       return;
     }
     c.intField(component, "interpolation_style", false, 0, 2, path, a);
+    const Value* interpolation = component.find("interpolation_style");
+    if (interpolation && interpolation->isNumber() && interpolation->asDouble() == 2 &&
+        t != "Wave Source" && t != "Shepard Tone Source")
+      c.warning("wavetable.cubic_modifier_stub", childPath(path, "interpolation_style"),
+                "upstream does not implement cubic interpolation for this component; its stored values are kept");
 
     // Keyframes (common part).
     const Value* keyframes = component.find("keyframes");
@@ -748,7 +787,9 @@ namespace {
       c.intField(component, "style", true, 0, 4, path, a);  // PhaseModifier::kNumPhaseStyles = 5
       eachKeyframe([&](const Value& keyframe, const std::string& kp) {
         c.floatField(keyframe, "phase", true, { -1.0e4, 1.0e4 }, kAny, kp, a);
-        c.floatField(keyframe, "mix", true, { -1.0e3, 1.0e3 }, { 0.0, 1.0 }, kp, a);
+        // Repeated extrapolating phase mixes can overflow before the engine's
+        // wavetable output check, so constrain this gain to the editor range.
+        c.floatField(keyframe, "mix", true, { 0.0, 1.0 }, { 0.0, 1.0 }, kp, a);
       });
     }
     else if (t == "Wave Window") {
@@ -764,7 +805,8 @@ namespace {
       eachKeyframe([&](const Value& keyframe, const std::string& kp) {
         // pow(2, cutoff) must stay finite in float.
         c.floatField(keyframe, "cutoff", true, { -100.0, 100.0 }, { 0.0, 10.0 }, kp, a);
-        c.floatField(keyframe, "shape", true, { -1.0e3, 1.0e3 }, { 0.0, 1.0 }, kp, a);
+        // Shape controls an exponential internally; extrapolation can overflow.
+        c.floatField(keyframe, "shape", true, { 0.0, 1.0 }, { 0.0, 1.0 }, kp, a);
       });
     }
     else if (t == "Slew Limiter") {
@@ -818,6 +860,11 @@ namespace {
       // from the file, and the 0.3.7/0.3.9 branches re-encode buffers. Not converted.
       c.error("wavetable.legacy_format_unsupported", childPath(path, "version"),
               "wavetable format " + version->asString() + " (older than 0.3.9) is not supported by this loader");
+      return;
+    }
+    if (wavetable_version.major >= 2) {
+      c.error("wavetable.unsupported_future_version", childPath(path, "version"),
+              "wavetable format 2.0 or later is not supported");
       return;
     }
     c.stringField(wavetable, "name", false, path, a);

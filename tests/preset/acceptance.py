@@ -61,7 +61,7 @@ def independently_check_dump(dump, document, specs, upgraded):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["load", "validate", "upgrade", "tier", "linked", "reproducibility"])
+    parser.add_argument("mode", choices=["load", "validate", "upgrade", "tier", "linked", "render", "reproducibility"])
     parser.add_argument("cli")
     parser.add_argument("fixtures", type=Path)
     parser.add_argument("--goldens", type=Path)
@@ -70,6 +70,12 @@ def main():
     args = parser.parse_args()
     args.cli = str(Path(args.cli).resolve())
     manifest = json.loads((args.fixtures / "manifest.json").read_text())
+    if args.mode == "render":
+        for test in manifest["valid"]:
+            result, _ = run(args.cli, "render-check", args.fixtures / test["file"])
+            assert result["finite"] and result["samples"] == 7200
+        print(f"finite rendering: {len(manifest['valid'])} original fixtures passed")
+        return
     if args.mode == "reproducibility":
         with tempfile.TemporaryDirectory(prefix="vcompat-fixtures-", dir=Path.cwd()) as temporary:
             subprocess.run(["python3", "-I", str(args.generator), args.cli, temporary], check=True)
@@ -139,6 +145,7 @@ def main():
         print("T-UPGRADE: exact golden, independently checked transformations, finite audio")
         return
     specs, _ = run(args.cli, "controls")
+    mismatches = []
     for test in manifest["valid"]:
         path = args.fixtures / test["file"]
         original_bytes = path.read_bytes()
@@ -152,7 +159,13 @@ def main():
         if args.record:
             golden.parent.mkdir(parents=True, exist_ok=True)
             golden.write_bytes(data)
-        assert data == golden.read_bytes(), (test["file"], "engine state differs from golden")
+        if data != golden.read_bytes():
+            artifact = Path.cwd() / "actual-states" / path.with_suffix(".state.json").name
+            artifact.parent.mkdir(parents=True, exist_ok=True)
+            artifact.write_bytes(data)
+            _, raw = run(args.cli, "dump-waves", path)
+            artifact.with_suffix(".raw.json").write_bytes(raw)
+            mismatches.append(test["file"])
         render, _ = run(args.cli, "render-check", path)
         assert render["finite"] and render["samples"] == 7200
         assert math.isfinite(render["peak"]) and math.isfinite(render["rms"])
@@ -161,6 +174,7 @@ def main():
             assert upgraded["settings"]["osc_1_level"] == 0
             report, _ = run(args.cli, "inspect", path)
             assert {"control.clamped", "control.indexed_snapped"} <= {i["code"] for i in report["issues"]}
+    assert not mismatches, (mismatches, "engine states differ from golden; actual-states contains diagnostics")
     print(f"T-LOAD: {len(manifest['valid'])} exact state goldens, independent controls/sample hashes, finite renders")
 
 

@@ -246,21 +246,21 @@ namespace {
       if (!spec.indexed)
         continue;
       Value* value = settings->find(spec.name);
-      long long index = 0;
-      if (value == nullptr || !integralValue(*value, index))
+      if (value == nullptr || !value->isNumber())
         continue;
-      if (static_cast<double>(index) >= spec.min && static_cast<double>(index) <= spec.max)
+      if (value->asDouble() >= spec.min && value->asDouble() <= spec.max)
         continue;
       if (startsWith(spec.name, "view_")) {
         settings->set(spec.name, Value::number(spec.defaultValue));
         continue;
       }
       report.add(Severity::Warning, "feature.unknown_choice", childPath("/settings", spec.name),
-                 "choice " + std::to_string(index) + " does not exist in 1.0.6 (valid: " + json::formatDouble(spec.min) +
+                 "choice " + json::formatDouble(value->asDouble()) + " does not exist in 1.0.6 (valid: " + json::formatDouble(spec.min) +
                  " to " + json::formatDouble(spec.max) + "); reset to the default " + json::formatDouble(spec.defaultValue),
                  kStage);
+      const auto original = json::formatDouble(value->asDouble());
       settings->set(spec.name, Value::number(spec.defaultValue));
-      raise(tier, tierReason, spec.name + " = " + std::to_string(index));
+      raise(tier, tierReason, spec.name + " = " + original);
     }
   }
 

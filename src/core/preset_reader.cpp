@@ -58,6 +58,11 @@ std::unique_ptr<PresetDocument> readPreset(const std::uint8_t* data, size_t size
     validation.stage = "validate_upgraded";
     validation.extraKnownSettings = classification.compat1x ? &extra : nullptr;
     if (!validateDocument(d.loadable, report, limits, validation)) return nullptr;
+    if (classification.compat1x && report.tier < 3 &&
+        (report.hasCode("modulation.unknown_source") || report.hasCode("modulation.unknown_destination"))) {
+      report.tier = 3;
+      report.tierReason = "modulation endpoints unavailable in the 1.0.6 engine are skipped";
+    }
     normalize(d.loadable, report);
     reportStubFeatures(d.loadable, report);
     d.tier = report.tier;

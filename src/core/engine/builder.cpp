@@ -9,7 +9,7 @@
  */
 #include "engine_internal.h"
 #include "document.h"
-#include "float_bits.h"
+#include "finite_check.h"
 #include <stdexcept>
 namespace vcompat {
 BuiltEngine::BuiltEngine() : impl_(std::make_unique<Impl>()) {}
@@ -112,19 +112,26 @@ std::unique_ptr<BuiltEngine> buildEngine(const PresetDocument& document, ImportR
     for (int i = 0; i < vital::kNumOscillators; ++i) {
       auto* table = engine.getWavetable(i);
       const auto* data = table->getAllData();
-      bool finite = bits::isFinite(data->frequency_ratio) && bits::isFinite(data->sample_rate);
+      bool finite = finiteFloatBuffer(&data->frequency_ratio, 1) && finiteFloatBuffer(&data->sample_rate, 1);
       for (int frame = 0; frame < data->num_frames; ++frame) {
-        for (int s = 0; s < vital::WaveFrame::kWaveformSize; ++s)
-          finite = bits::isFinite(data->wave_data[frame][s]) && finite;
-        for (int s = 0; s < vital::Wavetable::kPolyFrequencySize; ++s)
-          for (size_t lane = 0; lane < vital::poly_float::kSize; ++lane)
-            finite = bits::isFinite(data->frequency_amplitudes[frame][s][lane]) &&
-                     bits::isFinite(data->normalized_frequencies[frame][s][lane]) &&
-                     bits::isFinite(data->phases[frame][s][lane]) && finite;
+        const size_t size = vital::Wavetable::kPolyFrequencySize * vital::poly_float::kSize;
+        finite = finiteFloatBuffer(data->wave_data[frame], vital::WaveFrame::kWaveformSize) &&
+                 finiteFloatBuffer(data->frequency_amplitudes[frame], size) &&
+                 finiteFloatBuffer(data->normalized_frequencies[frame], size) &&
+                 finiteFloatBuffer(data->phases[frame], size) && finite;
       }
       if (!finite) {
         report.add(Severity::Error, "build.non_finite_wavetable", "/settings/wavetables/" + std::to_string(i),
                    "wavetable rendering produced NaN or infinity", "build");
+        return nullptr;
+      }
+    }
+    for (int i = 0; i < vital::kNumLfos + vital::kMaxModulationConnections; ++i) {
+      auto* line = i < vital::kNumLfos ? engine.getLfoSource(i) :
+        bank.atIndex(i - vital::kNumLfos)->modulation_processor->lineMapGenerator();
+      if (!finiteFloatBuffer(line->getBuffer(), line->resolution())) {
+        report.add(Severity::Error, "build.non_finite_line", "/settings",
+                   "line rendering produced NaN or infinity", "build");
         return nullptr;
       }
     }

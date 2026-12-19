@@ -2,23 +2,8 @@
 #include "upgrade.h"
 #include "engine_internal.h"
 #include "load_save.h"
-#include "float_bits.h"
+#include "finite_check.h"
 namespace vcompat {
-namespace {
-bool checkNumbers(const json::Value& v, const std::string& path, ImportReport& report) {
-  if (v.isNumber() && !bits::isFinite(v.asDouble())) {
-    report.add(Severity::Error, "upgrade.non_finite", path,
-               "upstream version conversion produced NaN or infinity", "validate_upgraded");
-    return false;
-  }
-  bool ok = true;
-  for (size_t i = 0; i < v.items().size(); ++i)
-    ok = checkNumbers(v.items()[i], json::childPath(path, i), report) && ok;
-  for (const auto& m : v.members())
-    ok = checkNumbers(m.second, json::childPath(path, m.first), report) && ok;
-  return ok;
-}
-}
 bool upgradeLegacy(json::Value& root, const Version& version, ImportReport& report) {
   try {
     std::lock_guard<std::mutex> lock(constructionMutex());
@@ -34,7 +19,7 @@ bool upgradeLegacy(json::Value& root, const Version& version, ImportReport& repo
       if (compareVersions(version, threshold) < 0 || (sub && std::string(step) == "0.2.0"))
         report.upgradeSteps.push_back(std::string("upstream checks before ") + step);
     }
-    return checkNumbers(root, "", report);
+    return checkUpgradedNumbers(root, "", report);
   } catch (const std::exception& e) {
     report.add(Severity::Error, "upgrade.failed", "/settings", e.what(), "upgrade");
   } catch (...) {

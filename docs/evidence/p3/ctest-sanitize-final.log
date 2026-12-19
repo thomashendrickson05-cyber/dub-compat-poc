@@ -1,0 +1,14 @@
+UpdateCTestConfiguration  from :/workspace/dub-compat-poc/build-sanitize/DartConfiguration.tcl
+Test project /workspace/dub-compat-poc/build-sanitize
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start  1: preset_validate
+
+1: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "validate" "/workspace/dub-compat-poc/build-sanitize/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+1: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+1: Test timeout computed to be: 180

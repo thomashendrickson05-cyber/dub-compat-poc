@@ -133,7 +133,7 @@ for line in cmds.splitlines():
     src = m.group(1) if m else ""
     if not is_compile:
         fail(f"-ffast-math in a non-compile (link) command: {line[:200]}")
-    elif not any(path in src for path in ("/third_party/vital/src/unity_build/", "/src/core/engine/")):
+    elif not any(path in src for path in ("/third_party/vital/src/unity_build/", "/src/core/engine/", "/tests/unit/test_preset_engine_boundary.cpp")):
         fail(f"-ffast-math used for a non-upstream source: {src}")
     else:
         fast_compiles += 1
@@ -155,7 +155,7 @@ for entry in commands:
     if os.path.dirname(src) != os.path.join(ROOT, "src", "core") or not src.endswith(".cpp"):
         continue
     args = entry.get("arguments") or shlex.split(entry["command"])
-    for flag in ("-fno-fast-math", "-fno-finite-math-only"):
+    for flag in ("-fno-fast-math", "-fno-finite-math-only", "-fno-lto"):
         if flag not in args:
             fail(f"safe source missing {flag}: {src}")
     for a in args:

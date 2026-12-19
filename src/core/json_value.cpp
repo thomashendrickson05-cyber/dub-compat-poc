@@ -365,7 +365,7 @@ namespace json {
             case 'r': s += '\r'; break;
             case 't': s += '\t'; break;
             case 'u': {
-              unsigned cp;
+              unsigned cp = 0;
               if (!readHex4(cp))
                 return false;
               if (cp >= 0xDC00 && cp <= 0xDFFF)
@@ -374,7 +374,7 @@ namespace json {
                 if (end_ - p_ < 2 || p_[0] != '\\' || p_[1] != 'u')
                   return fail("json.invalid_utf8", "unpaired high surrogate in \\u escape");
                 p_ += 2;
-                unsigned low;
+                unsigned low = 0;
                 if (!readHex4(low))
                   return false;
                 if (low < 0xDC00 || low > 0xDFFF)

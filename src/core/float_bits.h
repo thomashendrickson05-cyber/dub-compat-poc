@@ -3,8 +3,9 @@
 // Finiteness tests that look at the IEEE-754 bit pattern instead of calling
 // std::isfinite. Under -ffast-math (-ffinite-math-only) GCC and Clang compile
 // std::isfinite to a constant `true` (measured; docs/UB_REPORT.md F4). These
-// integer tests cannot be optimised away by any floating-point flag, so they keep
-// working even if this header were ever compiled with fast-math.
+// integer tests are used only in the safe half, without fast-math. Engine code
+// must call the out-of-line raw-buffer checks in finite_check.h: optimizers can
+// propagate finite-only assumptions into bit tests in a fast-math caller too.
 #pragma once
 
 #include <cstdint>

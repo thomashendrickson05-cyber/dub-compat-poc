@@ -1,5 +1,38 @@
 # Progress log (newest first)
 
+## 2026-12-19 — P3 boundary audit checkpoint
+
+First implementation commit: `59b69a073e6677b4618fda8862765c5ea467a586`, pushed
+successfully to the existing branch. Its Linux CI exposed GCC 13
+`-Wmaybe-uninitialized` diagnostics for Unicode temporaries (initialized now), and
+an exact Ubuntu wavetable hash mismatch (under investigation, not waived):
+<https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50532742531>
+and <https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50532748120>.
+
+The first ASan/UBSan run failed 3/5 selected tests. Full evidence retained in
+`docs/evidence/p3/ctest-sanitize.log`. The causes and corrections:
+
+- Fast-math upgrade inline finite scan was optimized inconsistently under the
+  sanitized build. The second validation pass still rejected the NaN, but with a
+  different error code. All upgrade scans and rendered-buffer checks now execute
+  out of line in safe code; raw-buffer checks use integer loads, and safe objects
+  explicitly disable LTO. The tests keep expecting the original exact code.
+- UBSan found arithmetic on an optional null modulation-buffer pointer on a note
+  event inside a block. New patch 0006 conditionally offsets only non-null buffers
+  in both oscillator paths. Pristine source unchanged; verifier passes. No audio
+  arithmetic changed.
+- ASan/UBSan rerun: **6/6 passed**, including the fast-math boundary unit test
+  (64 checks), primitives (5,221 checks) and public API finite rendering. Evidence:
+  `docs/evidence/p3/ctest-sanitize-2.log`.
+
+Expanded to 24 valid fixtures (all ten wavetable component types) and 82 malformed
+fixtures. Added 21 linked boundary decisions, interpolated fade singularity checks,
+strict future wavetable refusal, unsupported cubic modifier warnings, and corrected
+classification of fractional unknown indexed choices and unknown modulation endpoints.
+`dump-waves` exports diagnostic wavetable values so CI hash differences can be
+measured without weakening exact golden tests. The full expanded sanitizer run,
+clean final builds, Ubuntu golden investigation and final documentation are pending.
+
 ## 2026-12-19 — Codex P3 implementation checkpoint (acceptance expansion in progress)
 
 Verified takeover at `a0f5bf5614de6df5d6e703fcefbd4b0bfc7b2a93`, on
@@ -33,7 +66,7 @@ Current real results (before the full final clean/sanitizer runs):
 - GCC/Clang golden comparison: 22/24 files identical; custom and file-source
   wavetable hashes differ. Compiler-specific goldens preserve the exact differences.
 
-Remaining for P3: expand boundary coverage, finish sanitizer and clean builds,
+Remaining at that checkpoint: expand boundary coverage, finish sanitizer and clean builds,
 finish documentation, push and verify final Linux CI. P4 remains unstarted.
 
 

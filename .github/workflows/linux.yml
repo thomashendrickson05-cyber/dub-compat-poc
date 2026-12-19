@@ -66,4 +66,5 @@ jobs:
             build.log
             ctest.log
             wall.log
+            build/tests/actual-states/*.json
           if-no-files-found: warn

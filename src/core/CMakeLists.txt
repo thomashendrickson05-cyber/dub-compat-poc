@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 add_library(vcompat_core_safe OBJECT
   json_value.cpp codec.cpp import_report.cpp version.cpp validator.cpp classify.cpp
-  normalizer.cpp preset_reader.cpp)
+  normalizer.cpp preset_reader.cpp finite_check.cpp)
 target_include_directories(vcompat_core_safe PRIVATE ${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(vcompat_core_safe PRIVATE -Wall -Wextra -Werror
-  -fno-fast-math -fno-finite-math-only -fvisibility=hidden -fvisibility-inlines-hidden)
+  -fno-fast-math -fno-finite-math-only -fno-lto -fvisibility=hidden -fvisibility-inlines-hidden)
+set_property(TARGET vcompat_core_safe PROPERTY INTERPROCEDURAL_OPTIMIZATION FALSE)
 
 add_library(vcompat_core_engine OBJECT
   engine/catalog.cpp engine/json_bridge.cpp engine/upgrade.cpp engine/builder.cpp
