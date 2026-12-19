@@ -92,8 +92,14 @@ Library: `build/libvcompat_upstream.a`, 3,076,940 bytes (GCC, Release).
   the FP mode (R7).
 - **Blocker for full pin verification:** the DUB MACHINE repository (pin `1670f0a`) is
   not accessible from this session, so that pin was not checked.
-- CI on GitHub: see the pull request's checks for the Linux workflow result. No macOS
-  workflow exists, and none was triggered.
+- CI on GitHub (`linux` workflow, commit `7d67725`): **all 4 jobs passed**. Push run
+  <https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50523460120>,
+  pull-request run <https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50523489047>.
+  The CI logs show the same numbers as the local runs: `100% tests passed, 0 tests failed
+  out of 10` for GCC and for Clang; build warnings 0 (GCC 13.3.0) and 27 (Clang 18.1.3);
+  upstream `-Wall -Wextra` census 440 and 490. No macOS workflow exists, and none was triggered.
+- GitHub reports this repository as **public**; the owner had described it as private.
+  Nothing in it is secret (all code is GPL/AGPL), but the owner should confirm this is intended.
 
 ### Not verified yet (by design: later milestones)
 
