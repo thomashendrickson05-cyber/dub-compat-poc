@@ -1,5 +1,52 @@
 # Progress log (newest first)
 
+## 2026-12-19 — P3 accepted; P4 authorized; recovery checkpoint
+
+The owner accepted P3 and explicitly authorized P4 only. Recovered the existing
+checkout without resets, cleans or replacement builds. Initial worktree was
+clean; local HEAD and the HTTPS remote branch both reported
+`bb8855ae92861f63ab2b7278a9e38242db91b1d0` on
+`claude/festive-feynman-hlu4ua`. Existing tools remain available: Debian 13 x86-64,
+GCC 14.2, Clang 19.1.7, CMake 4.5.1, Ninja 1.13.2, Python 3.12.14, Git 2.56.1,
+GNU patch 2.8 and strace 6.13; activate `/workspace/.vcompat-tools/activate.sh`.
+
+Read the required repository handoff/design/provenance/licence documents and
+inspected the public P3 API, loader/builder/ownership model, engine processing and
+test registration. No P3 source, fixtures, goldens or acceptance tests changed.
+
+Commands and actual results:
+
+| Command | Result | Evidence |
+|---|---|---|
+| `tools/scripts/verify_upstream.sh` | `RESULT: PASS`; 199 manifest files; six patches reproduce seven modified files | `docs/evidence/p4/baseline-upstream.log` |
+| `cmake --build build-gcc` / `cmake --build build-clang` | Both successful; `ninja: no work to do.` after CMake regeneration | `baseline-build-{gcc,clang}.log` |
+| `ctest --test-dir build-gcc -V` | `100% tests passed out of 22`; 114.94 seconds | `baseline-ctest-gcc.log` |
+| `ctest --test-dir build-clang -V` | `100% tests passed out of 22`; 122.95 seconds | `baseline-ctest-clang.log` |
+
+This verifies the preserved P3 baseline, not P4 acceptance or audio-thread safety.
+The two compiler suites ran concurrently. Sanitizers and P4 allocation/retirement
+measurements have not run in this checkpoint.
+
+The received P4 attachment contains the authorization/task list only. Its promised
+full original research specification is absent from the attachments/workspace;
+the owner has been asked for it. Exact sections 4.9–4.11 and original acceptance
+criteria must be read before their contracts/mappings can be implemented.
+`docs/P4_AUDIT.md` records what can be established independently. The preliminary
+`docs/P4_COMPLETION.md` lists the received requirements without pretending to have
+reconciled the missing original document.
+
+Notable audit findings: the current request includes publication/retirement and
+targeted real-time checks within P4, superseding older P5 shorthand. Upstream
+`SoundEngine::allNotesOff(sample, channel)` incorrectly forwards only `channel` to
+the one-argument overload. Router updates can clone/delete processors; voice
+growth allocates; sample/wavetable mutation has loader-side spin waits. These are
+source findings requiring P4 instrumentation/regressions, not passing safety
+results. No reference audio comparison is available or claimed.
+
+AGENTS, README, handoff, design and UB status now record P4-only approval. The full
+private research document has not been published. P4 implementation is blocked
+on that missing input; P5+, DUB MACHINE, GUI, macOS and merge remain untouched.
+
 ## 2026-12-19 — Both identified Intel math runtimes independently verified
 
 The exact 6975P-C profile passed in the GCC push job of run 50541986768. The PR

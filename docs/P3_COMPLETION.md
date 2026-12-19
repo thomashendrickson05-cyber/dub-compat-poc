@@ -1,5 +1,8 @@
 # P3 completion review
 
+Historical P3 closeout: the owner has since accepted P3 and authorized P4 only.
+Current work and outstanding inputs are recorded in `P4_COMPLETION.md`.
+
 Reviewed against the original request and HANDOFF.md sections 5–8 after resuming
 the existing checkout. P3 implementation/acceptance requirements are complete;
 P4 is not started. The final response/PR checks identify the latest commit and CI.

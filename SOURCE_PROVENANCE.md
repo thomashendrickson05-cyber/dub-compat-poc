@@ -123,3 +123,13 @@ oscillator paths; GPL-3.0-or-later headers remain unchanged.
 P3 completion review: the mono-sample truncation warning mirrors the hard cap
 observed in pinned upstream `Sample::loadSample` (`sample_source.cpp`); no upstream
 code was changed. Its regression input is original generated silence.
+
+## 6. P4 recovery audit (2026-12-19)
+
+The owner accepted P3 and authorized P4 only. This checkpoint adds project-written
+status/audit/checklist documentation and fresh P3 regression logs. It changes no
+engine/loader code or generated assets and adds no dependency. Existing pinned
+upstream source was inspected for processing, ownership, controller APIs and
+allocation hazards; no additional upstream code was copied. The full private
+research specification has not been received or committed. See
+`docs/P4_AUDIT.md` for the currently incomplete reference-support investigation.

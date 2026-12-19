@@ -1,7 +1,9 @@
-# Undefined behaviour and floating-point report (P2–P3)
+# Undefined behaviour and floating-point report (P2–P4)
 
 Scope: what was measured or read while making the upstream closure build in P2. P3 ran applicable ASan/UBSan parser, construction and rendering tests (results
-below). Full real-time/concurrency/TSan coverage remains P5.
+below). The owner has since authorized P4's targeted allocation, retirement and
+rapid-swap/TSan checks. These have not run; broader later-milestone audits remain
+unapproved. The full original P4 specification is still required.
 Environment: Ubuntu 24.04 x86-64, GCC 13.3.0, Clang 18.1.3.
 
 ## F1. Random-phase float to `uint32_t` conversion (fixed by patch 0003)
@@ -167,3 +169,38 @@ Builder/catalog/upgrade/default/dump/render operations use an RAII FP guard.
 The public API test checks MXCSR is exactly restored after note rendering. A future
 real-time host must implement the same ownership rule around every engine call;
 P3 does not supply that host or claim audio-thread safety.
+
+## F12. P4 audit: channel-specific all-notes-off forwarding (unfixed)
+
+Source inspection of `src/synthesis/synth_engine/sound_engine.cpp` finds:
+
+```cpp
+void SoundEngine::allNotesOff(int sample, int channel) {
+  voice_handler_->allNotesOff(channel);
+}
+```
+
+The intended two arguments are not forwarded. The callee instead treats the
+channel as a sample offset and releases all channels through its one-argument
+overload. The underlying `VoiceHandler` has a two-argument overload and a
+channel-range overload. A P4 regression must check channel isolation and exact
+offset forwarding before applying a documented upstream patch or choosing an
+equivalent correct API. This path is not exercised by the P3 smoke renderer.
+No fix or passing regression is claimed at this recovery checkpoint.
+
+## F13. P4 audit: callback allocation/lifetime risks (unmeasured)
+
+`ProcessorRouter::process` may call `updateAllProcessors`, which invokes
+`createAddedProcessors`/`deleteRemovedProcessors`; creation can reserve queues,
+clone processors and populate maps. `VoiceHandler::setPolyphony` calls
+`addParallelVoices` while capacity in actual voices is insufficient. The constructor
+reserves pointer queues, which alone does not prove every processing object exists.
+`SoundEngine::checkOversampling` reconfigures DSP state. These operations require
+off-callback preparation and instrumented T-ALLOC coverage; no zero-allocation
+result has been measured for an EngineHost, which does not yet exist.
+
+Sample and wavetable mutation allocate and spin until active audio data is no
+longer in use. Fresh-engine construction avoids mutating the live engine, but
+does not by itself provide safe publication, bounded retirement, epoch ordering
+or non-audio-thread destruction. The owner now explicitly requires those proofs
+in P4, including T-RETIRE/T-RAPID/TSan; broader P5 work remains unapproved.

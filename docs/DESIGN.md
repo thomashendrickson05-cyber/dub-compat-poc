@@ -1,7 +1,9 @@
-# Design notes: milestones P0-P3
+# Design notes: milestones P0-P4
 
-Status: P0–P2 and the P3 preset pipeline are implemented. Final P3 verification
-and current CI results are recorded in PROGRESS.md; P4 is not started.
+Status: P0–P3 are implemented and accepted. P4 only is now authorized; its
+recovery audit is in progress and its full original specification is missing.
+No P4 host or renderer has been implemented. See section 11 and
+`P4_COMPLETION.md`; older milestone assignments below are historical.
 Everything marked "measured" below was run on 2026-12-19 in an Ubuntu 24.04 x86-64
 container with GCC 13.3.0, Clang 18.1.3, CMake 3.28.3 and Ninja 1.11.1; the logs are in
 `docs/evidence/`. Nothing here was run on macOS or ARM64.
@@ -387,3 +389,23 @@ The same comparison was repeated independently on Intel Xeon 6973P-C: identical
 reference/current raw data and exactly the same variant hashes. The override
 therefore explicitly covers the observed 6973P-C and 6975P-C models, with no
 broader CPU-family assumption. See `ci-runtime-comparison-6973.json`.
+
+## 11. P4 approval and preimplementation audit
+
+The owner accepted P3 and authorized P4 only. The P4 request includes safe
+publication/retirement, bounded queues, epochs, 10 ms equal-power transitions,
+numeric update queues and targeted allocation/TSan stress tests. Earlier text
+assigning all such work to P5 is historical. Seed control, full parity work and
+platform programs retain their later milestone boundaries.
+
+The full original specification was not included in the received attachment.
+Exact requirements in sections 4.9–4.11 cannot yet be reconciled. No host design,
+MIDI mappings, CLI contract or acceptance result is invented as a substitute.
+Current source findings, reference dependency and required evidence are recorded
+in `P4_AUDIT.md` and `P4_COMPLETION.md`.
+
+The accepted P3 ownership remains unchanged: one opaque `BuiltEngine` owns its
+tuning, `SoundEngine`, three creators and metadata. Creators are destroyed before
+the engine, and tuning after it. Construction/legacy conversion/catalog operations
+share a loader-side mutex; P3 rendering expects exclusive engine ownership. That
+mutex and the upstream `CircularQueue` are not a host publication protocol.

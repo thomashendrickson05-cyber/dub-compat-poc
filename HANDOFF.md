@@ -1,6 +1,43 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P3 completed, stop before P4
+## Active state — P3 accepted; P4 only authorized; specification missing
+
+The owner accepted P3 at `bb8855ae92861f63ab2b7278a9e38242db91b1d0` and
+explicitly authorized P4 only on 2026-12-19. Continue on
+`claude/festive-feynman-hlu4ua` and preserve draft PR #1. P5 and later remain
+unapproved. All older instructions below to stop before P4 are historical.
+No DUB MACHINE changes, GUI work, macOS workflows, force push or merge.
+
+The new uploaded text contains the P4 authorization and task list, but not the
+full original research specification it says is attached. The workspace has only
+the earlier P3 request and that new request. The full document, especially its
+sections 4.9–4.11, is needed for exact MIDI mappings, host contracts and acceptance
+criteria. It has been requested from the owner. Do not invent those details or
+publish the full private document when it arrives.
+
+Recovery audit so far: local HEAD and GitHub branch both match the accepted P3
+commit; the initial worktree was clean. Existing builds require no recompilation.
+All **22/22** existing tests passed again with **both GCC 14.2 and Clang 19.1.7**.
+Upstream verification passed, with all six patches reproducing the working copy.
+Logs: `docs/evidence/p4/baseline-*.log`. No P3 code, fixtures or tests changed.
+
+Read `docs/P4_AUDIT.md` and `docs/P4_COMPLETION.md`. P4 host, adapter, WAV renderer,
+allocation/retirement/stress acceptance tests and audible demonstrations are not
+implemented. Inherited shorthand assigning all swaps/real-time tests to P5 is
+superseded by the owner's explicit P4 request. Deterministic seed control and
+broader reference/platform programs remain deferred.
+
+One source-inspected defect needs a targeted regression/fix during P4:
+`SoundEngine::allNotesOff(int sample, int channel)` incorrectly calls
+`voice_handler_->allNotesOff(channel)`. Also carry forward router update/voice
+growth allocations, sample/wavetable loader spin waits and exact FP restoration.
+No new upstream patch has been made in this recovery checkpoint.
+
+Next: obtain and read the original specification in full, reconcile the checklist
+against it, then implement P4 and its required tests. P4 completion and reference
+accuracy are not claimed.
+
+## Historical P3 completion state — accepted by owner
 
 The original Claude handoff below is historical; sections 6–7 describing unbuilt
 work are superseded by this section and the newest PROGRESS.md entry.
@@ -52,9 +89,9 @@ Remaining issues: allocation/swap host, concurrency/TSan, deterministic seeds,
 sample serializer guard offset, legacy unsupported formats, stubs, vDSP/KISS and
 architecture comparisons. These are detailed in DESIGN.md and UB_REPORT.md.
 
-Do not start P4, integrate DUB MACHINE, change visibility, trigger macOS, or merge.
-P4 needs separate owner approval and the full original milestone specification;
-expected work includes an engine host, offline renderer and MIDI adaptation.
+At this historical P3 closeout, P4 required separate owner approval and the full
+original milestone specification. Approval has now arrived (active state above);
+the full original specification has not. Other standing restrictions still apply.
 
 Written 2026-12-19, at the end of the Claude Code session that produced P0-P2 and the
 unfinished start of P3. It is meant to be enough to continue **without** that
