@@ -48,6 +48,15 @@ jobs:
       - name: Test (all, including build isolation and symbol scan)
         run: ctest --test-dir build --output-on-failure -V 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
 
+      - name: Diagnose GCC exact-golden differences on the same runtime
+        if: failure() && matrix.compiler == 'gcc'
+        run: |
+          git fetch --no-tags origin c0d686c922469fb476a94685f1e73c8e5e5d633e --depth=1
+          git worktree add --detach build-reference c0d686c922469fb476a94685f1e73c8e5e5d633e
+          cmake -S build-reference -B build-reference-out -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCOMPAT_BUILD_TESTS=OFF
+          cmake --build build-reference-out -j2 --target vcompat-preset
+          python3 -I tests/preset/compare_runtime.py build-reference-out/vcompat-preset build/vcompat-preset tests/fixtures/wavetable_modifiers.vital tests/goldens/ubuntu-24.04/gcc/wavetable_modifiers.state.json
+
       - name: Upstream warning census (-Wall -Wextra, informational, not gated)
         if: always()
         run: |
@@ -66,5 +75,6 @@ jobs:
             build.log
             ctest.log
             wall.log
+            runtime-comparison.json
             build/tests/actual-states/*.json
           if-no-files-found: warn

@@ -1,5 +1,22 @@
 # Progress log (newest first)
 
+## 2026-12-19 — Follow-up GCC golden diagnosis (acceptance remains enforced)
+
+Commit `be1d91e0fad1465d638247aa3fcf4f98ee7884ac`: Clang push/PR jobs passed
+22/22, including the new long-mono warning regression. GCC push/PR passed 21/22;
+only `wavetable_modifiers` T-LOAD failed. Both GCC jobs produced the same new
+complete state SHA-256 `7b828b37af0e68dfcede72e10a42ba8a5fa1f691385d348d07579c7adcea1035`.
+Only the first wavetable's single modifier-chain frame hash differs from the
+reviewed Ubuntu GCC golden; all other frame hashes and state fields match.
+The linked raw-frame hashes were independently verified. This is not waived.
+
+Added a failure-only GCC diagnostic that builds the approved `c0d686c` reference
+and compares both executables on the same CI machine, including raw finite/hash
+checks, immediate repetition, numerical deltas and CPU/libc details. The normal
+22-test suite and exact goldens are unchanged. P4 remains unstarted.
+
+
+
 ## 2026-12-19 — Resumed final P3 review after usage interruption
 
 Preserved the checkout and all delivery files. Initial tree was clean at
