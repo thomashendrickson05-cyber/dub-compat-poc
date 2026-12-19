@@ -1,0 +1,21 @@
+[1/20] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/codec.cpp.o
+[2/20] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/import_report.cpp.o
+[3/20] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/version.cpp.o
+[4/20] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/json_value.cpp.o
+[5/20] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/classify.cpp.o
+[6/20] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/validator.cpp.o
+[7/20] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/normalizer.cpp.o
+[8/20] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/preset_reader.cpp.o
+[9/20] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/json_bridge.cpp.o
+[10/20] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/catalog.cpp.o
+[11/20] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/upgrade.cpp.o
+[12/20] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o
+FAILED: [code=1] src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o 
+/usr/bin/c++ -DVCOMPAT_FFT_FORCE_KISS=1 -DVCOMPAT_FFT_KISS_FIXED=1 -I/workspace/dub-compat-poc/include -I/workspace/dub-compat-poc/src/core -I/workspace/dub-compat-poc/compat/shim -isystem /workspace/dub-compat-poc/third_party/vital/src/common -isystem /workspace/dub-compat-poc/third_party/vital/src/common/wavetable -isystem /workspace/dub-compat-poc/third_party/vital/src/interface/look_and_feel -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/effects -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/filters -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/framework -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/lookups -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/modulators -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/modules -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/producers -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/synth_engine -isystem /workspace/dub-compat-poc/third_party/vital/src/synthesis/utilities -isystem /workspace/dub-compat-poc/third_party/vital/third_party -O3 -DNDEBUG -std=c++17 -fPIC -Wall -Wextra -Werror -ffast-math -fno-math-errno -fvisibility=hidden -fvisibility-inlines-hidden -MD -MT src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o -MF src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o.d -o src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o -c /workspace/dub-compat-poc/src/core/engine/builder.cpp
+/workspace/dub-compat-poc/src/core/engine/builder.cpp: In function ‘std::unique_ptr<vcompat::BuiltEngine> vcompat::buildEngine(const PresetDocument&, ImportReport&, const BuildOptions&)’:
+/workspace/dub-compat-poc/src/core/engine/builder.cpp:120:35: error: comparison of integer expressions of different signedness: ‘int’ and ‘const size_t’ {aka ‘const long unsigned int’} [-Werror=sign-compare]
+  120 |           for (int lane = 0; lane < vital::poly_float::kSize; ++lane)
+      |                              ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~
+cc1plus: all warnings being treated as errors
+[13/20] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/dump.cpp.o
+ninja: build stopped: subcommand failed.

@@ -52,7 +52,7 @@ namespace {
     "Wave Window", "Frequency Filter", "Slew Limiter", "Wave Folder", "Wave Warp"
   };
 
-  const char* const kStructuralSettings[] = { "modulations", "sample", "wavetables", "lfos" };
+  const char* const kStructuralSettings[] = { "modulations", "sample", "wavetables", "lfos", "wave_tables" };
 
   const char* const kKnownTopLevel[] = {
     "synth_version", "settings", "preset_name", "author", "comments", "preset_style",
@@ -607,7 +607,13 @@ namespace {
       // start_position >= 0: renderWaveBlend computes start_index % 2048 and writes
       // time_domain[start_index + i]; a negative index would write before the array.
       bool start_ok = c.floatField(keyframe, "start_position", true, { 0.0, 1.0e8 }, kAny, kp, a);
-      c.floatField(keyframe, "window_fade", true, { -1.0e3, 1.0e3 }, { 0.0, 1.0 }, kp, a);
+      c.floatField(keyframe, "window_fade", true, { 0.0, 1.0 }, { 0.0, 1.0 }, kp, a);
+      const Value* fade = keyframe.find("window_fade");
+      const Value* style = component.find("fade_style");
+      if ((!style || (style->isNumber() && style->asDouble() == 0)) && fade && fade->isNumber() &&
+          fade->asDouble() >= 1.0 / 2048 && fade->asDouble() < 2.0 / 2048)
+        c.error("wavetable.fade_singularity", childPath(kp, "window_fade"),
+                "this fade produces one sample and divides by zero in upstream rendering");
       bool kwindow_ok = c.floatField(keyframe, "window_size", true, { 1.0e-3, 1.0e6 }, { 1.0, 9999.9 }, kp, a);
       if (!start_ok)
         continue;
@@ -726,8 +732,14 @@ namespace {
       c.intField(component, "num_points", true, 1, catalog::maxLinePoints(), path, a);
       eachKeyframe([&](const Value& keyframe, const std::string& kp) {
         c.floatField(keyframe, "pull_power", false, { -50.0, 50.0 }, { 0.0, 5.0 }, kp, a);
-        if (const Value* line = keyframe.find("line"))
+      if (const Value* line = keyframe.find("line")) {
           c.line(*line, childPath(kp, "line"));
+          const Value* n = line->find("num_points");
+          const Value* expected = component.find("num_points");
+          if (n && expected && n->isNumber() && expected->isNumber() && n->asDouble() != expected->asDouble())
+            c.error("wavetable.line_point_count_mismatch", childPath(childPath(kp, "line"), "num_points"),
+                    "all line keyframes must have the component's point count");
+        }
       });
     }
     else if (t == "Audio File Source")
@@ -987,7 +999,7 @@ namespace {
     checkLfos(c, settings);
     checkSample(c, settings, options, legacy);
     checkWavetables(c, settings, "wavetables");
-    if (legacy && !settings.has("wavetables"))
+    if (legacy)
       checkWavetables(c, settings, "wave_tables");  // renamed by upgrade step 0.2.1
 
     size_t memory = estimateMemory(root, options.phase, options.version);

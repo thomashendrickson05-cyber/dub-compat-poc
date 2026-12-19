@@ -3,6 +3,38 @@
 # Milestone P2 tests. Labels: build (T-BUILD and isolation), unit (T-SHIM, patch checks).
 
 set(_test_warnings -Wall -Wextra -Werror)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+# Exact state hashes are intentionally compiler-specific: FFT arithmetic is not
+# claimed bit-identical across compilers. Each variant is reviewed and committed.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  set(_golden_compiler gcc)
+else()
+  set(_golden_compiler clang)
+endif()
+foreach(_mode validate tier linked)
+  add_test(NAME preset_${_mode} COMMAND ${Python3_EXECUTABLE} -I
+    ${CMAKE_CURRENT_SOURCE_DIR}/preset/acceptance.py ${_mode} $<TARGET_FILE:vcompat-preset>
+    ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
+  set_tests_properties(preset_${_mode} PROPERTIES LABELS preset TIMEOUT 180)
+endforeach()
+if(VCOMPAT_FFT_RESOLVED STREQUAL "kiss_fixed")
+  foreach(_mode load upgrade)
+    add_test(NAME preset_${_mode} COMMAND ${Python3_EXECUTABLE} -I
+      ${CMAKE_CURRENT_SOURCE_DIR}/preset/acceptance.py ${_mode} $<TARGET_FILE:vcompat-preset>
+      ${CMAKE_CURRENT_SOURCE_DIR}/fixtures --goldens ${CMAKE_CURRENT_SOURCE_DIR}/goldens/${_golden_compiler})
+    set_tests_properties(preset_${_mode} PROPERTIES LABELS preset TIMEOUT 180)
+  endforeach()
+  add_test(NAME fixture_reproducibility COMMAND ${Python3_EXECUTABLE} -I
+    ${CMAKE_CURRENT_SOURCE_DIR}/preset/acceptance.py reproducibility $<TARGET_FILE:vcompat-preset>
+    ${CMAKE_CURRENT_SOURCE_DIR}/fixtures --generator ${PROJECT_SOURCE_DIR}/tools/fixtures/make_fixtures.py)
+  set_tests_properties(fixture_reproducibility PROPERTIES LABELS preset TIMEOUT 180)
+endif()
+
+add_executable(test_preset_api unit/test_preset_api.cpp)
+target_link_libraries(test_preset_api PRIVATE vcompat_core)
+target_compile_options(test_preset_api PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+add_test(NAME preset_api COMMAND test_preset_api)
 
 # Test code is ours and is held to -Werror. The upstream headers it includes are not
 # (their warnings are visible in the vcompat_upstream build log instead), so for test
@@ -14,6 +46,12 @@ target_include_directories(vcompat_test_includes SYSTEM INTERFACE ${VCOMPAT_UPST
 add_library(vcompat_test_config INTERFACE)
 target_link_libraries(vcompat_test_config INTERFACE vcompat_test_includes)
 target_compile_definitions(vcompat_test_config INTERFACE ${_fft_defs})
+
+add_executable(test_preset_primitives unit/test_preset_primitives.cpp)
+target_include_directories(test_preset_primitives PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
+target_link_libraries(test_preset_primitives PRIVATE vcompat_core vcompat_test_config)
+target_compile_options(test_preset_primitives PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+add_test(NAME preset_primitives COMMAND test_preset_primitives)
 
 # T-SHIM: the JUCE-free stand-in, plus the trimmed upstream LoadSave on top of it.
 add_executable(test_shim unit/test_shim.cpp)
@@ -50,6 +88,10 @@ add_test(NAME engine_link_smoke COMMAND test_engine_link_smoke)
 # Consumer view: linking vcompat_upstream alone must not expose the shim (compile-time check).
 add_executable(test_no_shim_leak build/no_shim_leak.cpp)
 target_link_libraries(test_no_shim_leak PRIVATE vcompat_upstream)
+add_executable(test_core_no_shim_leak build/no_shim_leak.cpp)
+target_link_libraries(test_core_no_shim_leak PRIVATE vcompat_core)
+target_compile_options(test_core_no_shim_leak PRIVATE ${_test_warnings})
+add_test(NAME core_no_shim_leak COMMAND test_core_no_shim_leak)
 target_compile_options(test_no_shim_leak PRIVATE ${_test_warnings})
 add_test(NAME no_shim_leak COMMAND test_no_shim_leak)
 

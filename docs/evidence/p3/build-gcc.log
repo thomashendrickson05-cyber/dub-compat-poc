@@ -1,0 +1,14 @@
+[1/14] Building CXX object CMakeFiles/vcompat_shim_obj.dir/compat/shim/vcompat_shim.cpp.o
+[2/14] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/common.cpp.o
+[3/14] Building CXX object tests/CMakeFiles/test_shim.dir/unit/test_shim.cpp.o
+[4/14] Building CXX object tests/CMakeFiles/test_fft_kiss_fixed.dir/unit/test_fft_patch.cpp.o
+[5/14] Building CXX object tests/CMakeFiles/test_fft_kiss_upstream.dir/unit/test_fft_patch.cpp.o
+[6/14] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/synthesis.cpp.o
+[7/14] Linking CXX static library libvcompat_upstream.a
+[8/14] Building CXX object tests/CMakeFiles/test_no_shim_leak.dir/build/no_shim_leak.cpp.o
+[9/14] Linking CXX executable tests/test_shim
+[10/14] Linking CXX executable tests/test_fft_kiss_fixed
+[11/14] Linking CXX executable tests/test_fft_kiss_upstream
+[12/14] Linking CXX executable tests/test_no_shim_leak
+[13/14] Building CXX object tests/CMakeFiles/test_engine_link_smoke.dir/unit/test_engine_link_smoke.cpp.o
+[14/14] Linking CXX executable tests/test_engine_link_smoke

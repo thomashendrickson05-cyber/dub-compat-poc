@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
-// STATUS: WORK IN PROGRESS (P3, unfinished). Declared only: none of these functions is
-// implemented or built yet. See HANDOFF.md section 6.
-//
 // Public: load a .vital preset into a fresh, not-yet-live compatibility engine.
 //
 //   bytes -> read (size cap, strict JSON) -> validate (schema, ranges, decoded sizes,
@@ -11,8 +8,9 @@
 //   -> validate again -> normalize (clamp/snap/reset controls, each change reported)
 //   -> build (fresh engine, mirrors upstream LoadSave::jsonToState)
 //
-// Every function here catches all exceptions internally and reports them; none
-// escapes. None of this may be called on an audio thread (it allocates).
+// readPreset and buildEngine catch engine/parser exceptions and report rejection.
+// String-producing inspection functions may throw (e.g. on allocation failure).
+// None of this may be called on an audio thread (it allocates).
 #pragma once
 
 #include <cstddef>
@@ -42,7 +40,17 @@ namespace vcompat {
     size_t maxMetadataStringBytes = 64u * 1024u;
   };
 
-  class PresetDocument;  // opaque: original document + upgraded/normalized document
+  class PresetDocument {
+    public:
+      ~PresetDocument();
+      PresetDocument(const PresetDocument&) = delete;
+      PresetDocument& operator=(const PresetDocument&) = delete;
+    private:
+      PresetDocument();
+      struct Impl;
+      std::unique_ptr<Impl> impl_;
+      friend struct DocumentAccess;
+  };
 
   // Runs read -> validate -> classify -> upgrade -> validate -> normalize.
   // Returns nullptr if the report contains any Error (the report says why).
@@ -58,7 +66,17 @@ namespace vcompat {
     double sampleRate = 48000.0;
   };
 
-  class BuiltEngine;  // opaque: owns the engine, its tuning and its wavetable creators
+  class BuiltEngine {
+    public:
+      ~BuiltEngine();
+      BuiltEngine(const BuiltEngine&) = delete;
+      BuiltEngine& operator=(const BuiltEngine&) = delete;
+    private:
+      BuiltEngine();
+      struct Impl;
+      std::unique_ptr<Impl> impl_;
+      friend struct EngineAccess;
+  };
 
   // Builds a fresh engine from a document returned by readPreset. Returns nullptr
   // (with an Error in the report) if building failed. Runs under a process-wide

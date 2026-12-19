@@ -133,19 +133,44 @@ for line in cmds.splitlines():
     src = m.group(1) if m else ""
     if not is_compile:
         fail(f"-ffast-math in a non-compile (link) command: {line[:200]}")
-    elif "/third_party/vital/src/unity_build/" not in src:
+    elif not any(path in src for path in ("/third_party/vital/src/unity_build/", "/src/core/engine/")):
         fail(f"-ffast-math used for a non-upstream source: {src}")
     else:
         fast_compiles += 1
-print(f"[3] -ffast-math: {fast_compiles} compile commands (upstream unity units only), 0 link commands"
+print(f"[3] -ffast-math: {fast_compiles} compile commands (upstream and engine wrappers only), 0 link commands"
       if fast_compiles else "[3] -ffast-math: not found in any command")
 
 # 4. who sees the shim directory
-allowed = re.compile(r"^(third_party/vital/src/|compat/shim/|tests/unit/)")
+allowed = re.compile(r"^(third_party/vital/src/|compat/shim/|tests/unit/|src/core/engine/)")
 for f in sorted(shim_users):
     if not allowed.match(f):
         fail(f"compat/shim is on the include path of an unexpected source: {f}")
 print(f"[4] shim include path used by {len(shim_users)} sources: " + ", ".join(sorted(shim_users)))
+
+# 5. Safe sources must explicitly undo finite-math assumptions, and must not
+# include upstream/shim/json headers even indirectly (actual Ninja dependencies).
+safe_objects = set()
+for entry in commands:
+    src = os.path.realpath(entry["file"])
+    if os.path.dirname(src) != os.path.join(ROOT, "src", "core") or not src.endswith(".cpp"):
+        continue
+    args = entry.get("arguments") or shlex.split(entry["command"])
+    for flag in ("-fno-fast-math", "-fno-finite-math-only"):
+        if flag not in args:
+            fail(f"safe source missing {flag}: {src}")
+    for a in args:
+        if a == "-ffast-math" or a == "-ffinite-math-only" or a == "-Ofast":
+            fail(f"unsafe floating-point flag for safe source: {src}: {a}")
+    safe_objects.add(args[args.index("-o") + 1])
+current = ""
+for line in deps.splitlines():
+    if line and not line.startswith(" "):
+        current = line.split(": #deps", 1)[0]
+    elif current in safe_objects:
+        path = os.path.realpath(os.path.join(BUILD, line.strip()))
+        if path.startswith(os.path.join(ROOT, "third_party") + os.sep) or path == SHIM:
+            fail(f"safe object included engine header: {current}: {path}")
+print(f"[5] safe/engine separation: {len(safe_objects)} safe objects checked")
 
 print("RESULT:", "FAIL (%d)" % len(failures) if failures else "PASS")
 sys.exit(1 if failures else 0)

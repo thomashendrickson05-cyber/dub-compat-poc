@@ -2,7 +2,7 @@
 
 | Component | Where | Licence | Licence text | Status |
 |---|---|---|---|---|
-| This project's own code | everything outside `third_party/` | AGPL-3.0-only | `LICENSE` | — |
+| This project's own code | outside `third_party/`, except adapted files below | AGPL-3.0-only | `LICENSE` | — |
 | Vital 1.0.6 engine subset (Matt Tytel) | `third_party/vital/src/`, `third_party/vital/pristine/src/` | GPL-3.0-or-later | `third_party/vital/LICENSE`; grant in every file header | Vendored, 5 local patches |
 | nlohmann/json 3.1.2 (Niels Lohmann) | `third_party/vital/third_party/json/json.h` | MIT | header of `json.h` | Vendored with Vital, unchanged |
 | KISS FFT (Mark Borgerding) | `third_party/vital/third_party/kissfft/` | BSD-3-Clause | `kissfft/COPYING`, `kissfft/LICENSES/BSD-3-Clause` | Vendored with Vital, unchanged |
@@ -30,3 +30,8 @@ attribute the source code it is derived from. It does not use it to name any bin
 target or product, and it does not use Vital's artwork, presets, skins or branding.
 
 This project can read .vital preset files. It is not affiliated with or endorsed by the makers of Vital.
+
+P3’s `src/core/engine/builder.cpp` and `default_document.cpp` are adapted from
+Matt Tytel’s pinned upstream loading/saving code, retain GPL-3.0-or-later copyright
+attribution and link into the combined AGPL work. Other new P3 code and original
+generated fixtures are AGPL-3.0-only. See `SOURCE_PROVENANCE.md` section 5.

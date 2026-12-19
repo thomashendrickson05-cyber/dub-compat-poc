@@ -88,6 +88,12 @@ if(APPLE)
   target_link_libraries(vcompat_upstream PUBLIC "-framework Accelerate")
 endif()
 
+add_subdirectory(src/core)
+add_executable(vcompat-preset tools/vcompat-preset/main.cpp)
+target_link_libraries(vcompat-preset PRIVATE vcompat_core)
+target_include_directories(vcompat-preset PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
+target_compile_options(vcompat-preset PRIVATE -Wall -Wextra -Werror -fno-fast-math -fno-finite-math-only)
+
 if(VCOMPAT_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)

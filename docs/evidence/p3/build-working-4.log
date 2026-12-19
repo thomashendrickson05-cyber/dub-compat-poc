@@ -1,0 +1,6 @@
+[1/6] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/dump.cpp.o
+[2/6] Linking CXX static library src/core/libvcompat_core.a
+[3/6] Linking CXX executable vcompat-preset
+[4/6] Linking CXX executable tests/test_preset_api
+[5/6] Linking CXX executable tests/test_core_no_shim_leak
+[6/6] Linking CXX executable tests/test_preset_primitives

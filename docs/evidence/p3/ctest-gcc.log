@@ -1,0 +1,29 @@
+Test project /workspace/dub-compat-poc/build-baseline-gcc
+      Start  1: shim_unit
+      Start  2: shim_no_file_access
+ 1/10 Test  #1: shim_unit ........................   Passed    0.01 sec
+      Start  3: fft_patch_kiss_fixed
+ 2/10 Test  #2: shim_no_file_access ..............   Passed    0.09 sec
+      Start  4: fft_patch_kiss_upstream
+ 3/10 Test  #4: fft_patch_kiss_upstream ..........   Passed   86.82 sec
+      Start  5: engine_link_smoke
+ 4/10 Test  #5: engine_link_smoke ................   Passed    0.27 sec
+      Start  6: no_shim_leak
+ 5/10 Test  #6: no_shim_leak .....................   Passed    0.00 sec
+      Start  7: verify_upstream
+ 6/10 Test  #7: verify_upstream ..................   Passed    0.12 sec
+      Start  8: verify_upstream_negative
+ 7/10 Test  #8: verify_upstream_negative .........   Passed    0.65 sec
+      Start  9: symbol_scan
+ 8/10 Test  #9: symbol_scan ......................   Passed    0.08 sec
+      Start 10: build_isolation
+ 9/10 Test #10: build_isolation ..................   Passed    0.10 sec
+10/10 Test  #3: fft_patch_kiss_fixed .............   Passed   90.04 sec
+
+100% tests passed out of 10
+
+Label Time Summary:
+build    =   1.22 sec*proc (6 tests)
+unit     = 176.96 sec*proc (4 tests)
+
+Total Test time (real) =  90.05 sec

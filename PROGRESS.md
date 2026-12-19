@@ -1,5 +1,43 @@
 # Progress log (newest first)
 
+## 2026-12-19 — Codex P3 implementation checkpoint (acceptance expansion in progress)
+
+Verified takeover at `a0f5bf5614de6df5d6e703fcefbd4b0bfc7b2a93`, on
+`claude/festive-feynman-hlu4ua`, with a clean tree and matching origin. The published
+Cloud configuration matched its source version, but its workspace-local tools had
+not survived. Restored CMake 4.5.1 / Ninja 1.13.2 from PyPI and Debian Clang 19.1.7
+in `/workspace/.vcompat-tools/`; source its `activate.sh` in this environment.
+GCC 14.2, Python 3.12.14, Git 2.56.1, GNU patch 2.8, strace 6.13 available.
+Both compilers compiled and ran an ASan+UBSan probe. No system configuration changed.
+
+Before editing, upstream verification and all six verifier tamper cases passed;
+clean baseline builds passed 10/10 tests per compiler. Logs:
+`docs/evidence/p3/{configure,build,ctest}-{gcc,clang}.log`.
+
+Implemented the safe parser pipeline, twice-run validation, normalization, engine
+catalog/bridge/upgrader/builder, opaque public ownership, canonical dumps, default
+export, finite rendering check and CLI. Strict parser range-check UB at 2^63 fixed;
+object duplicate detection avoids quadratic scanning. Added matching line point
+counts, file fade singularity rejection, validation of both legacy wavetable aliases.
+Sample dumps hash actual samples rather than the upstream serializer’s guard region.
+
+Current real results (before the full final clean/sanitizer runs):
+
+- `preset_api` and `preset_primitives`: 2/2 passed.
+- T-LOAD: 23 fixtures, exact state goldens, independent control/sample-hash checks, finite renders.
+- T-VALIDATE: 72 linked rejections with exact error codes, paths and post-upgrade stages.
+- T-UPGRADE: exact golden, independently calculated changes, finite nonzero render.
+- T-TIER: tiers 1/2/3 accepted, tier 4 refused; provisional conversion warnings checked.
+- Linked floating-point rejection test: 11 malformed/overflow/post-upgrade cases.
+- Fixture generator reproduced every byte and SHA256SUMS.
+- GCC/Clang golden comparison: 22/24 files identical; custom and file-source
+  wavetable hashes differ. Compiler-specific goldens preserve the exact differences.
+
+Remaining for P3: expand boundary coverage, finish sanitizer and clean builds,
+finish documentation, push and verify final Linux CI. P4 remains unstarted.
+
+
+
 ## 2026-12-19 — P3 started (approved), unfinished; handoff written; development stopped
 
 The owner conditionally accepted P0-P2 after an independent audit of `af325d2`,

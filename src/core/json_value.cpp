@@ -6,6 +6,8 @@
 #include <cstring>
 #include <limits>
 #include <system_error>
+#include <stdexcept>
+#include <unordered_set>
 
 #include "float_bits.h"
 
@@ -17,6 +19,10 @@ namespace json {
   Value Value::integer(std::int64_t i) {
     if (i >= 0)
       return unsignedInteger(static_cast<std::uint64_t>(i));
+    return signedInteger(i);
+  }
+
+  Value Value::signedInteger(std::int64_t i) {
     Value v;
     v.type_ = Type::Number;
     v.kind_ = NumberKind::Signed;
@@ -52,7 +58,11 @@ namespace json {
       return false;
     if (double_ < static_cast<double>(lo) || double_ > static_cast<double>(hi))
       return false;
-    return static_cast<double>(static_cast<std::int64_t>(double_)) == double_;
+    // INT64_MAX rounds up to 2^63 in double; guard before converting.
+    if (double_ < -9223372036854775808.0 || double_ >= 9223372036854775808.0)
+      return false;
+    auto integral = static_cast<std::int64_t>(double_);
+    return integral >= lo && integral <= hi && static_cast<double>(integral) == double_;
   }
 
   const Value* Value::find(const std::string& key) const noexcept {
@@ -202,6 +212,7 @@ namespace json {
       bool parseObject(Value& out, size_t depth) {
         ++p_;  // {
         out = Value::object();
+        std::unordered_set<std::string> keys;
         skipWhitespace();
         if (p_ < end_ && *p_ == '}') {
           ++p_;
@@ -214,10 +225,8 @@ namespace json {
           std::string key;
           if (!parseString(key))
             return false;
-          for (const Value::Member& m : out.members_) {
-            if (m.first == key)
-              return fail("json.duplicate_key", "duplicate key \"" + key + "\"");
-          }
+          if (!keys.insert(key).second)
+            return fail("json.duplicate_key", "duplicate key \"" + key + "\"");
           skipWhitespace();
           if (p_ >= end_ || *p_ != ':')
             return fail("json.syntax", "expected ':'");
@@ -503,6 +512,10 @@ namespace json {
   };
 
   bool parse(const char* data, size_t size, Value& out, ParseError& error, const ParseLimits& limits) {
+    if (!data) {
+      if (size) { error = {"json.syntax", "null input buffer", 0}; return false; }
+      data = "";
+    }
     Parser parser(data, size, limits, error);
     Value result;
     if (!parser.run(result))
@@ -514,6 +527,7 @@ namespace json {
   // ----------------------------------------------------------------- Writer
 
   std::string formatDouble(double value) {
+    if (!bits::isFinite(value)) throw std::invalid_argument("cannot serialize a non-finite JSON number");
     char buffer[64];
     std::to_chars_result r = std::to_chars(buffer, buffer + sizeof(buffer), value);
     std::string s(buffer, r.ptr);

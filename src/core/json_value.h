@@ -48,6 +48,7 @@ namespace json {
       static Value boolean(bool b) { Value v; v.type_ = Type::Bool; v.bool_ = b; return v; }
       static Value number(double d) { Value v; v.type_ = Type::Number; v.kind_ = NumberKind::Float; v.double_ = d; return v; }
       static Value integer(std::int64_t i);
+      static Value signedInteger(std::int64_t i);
       static Value unsignedInteger(std::uint64_t u);
       static Value string(std::string s) { Value v; v.type_ = Type::String; v.string_ = std::move(s); return v; }
       static Value array() { Value v; v.type_ = Type::Array; return v; }
