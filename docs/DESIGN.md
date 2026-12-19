@@ -91,8 +91,9 @@ directories as `-isystem`, so that `-Werror` applies to test code, not to upstre
 
 Found by compiling the closure; nothing else is provided. Behaviour follows JUCE 6.0.5
 (the version upstream used), read from its ISC-licensed `juce_core` / `juce_audio_basics`
-sources at upstream commit 636ca0e (`third_party/JUCE/...`, not vendored here). The code is
-written independently.
+sources at upstream commit 636ca0e (`third_party/JUCE/...`, not vendored here). Parts of
+the shim are **adapted from JUCE** (Base64 closely; see `SOURCE_PROVENANCE.md` 3a) and carry
+JUCE's ISC notice. (P0-P2 text said "written independently"; corrected after the PR #1 audit.)
 
 | Name | Provided | Differences from JUCE 6.0.5 |
 |---|---|---|

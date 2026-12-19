@@ -98,6 +98,13 @@ Library: `build/libvcompat_upstream.a`, 3,076,940 bytes (GCC, Release).
   The CI logs show the same numbers as the local runs: `100% tests passed, 0 tests failed
   out of 10` for GCC and for Clang; build warnings 0 (GCC 13.3.0) and 27 (Clang 18.1.3);
   upstream `-Wall -Wextra` census 440 and 490. No macOS workflow exists, and none was triggered.
+- CI for the **latest P0-P2 commit `af325d294d6c026e445487774065b64fdc411cf2`**: all 4 jobs
+  passed. Push run <https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50523785213>
+  (jobs 155894745872 clang, 155894746059 gcc), pull-request run
+  <https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50523790915>
+  (jobs 155894764241 gcc, 155894764483 clang). Each job log: `100% tests passed, 0 tests failed
+  out of 10`; build warnings 0 (gcc) / 27 (clang); `-Wall -Wextra` census 440 (gcc) / 490 (clang).
+  This is the commit the independent audit reviewed.
 - GitHub reports this repository as **public**; the owner had described it as private.
   Nothing in it is secret (all code is GPL/AGPL), but the owner should confirm this is intended.
 

@@ -1,0 +1,37 @@
+Parts of compat/shim/ (vcompat_shim.cpp and JuceHeader.h) are adapted from JUCE 6.0.5,
+modules juce_core and juce_audio_basics, as bundled in the Vital source tree at
+https://github.com/mtytel/vital commit 636ca0ef517a4db087a6a08a6a8a5e704e21f836
+(third_party/JUCE/modules/...). Files consulted and adapted from:
+
+  juce_core/text/juce_Base64.cpp                 (Base64 encode/decode: closely adapted)
+  juce_core/text/juce_StringArray.cpp            (addTokens)
+  juce_core/text/juce_CharacterFunctions.h/.cpp  (isWhitespace, getIntValue,
+                                                  readDoubleValue, findEndOfToken)
+  juce_core/text/juce_String.cpp                 (String member semantics)
+  juce_core/streams/juce_MemoryOutputStream.cpp  (MemoryOutputStream semantics)
+  juce_audio_basics/buffers/juce_FloatVectorOperations.cpp (FP status register bits)
+
+Every one of those files carries the following notice, reproduced verbatim:
+
+/*
+  ==============================================================================
+
+   This file is part of the JUCE library.
+   Copyright (c) 2020 - Raw Material Software Limited
+
+   JUCE is an open source library subject to commercial or open-source
+   licensing.
+
+   The code included in this file is provided under the terms of the ISC license
+   http://www.isc.org/downloads/software-support-policy/isc-license. Permission
+   To use, copy, modify, and/or distribute this software for any purpose with or
+   without fee is hereby granted provided that the above copyright notice and
+   this permission notice appear in all copies.
+
+   JUCE IS PROVIDED "AS IS" WITHOUT ANY WARRANTY, AND ALL WARRANTIES, WHETHER
+   EXPRESSED OR IMPLIED, INCLUDING MERCHANTABILITY AND FITNESS FOR PURPOSE, ARE
+   DISCLAIMED.
+
+  ==============================================================================
+*/
+

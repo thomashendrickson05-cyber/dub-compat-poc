@@ -53,14 +53,37 @@ section 13 permits).
 with the YAML front matter removed. It was compared word for word with SPDX's
 `AGPL-3.0-only.txt` and differs only in `http`/`https` in URLs.
 
-## 3. Consulted, not copied
+## 3. Adapted (with notice) or consulted
+
+### 3a. Adapted: JUCE 6.0.5 (ISC)
+
+Corrected on 2026-12-19 after the independent audit of PR #1: P0-P2 documents said the
+shim was "written independently". That understated it. The shim's Base64 encoder and
+decoder follow JUCE 6.0.5's `juce_Base64.cpp` closely (same structure, branch order and
+identifiers), and several other members follow JUCE's logic. They are therefore treated
+conservatively as **code adapted from JUCE**. JUCE's ISC copyright and permission notice is
+reproduced verbatim in `compat/shim/vcompat_shim.cpp` and `compat/shim/NOTICE-JUCE-ISC.txt`.
+Both shim files are marked `SPDX-License-Identifier: AGPL-3.0-only AND ISC`.
+
+| Source | Ref | Licence | Adapted into |
+|---|---|---|---|
+| `third_party/JUCE/modules/juce_core/text/juce_Base64.cpp` | mtytel/vital `636ca0e` (JUCE 6.0.5) | ISC | `Base64::convertFromBase64`, `Base64::toBase64` (closely adapted) |
+| `juce_core/text/juce_CharacterFunctions.h/.cpp` | same | ISC | `isWhitespace`, `String::getIntValue`, `String::getDoubleValue`, token splitting |
+| `juce_core/text/juce_StringArray.cpp` | same | ISC | `StringArray::addTokens` |
+| `juce_core/text/juce_String.cpp` | same | ISC | semantics of the `String` members listed in `docs/DESIGN.md` section 4 |
+| `juce_core/streams/juce_MemoryOutputStream.cpp` | same | ISC | `MemoryOutputStream` semantics (preallocation, growth) |
+| `juce_audio_basics/buffers/juce_FloatVectorOperations.cpp` | same | ISC | FP status register bits and read-modify-write |
+
+All six files carry the identical notice "Copyright (c) 2020 - Raw Material Software
+Limited ... ISC license" (first 21 lines byte-identical, checked).
+
+### 3b. Consulted, not copied
 
 These were read to check behaviour or to compare approaches. No code was copied from them
 into this repository.
 
 | Source | Ref | Licence | Used for |
 |---|---|---|---|
-| JUCE 6.0.5 as bundled in Vital (`third_party/JUCE/modules/juce_core/text/juce_String.cpp`, `juce_Base64.cpp/.h`, `juce_core/text/juce_StringArray.cpp`, `juce_core/text/juce_CharacterFunctions.h/.cpp`, `juce_audio_basics/buffers/juce_FloatVectorOperations.cpp`, `juce_core/streams/juce_MemoryOutputStream.cpp`) | mtytel/vital `636ca0e` | ISC for these modules (stated in each file) | Behaviour the shim matches (section 4 of `docs/DESIGN.md`). The shim is written independently. |
 | SUBstation, <https://github.com/OpenMusicStuff/SUBstation> | `master` = `5ac3a0d` | MIT | Compared its JUCE stand-in and patches with ours. Its file-reading stand-in and lenient Base64 decoder were **not** adopted; its "unity common.cpp without application code" idea matches our patch 0005 (written independently). |
 | sloppy-synth, <https://github.com/nfsp-ta/sloppy-synth> | `claude/vital-engine-arm-2f4ebh` = `21a8746`, `main` = `4ad82b2` | (as published there) | Pin check only in P2; it is a planned independent reference build for later milestones. |
 | JUCE 8.0.6, <https://github.com/juce-framework/JUCE> | tag `8.0.6` = `51a8a6d` (lightweight tag) | dual (AGPLv3 / commercial) | Pin check only. Not downloaded; coexistence testing is P7. |

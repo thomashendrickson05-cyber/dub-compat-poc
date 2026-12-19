@@ -25,6 +25,10 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   provenance documents, comments and under `third_party/vital/` is fine (and required).
 - The project's own code is **AGPL-3.0-only** (`LICENSE`); start new files with
   `// SPDX-License-Identifier: AGPL-3.0-only`.
+- Code adapted from another project keeps that project's notice and licence, and the SPDX
+  line names both (e.g. the shim: `AGPL-3.0-only AND ISC`; code mirroring upstream Vital
+  functions: `GPL-3.0-or-later`). When in doubt whether code is "adapted", treat it as
+  adapted and attribute it. Record it in `SOURCE_PROVENANCE.md`.
 - Vendored Vital files keep their **GPL-3.0-or-later** headers unchanged. Bundled
   nlohmann/json (MIT) and KISS FFT (BSD-3-Clause) keep theirs.
 - Never commit factory presets, wavetables, samples, skins, fonts or icons. `.gitignore`

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only AND ISC
 //
 // dub-compat-poc: JUCE-free stand-in for the "JuceHeader.h" that the vendored
 // upstream engine files include (third_party/vital/src). It is NOT JUCE.
@@ -16,9 +16,11 @@
 //  * No file-system, network or other OS access. File is a pure path holder whose
 //    readLines() yields nothing (tuning files are out of scope; .vital presets do
 //    not embed them).
-//  * Behaviour follows JUCE 6.0.5 (the version upstream was built with), checked
-//    against its source (juce_core is ISC-licensed); differences are documented
-//    next to the member and in docs/DESIGN.md.
+//  * Behaviour follows JUCE 6.0.5 (the version upstream was built with). The class
+//    and member names and some inline semantics are taken from JUCE 6.0.5 juce_core /
+//    juce_audio_basics (ISC licence, Copyright (c) 2020 - Raw Material Software
+//    Limited); the full JUCE notice is in vcompat_shim.cpp and NOTICE-JUCE-ISC.txt.
+//    Differences from JUCE are documented next to the member and in docs/DESIGN.md.
 #pragma once
 
 #if defined(JUCE_CORE_H_INCLUDED) || defined(JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED) || defined(JUCE_STANDARD_HEADER_H_INCLUDED)

@@ -1,8 +1,37 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only AND ISC
 //
 // dub-compat-poc: out-of-line parts of the JUCE-free stand-in (compat/shim/JuceHeader.h).
-// Algorithms follow JUCE 6.0.5 juce_core (ISC licence) where noted; the code is
-// written independently for this project.
+//
+// This file contains code ADAPTED FROM JUCE 6.0.5 (as bundled in Vital at commit
+// 636ca0ef517a4db087a6a08a6a8a5e704e21f836), modules juce_core and juce_audio_basics,
+// which are licensed under the ISC licence. Adapted parts are marked "Adapted from
+// JUCE 6.0.5" below; the closest adaptation is Base64 (juce_Base64.cpp), whose
+// structure, branch order and identifiers follow JUCE's. JUCE's copyright and
+// permission notice, reproduced verbatim as the ISC licence requires:
+//
+//     ==============================================================================
+//
+//      This file is part of the JUCE library.
+//      Copyright (c) 2020 - Raw Material Software Limited
+//
+//      JUCE is an open source library subject to commercial or open-source
+//      licensing.
+//
+//      The code included in this file is provided under the terms of the ISC license
+//      http://www.isc.org/downloads/software-support-policy/isc-license. Permission
+//      To use, copy, modify, and/or distribute this software for any purpose with or
+//      without fee is hereby granted provided that the above copyright notice and
+//      this permission notice appear in all copies.
+//
+//      JUCE IS PROVIDED "AS IS" WITHOUT ANY WARRANTY, AND ALL WARRANTIES, WHETHER
+//      EXPRESSED OR IMPLIED, INCLUDING MERCHANTABILITY AND FITNESS FOR PURPOSE, ARE
+//      DISCLAIMED.
+//
+//     ==============================================================================
+//
+// The adaptations and the rest of this file are distributed as part of this project
+// under AGPL-3.0-only (see LICENSE); the ISC notice above continues to apply to the
+// adapted JUCE material. See THIRD_PARTY_LICENSES.md and compat/shim/NOTICE-JUCE-ISC.txt.
 #include "JuceHeader.h"
 
 #include <locale>
@@ -18,7 +47,7 @@
 namespace vcompat_shim {
 
   namespace {
-    // CharacterFunctions::isWhitespace (char) in JUCE 6.0.5.
+    // Adapted from JUCE 6.0.5 CharacterFunctions::isWhitespace (char).
     bool isWhitespace(char c) noexcept {
       return c == ' ' || (c >= 9 && c <= 13);
     }
@@ -57,7 +86,7 @@ namespace vcompat_shim {
   }
 
   int String::getIntValue() const noexcept {
-    // CharacterFunctions::getIntValue: skip whitespace, optional '-', then digits.
+    // Adapted from JUCE 6.0.5 CharacterFunctions::getIntValue: skip whitespace, optional '-', then digits.
     // Accumulates in unsigned arithmetic (wraps like JUCE); '+' is not accepted.
     size_t i = 0;
     while (i < text_.size() && isWhitespace(text_[i]))
@@ -76,7 +105,7 @@ namespace vcompat_shim {
   }
 
   double String::getDoubleValue() const {
-    // CharacterFunctions::readDoubleValue: skip whitespace, optional sign, "nan"/"inf",
+    // Adapted from JUCE 6.0.5 CharacterFunctions::readDoubleValue: skip whitespace, optional sign, "nan"/"inf",
     // then the longest [digits][.digits][(e|E)[sign]digits] prefix parsed in the C
     // locale (JUCE uses strtold_l with the "C" locale). No digits gives 0.
     size_t i = 0;
@@ -214,7 +243,7 @@ namespace vcompat_shim {
   }
 
   int StringArray::addTokens(const String& text, const String& breakCharacters, const String& quoteCharacters) {
-    // StringArray::addTokens + CharacterFunctions::findEndOfToken in JUCE 6.0.5.
+    // Adapted from JUCE 6.0.5 StringArray::addTokens + CharacterFunctions::findEndOfToken.
     const std::string& in = text.toStdString();
     const std::string& breaks = breakCharacters.toStdString();
     const std::string& quotes = quoteCharacters.toStdString();
@@ -287,8 +316,8 @@ namespace vcompat_shim {
   // ---------------------------------------------------------------- Base64
 
   bool Base64::convertFromBase64(MemoryOutputStream& binaryOutput, const String& base64TextInput) {
-    // Base64::convertFromBase64 in JUCE 6.0.5. The text ends at the first NUL, as a
-    // C string does in JUCE.
+    // Adapted from JUCE 6.0.5 Base64::convertFromBase64 (juce_Base64.cpp). The text ends
+    // at the first NUL, as a C string does in JUCE.
     const std::string& s = base64TextInput.toStdString();
     const size_t n = s.size();
     size_t pos = 0;
@@ -319,6 +348,7 @@ namespace vcompat_shim {
     return true;
   }
 
+  // Adapted from JUCE 6.0.5 Base64::convertToBase64 / toBase64 (juce_Base64.cpp).
   String Base64::toBase64(const void* sourceData, size_t sourceDataSize) {
     static const char lookup[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     const uint8_t* source = static_cast<const uint8_t*>(sourceData);
@@ -378,6 +408,8 @@ namespace vcompat_shim {
 #endif
   }
 
+  // Adapted from JUCE 6.0.5 FloatVectorOperations (juce_FloatVectorOperations.cpp):
+  // same register bits and read-modify-write.
   void FloatVectorOperations::disableDenormalisedNumberSupport(bool shouldDisable) noexcept {
 #if VCOMPAT_SHIM_X86
     constexpr intptr_t mask = 0x8040;            // FTZ (bit 15) | DAZ (bit 6)

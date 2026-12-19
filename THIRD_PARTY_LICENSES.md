@@ -6,7 +6,7 @@
 | Vital 1.0.6 engine subset (Matt Tytel) | `third_party/vital/src/`, `third_party/vital/pristine/src/` | GPL-3.0-or-later | `third_party/vital/LICENSE`; grant in every file header | Vendored, 5 local patches |
 | nlohmann/json 3.1.2 (Niels Lohmann) | `third_party/vital/third_party/json/json.h` | MIT | header of `json.h` | Vendored with Vital, unchanged |
 | KISS FFT (Mark Borgerding) | `third_party/vital/third_party/kissfft/` | BSD-3-Clause | `kissfft/COPYING`, `kissfft/LICENSES/BSD-3-Clause` | Vendored with Vital, unchanged |
-| JUCE 6.0.5 `juce_core`, `juce_audio_basics` (Raw Material Software) | not in this repository | ISC (for these modules) | in each JUCE source file | Consulted only (behaviour reference for `compat/shim`); no code copied |
+| JUCE 6.0.5 `juce_core`, `juce_audio_basics` (Raw Material Software Limited) | adapted parts in `compat/shim/vcompat_shim.cpp` and `JuceHeader.h` | ISC (for these modules) | verbatim in `compat/shim/vcompat_shim.cpp` and `compat/shim/NOTICE-JUCE-ISC.txt` | **Adapted** (Base64 closely; other members' logic); notice preserved. Corrected after the PR #1 audit: earlier text said "no code copied". |
 | SUBstation (OpenMusicStuff) | not in this repository | MIT | upstream repository | Consulted only; no code copied |
 | JUCE 8.0.6 | not in this repository | AGPLv3 / commercial | upstream repository | Not used yet (planned for P7 coexistence tests) |
 
@@ -17,8 +17,11 @@
   distributed under AGPL-3.0, while each Vital file keeps its GPL-3.0-or-later notice.
 - MIT (json) and BSD-3-Clause (KISS FFT) are compatible with both. Their copyright
   notices and licence texts are kept next to the code, as those licences require.
-- ISC-licensed JUCE code was only read. Had any of it been copied, ISC would only
-  require keeping its notice; none was copied.
+- ISC-licensed JUCE 6.0.5 code was adapted into `compat/shim/` (the Base64 functions
+  closely). ISC permits use, modification and redistribution under other terms provided
+  the copyright and permission notice is kept in all copies; it is reproduced verbatim in
+  `compat/shim/vcompat_shim.cpp` and `compat/shim/NOTICE-JUCE-ISC.txt`, and both shim
+  files are marked `AGPL-3.0-only AND ISC`.
 
 ## Trademarks and names
 
