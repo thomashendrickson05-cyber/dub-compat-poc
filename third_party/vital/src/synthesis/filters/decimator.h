@@ -40,6 +40,9 @@ namespace vital {
 
       virtual void process(int num_samples) override;
       virtual void setOversampleAmount(int) override { }
+      // dub-compat-poc patch 0007: configure the stages for the current sample rates
+      // exactly as process() does on a stage-count change, without processing audio.
+      void prepareStages();
 
     private:
       int num_stages_;

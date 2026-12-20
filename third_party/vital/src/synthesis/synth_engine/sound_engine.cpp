@@ -215,6 +215,11 @@ namespace vital {
     voice_handler_->setTuning(tuning);
   }
 
+  // dub-compat-poc patch 0007
+  void SoundEngine::prepareDecimator() {
+    decimator_->prepareStages();
+  }
+
   void SoundEngine::checkOversampling() {
     int oversampling = oversampling_->value();
     int oversampling_amount = 1 << oversampling;

@@ -96,6 +96,8 @@ namespace vital {
       force_inline int getOversamplingAmount() const { return last_oversampling_amount_; }
 
       void checkOversampling();
+      // dub-compat-poc patch 0007: see Decimator::prepareStages().
+      void prepareDecimator();
 
     private:
       void setOversamplingAmount(int oversampling_amount, int sample_rate);

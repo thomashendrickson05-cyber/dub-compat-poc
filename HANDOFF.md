@@ -25,7 +25,8 @@
 | EngineHost (`include/vcompat/engine_host.h`, `src/core/engine/engine_host.cpp`) | implemented, untested by P4 tests yet |
 | MidiAdapter (`src/core/midi_adapter.h`) and MIDI file parser (`src/core/midi_file.cpp`) | implemented, untested |
 | `compat-render` (`tools/compat-render/main.cpp`) + WAV writer (`src/core/wav_writer.cpp`) | implemented; renders all 24 valid fixtures (manual run, not yet a test) |
-| T-MIDI, T-ALLOC, T-RETIRE, T-RAPID, renders, boundary tests; GCC/Clang/ASan/UBSan/TSan | pending |
+| T-MIDI mock, timing, lifecycle, crossfade, saturation, T-RETIRE, T-RAPID(100), T-ALLOC (`tests/host/`) | pass on GCC 13 locally; renderer tests, real-engine MIDI-file test, Clang and sanitizer runs pending |
+| Patch 0007 (decimator stage preparation, removes first-block allocation at 4x/8x) | done; renders byte-identical before/after |
 | Demo WAVs (outside the repository) | pending |
 | Docs, completion checklist, CI, final report | pending |
 

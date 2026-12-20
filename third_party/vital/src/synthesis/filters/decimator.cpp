@@ -45,6 +45,41 @@ namespace vital {
       stages_[i]->reset(reset_mask);
   }
 
+  // dub-compat-poc patch 0007: the stage configuration from process() below, run
+  // ahead of time so the first audio block does not resize buffers (allocation).
+  void Decimator::prepareStages() {
+    if (input(kAudio)->source->owner == nullptr)
+      return;
+
+    int num_stages = 0;
+    int input_sample_rate = input(kAudio)->source->owner->getSampleRate();
+    int output_sample_rate = getSampleRate();
+    while(input_sample_rate > output_sample_rate) {
+      num_stages++;
+      input_sample_rate /= 2;
+    }
+
+    if (num_stages == 0 || num_stages == num_stages_ || num_stages > max_stages_)
+      return;
+
+    for (int i = 0; i < num_stages; ++i)
+      stages_[i]->reset(constants::kFullMask);
+
+    num_stages_ = num_stages;
+
+    for (int i = 0; i < max_stages_; ++i) {
+      IirHalfbandDecimator* stage = stages_[i];
+      bool should_enable = i < num_stages;
+      stage->enable(should_enable);
+      stage->setSharpCutoff(i == num_stages - 1);
+
+      if (should_enable) {
+        int oversample_amount = 1 << (num_stages - i - 1);
+        stage->setOversampleAmount(oversample_amount);
+      }
+    }
+  }
+
   void Decimator::process(int num_samples) {
     int num_stages = 0;
     if (input(kAudio)->source->owner) {

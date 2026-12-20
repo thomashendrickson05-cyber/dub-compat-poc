@@ -26,6 +26,7 @@
 #include "midi_file.h"
 #include "vcompat/engine_host.h"
 #include "vcompat/preset.h"
+#include "render_analysis.h"
 #include "wav_writer.h"
 
 namespace {
@@ -236,6 +237,7 @@ struct Result {
   double peak = 0, rms = 0, wallSeconds = 0;
   bool finite = true, silent = false;
   std::int64_t firstNonFinite = -1;
+  std::int64_t firstAudible = -1;
   // midi
   std::string midiSource = "notes";
   std::vector<int> notes;
@@ -275,7 +277,7 @@ std::string reportJson(const Options& o, const Result& r) {
     << ", \"channels\": 2, \"format\": \"wav_float32\", \"seconds\": " << num(r.frames / o.rate)
     << ", \"peak\": " << num(r.peak) << ", \"peak_dbfs\": " << toDb(r.peak) << ", \"rms\": " << num(r.rms)
     << ", \"rms_dbfs\": " << toDb(r.rms) << ", \"finite\": " << (r.finite ? "true" : "false")
-    << ", \"first_non_finite_frame\": " << r.firstNonFinite << ", \"silent\": " << (r.silent ? "true" : "false")
+    << ", \"first_non_finite_frame\": " << r.firstNonFinite << ", \"first_audible_frame\": " << r.firstAudible << ", \"silent\": " << (r.silent ? "true" : "false")
     << ", \"wall_seconds\": " << num(r.wallSeconds)
     << ", \"realtime_factor\": " << (r.wallSeconds > 0 ? num((r.frames / o.rate) / r.wallSeconds) : "null")
     << ", \"normalized\": false, \"wav_bytes\": " << r.wavBytes << "},\n";
@@ -459,20 +461,12 @@ int main(int argc, char** argv) {
   r.frames = totalFrames;
 
   // ---------------------------------------------------------------- analyse (no changes to the audio)
-  double sum = 0;
-  for (std::int64_t i = 0; i < totalFrames; ++i) {
-    const float lr[2] = {left[static_cast<size_t>(i)], right[static_cast<size_t>(i)]};
-    for (float v : lr) {
-      if (!std::isfinite(v)) {
-        if (r.firstNonFinite < 0) r.firstNonFinite = i;
-        r.finite = false;
-        continue;
-      }
-      r.peak = std::max(r.peak, std::fabs(static_cast<double>(v)));
-      sum += static_cast<double>(v) * v;
-    }
-  }
-  r.rms = std::sqrt(sum / (2.0 * static_cast<double>(totalFrames)));
+  const vcompat::RenderAnalysis analysis = vcompat::analyzeStereo(left.data(), right.data(), static_cast<size_t>(totalFrames));
+  r.finite = analysis.finite;
+  r.firstNonFinite = analysis.firstNonFiniteFrame;
+  r.peak = analysis.peak;
+  r.rms = analysis.rms;
+  r.firstAudible = analysis.firstAudibleFrame;
 
   // ---------------------------------------------------------------- write
   std::vector<std::uint8_t> wav;

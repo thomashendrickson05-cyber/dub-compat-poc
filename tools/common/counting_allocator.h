@@ -86,32 +86,32 @@ extern "C" {
   void __libc_free(void*);
   void* __libc_memalign(std::size_t, std::size_t);
 
-  void* malloc(std::size_t n) {
+  void* malloc(std::size_t n) noexcept {
     vcompat_alloc::noteAlloc(n);
     return __libc_malloc(n);
   }
-  void* calloc(std::size_t a, std::size_t b) {
+  void* calloc(std::size_t a, std::size_t b) noexcept {
     vcompat_alloc::noteAlloc(a * b);
     return __libc_calloc(a, b);
   }
-  void* realloc(void* p, std::size_t n) {
+  void* realloc(void* p, std::size_t n) noexcept {
     vcompat_alloc::noteAlloc(n);
     if (p) vcompat_alloc::noteFree(p);
     return __libc_realloc(p, n);
   }
-  void free(void* p) {
+  void free(void* p) noexcept {
     vcompat_alloc::noteFree(p);
     __libc_free(p);
   }
-  void* memalign(std::size_t a, std::size_t n) {
+  void* memalign(std::size_t a, std::size_t n) noexcept {
     vcompat_alloc::noteAlloc(n);
     return __libc_memalign(a, n);
   }
-  void* aligned_alloc(std::size_t a, std::size_t n) {
+  void* aligned_alloc(std::size_t a, std::size_t n) noexcept {
     vcompat_alloc::noteAlloc(n);
     return __libc_memalign(a, n);
   }
-  int posix_memalign(void** out, std::size_t a, std::size_t n) {
+  int posix_memalign(void** out, std::size_t a, std::size_t n) noexcept {
     vcompat_alloc::noteAlloc(n);
     void* p = __libc_memalign(a, n);
     if (!p) return 12;  // ENOMEM

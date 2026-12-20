@@ -12,6 +12,7 @@
 #include "catalog.h"
 #include "midi_adapter.h"
 #include "spsc_queue.h"
+#include "chunk_scheduler.h"
 
 #include <algorithm>
 #include <atomic>
@@ -221,6 +222,10 @@ struct EngineHost::Impl {
         hosted->built = std::move(built);
         {
           std::lock_guard<std::mutex> lock(constructionMutex());
+          FpGuard fp;
+          // Patch 0007: configure the output decimator now (it may resize a buffer)
+          // instead of in the engine's first audio block on the audio thread.
+          hosted->engine->prepareDecimator();
           vital::control_map map = hosted->engine->getControls();
           const auto& specs = catalog::controls();
           hosted->controls.assign(specs.size(), nullptr);
@@ -315,6 +320,38 @@ struct EngineHost::Impl {
     fading = nullptr;
   }
 
+  void renderChunk(float* left, float* right, int size) {
+    if (!live) {
+      std::fill(left, left + size, 0.0f);
+      std::fill(right, right + size, 0.0f);
+      bump(stats.silentFramesNoEngine, static_cast<std::uint64_t>(size));
+    }
+    else {
+      live->engine->process(size);
+      const vital::poly_float* buffer = live->engine->output(0)->buffer;
+      if (!fading) {
+        for (int i = 0; i < size; ++i) {
+          left[i] = buffer[i][0];
+          right[i] = buffer[i][1];
+        }
+      }
+      else {
+        fading->engine->process(size);
+        const vital::poly_float* old = fading->engine->output(0)->buffer;
+        for (int i = 0; i < size; ++i) {
+          const int k = std::min(fadePos + i, fadeLength);
+          const float gainIn = fadeIn[static_cast<size_t>(k)];
+          const float gainOut = fadeIn[static_cast<size_t>(fadeLength - k)];
+          left[i] = gainIn * buffer[i][0] + gainOut * old[i][0];
+          right[i] = gainIn * buffer[i][1] + gainOut * old[i][1];
+        }
+        fadePos = std::min(fadePos + size, fadeLength);
+        finishFadeIfDone();
+      }
+    }
+    seconds += size * sampleTime;
+  }
+
   void process(float* const* out, int numSamples, const MidiEvent* events, int numEvents) {
     const intptr_t savedFp = FloatVectorOperations::getFpStatusRegister();
     FloatVectorOperations::disableDenormalisedNumberSupport(true);
@@ -328,73 +365,27 @@ struct EngineHost::Impl {
 
     float* left = out[0];
     float* right = out[1];
-    int eventIndex = 0;
-    int lastOffset = 0;
-    for (int start = 0; start < numSamples; start += kChunk) {
-      const int size = std::min(kChunk, numSamples - start);
-      const int end = start + size;
-      applyControls();
-      if (live) live->engine->correctToTime(seconds);
-      if (fading) fading->engine->correctToTime(seconds);
-      if (replayPending && live) {
-        midi.replay(*live->engine);
-        replayPending = false;
-      }
-
-      while (eventIndex < numEvents) {
-        const MidiEvent& e = events[eventIndex];
-        int offset = e.sampleOffset;
-        if (offset < 0 || offset >= numSamples) {
-          bump(stats.eventsOffsetClamped);
-          offset = std::min(std::max(offset, 0), numSamples - 1);
+    ChunkEventCounts counts;
+    scheduleChunks(numSamples, events, numEvents, kChunk, counts,
+      [&](int, int) {
+        applyControls();
+        if (live) live->engine->correctToTime(seconds);
+        if (fading) fading->engine->correctToTime(seconds);
+        if (replayPending && live) {
+          midi.replay(*live->engine);
+          replayPending = false;
         }
-        if (offset < lastOffset) {
-          bump(stats.eventsOutOfOrder);
-          offset = lastOffset;
-        }
-        if (offset >= end) break;
-        lastOffset = offset;
+      },
+      [&](const MidiEvent& e, int sampleInChunk) {
         if (live)
-          midi.process(*live->engine, e.data, std::min<int>(e.size, 3), offset - start);
+          midi.process(*live->engine, e.data, std::min<int>(e.size, 3), sampleInChunk);
         else
           bump(stats.eventsWithoutEngine);
-        ++eventIndex;
-      }
-
-      if (!live) {
-        std::fill(left + start, left + end, 0.0f);
-        std::fill(right + start, right + end, 0.0f);
-        bump(stats.silentFramesNoEngine, static_cast<std::uint64_t>(size));
-      }
-      else {
-        live->engine->process(size);
-        const vital::poly_float* buffer = live->engine->output(0)->buffer;
-        if (!fading) {
-          for (int i = 0; i < size; ++i) {
-            left[start + i] = buffer[i][0];
-            right[start + i] = buffer[i][1];
-          }
-        }
-        else {
-          fading->engine->process(size);
-          const vital::poly_float* old = fading->engine->output(0)->buffer;
-          for (int i = 0; i < size; ++i) {
-            const int k = std::min(fadePos + i, fadeLength);
-            const float gainIn = fadeIn[static_cast<size_t>(k)];
-            const float gainOut = fadeIn[static_cast<size_t>(fadeLength - k)];
-            left[start + i] = gainIn * buffer[i][0] + gainOut * old[i][0];
-            right[start + i] = gainIn * buffer[i][1] + gainOut * old[i][1];
-          }
-          fadePos = std::min(fadePos + size, fadeLength);
-          finishFadeIfDone();
-        }
-      }
-      seconds += size * sampleTime;
-      bump(stats.chunksProcessed);
-    }
-    // Events at or beyond the end were clamped into the last chunk above; any
-    // remaining (only possible for numSamples == 0) are dropped and counted.
-    for (; eventIndex < numEvents; ++eventIndex) bump(stats.eventsOffsetClamped);
+      },
+      [&](int start, int size) { renderChunk(left + start, right + start, size); });
+    bump(stats.eventsOffsetClamped, counts.clamped);
+    bump(stats.eventsOutOfOrder, counts.outOfOrder);
+    bump(stats.chunksProcessed, counts.chunks);
     bump(stats.framesProcessed, static_cast<std::uint64_t>(std::max(numSamples, 0)));
     publishMidiCounters();
     audioEpoch.fetch_add(1, std::memory_order_acq_rel);
@@ -430,11 +421,7 @@ bool EngineHost::prepare(double sampleRate, int maxBlock) {
   d.blockLimit.store(maxBlock);
   d.fadeLength = std::max(1, static_cast<int>(std::lround(kCrossfadeSeconds * sampleRate)));
   d.fadeIn.assign(static_cast<size_t>(d.fadeLength) + 1, 0.0f);
-  const double halfPi = 1.57079632679489661923;
-  for (int k = 0; k <= d.fadeLength; ++k)
-    d.fadeIn[static_cast<size_t>(k)] = static_cast<float>(std::sin(halfPi * k / d.fadeLength));
-  d.fadeIn[0] = 0.0f;
-  d.fadeIn[static_cast<size_t>(d.fadeLength)] = 1.0f;
+  equalPowerTable(d.fadeIn.data(), d.fadeLength);
   d.fadePos = 0;
   d.seconds = 0.0;
   d.sampleTime = 1.0 / sampleRate;

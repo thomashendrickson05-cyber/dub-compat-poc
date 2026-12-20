@@ -2,7 +2,7 @@
 add_library(vcompat_core_safe OBJECT
   json_value.cpp codec.cpp import_report.cpp version.cpp validator.cpp classify.cpp
   normalizer.cpp preset_reader.cpp finite_check.cpp host_checks.cpp
-  midi_file.cpp wav_writer.cpp)
+  midi_file.cpp wav_writer.cpp render_analysis.cpp)
 target_include_directories(vcompat_core_safe PRIVATE ${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(vcompat_core_safe PRIVATE -Wall -Wextra -Werror
   -fno-fast-math -fno-finite-math-only -fno-lto -fvisibility=hidden -fvisibility-inlines-hidden)

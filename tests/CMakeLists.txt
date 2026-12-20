@@ -154,3 +154,23 @@ if(CMAKE_GENERATOR STREQUAL "Ninja")
   add_test(NAME build_isolation COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/scripts/check_build_isolation.py ${PROJECT_BINARY_DIR})
   set_tests_properties(build_isolation PROPERTIES LABELS build)
 endif()
+
+# ---------------------------------------------------------------- P4: host, MIDI, renderer
+# T-MIDI mock half: adapter + chunk scheduler against a recording engine (no engine linked).
+add_executable(test_midi_adapter host/test_midi_adapter.cpp)
+target_include_directories(test_midi_adapter PRIVATE ${PROJECT_SOURCE_DIR}/include ${PROJECT_SOURCE_DIR}/src/core)
+target_compile_options(test_midi_adapter PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+add_test(NAME host_midi_mock COMMAND test_midi_adapter)
+set_tests_properties(host_midi_mock PROPERTIES LABELS "unit;p4")
+
+# EngineHost against the real engine (T-RETIRE, T-RAPID, T-ALLOC, timing, lifecycle).
+add_executable(test_engine_host host/test_engine_host.cpp)
+target_include_directories(test_engine_host PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
+target_link_libraries(test_engine_host PRIVATE vcompat_core Threads::Threads)
+target_compile_options(test_engine_host PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+foreach(_mode lifecycle timing crossfade retire saturation alloc)
+  add_test(NAME host_${_mode} COMMAND test_engine_host ${_mode} ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
+  set_tests_properties(host_${_mode} PROPERTIES LABELS "integration;p4" TIMEOUT 900)
+endforeach()
+add_test(NAME host_rapid_100 COMMAND test_engine_host rapid ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 100)
+set_tests_properties(host_rapid_100 PROPERTIES LABELS "stress;p4" TIMEOUT 900)
