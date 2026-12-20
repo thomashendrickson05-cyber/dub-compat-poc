@@ -1,41 +1,35 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P3 accepted; P4 only authorized; specification missing
+## Active state — P4 in progress (approved P4 only)
 
-The owner accepted P3 at `bb8855ae92861f63ab2b7278a9e38242db91b1d0` and
-explicitly authorized P4 only on 2026-12-19. Continue on
-`claude/festive-feynman-hlu4ua` and preserve draft PR #1. P5 and later remain
-unapproved. All older instructions below to stop before P4 are historical.
-No DUB MACHINE changes, GUI work, macOS workflows, force push or merge.
+**Read this section first.** It is kept current during P4.
 
-The new uploaded text contains the P4 authorization and task list, but not the
-full original research specification it says is attached. The workspace has only
-the earlier P3 request and that new request. The full document, especially its
-sections 4.9–4.11, is needed for exact MIDI mappings, host contracts and acceptance
-criteria. It has been requested from the owner. Do not invent those details or
-publish the full private document when it arrives.
+- Owner accepted P3 at `bb8855ae92861f63ab2b7278a9e38242db91b1d0` and authorized
+  **P4 only**, supplying the original research specification privately on
+  2026-12-20. P5 and later are not approved. Work on
+  `claude/festive-feynman-hlu4ua`; keep draft PR #1; never merge, never force-push,
+  never run macOS workflows, never touch DUB MACHINE, no GUI, no networking.
+- The private specification must never be committed. If you (a later agent) do not
+  have it, ask the owner for it; do not invent MIDI mappings or pass rules. The
+  essentials needed to continue P4 are paraphrased in `docs/P4_AUDIT.md`,
+  `docs/P4_COMPLETION.md` and `docs/DESIGN.md` (section 12, P4 host).
+- Recovery audit: done, see `docs/P4_AUDIT.md`. Baseline 22/22 on GCC 13.3 and
+  Clang 18.1 after adding one observed CPU model to the exact GCC golden profile
+  list (no golden changed; evidence `docs/evidence/p4/golden-cpu-profile.json`).
 
-Recovery audit so far: local HEAD and GitHub branch both match the accepted P3
-commit; the initial worktree was clean. Existing builds require no recompilation.
-All **22/22** existing tests passed again with **both GCC 14.2 and Clang 19.1.7**.
-Upstream verification passed, with all six patches reproducing the working copy.
-Logs: `docs/evidence/p4/baseline-*.log`. No P3 code, fixtures or tests changed.
+### P4 work plan and status
 
-Read `docs/P4_AUDIT.md` and `docs/P4_COMPLETION.md`. P4 host, adapter, WAV renderer,
-allocation/retirement/stress acceptance tests and audible demonstrations are not
-implemented. Inherited shorthand assigning all swaps/real-time tests to P5 is
-superseded by the owner's explicit P4 request. Deterministic seed control and
-broader reference/platform programs remain deferred.
+| Step | Status |
+|---|---|
+| Phase 1 recovery audit and approval record | done |
+| EngineHost (`include/vcompat/engine_host.h`, `src/core/engine/engine_host.cpp`) | in progress |
+| MidiAdapter (`src/core/midi_adapter.h`) and MIDI file parser | pending |
+| `compat-render` + WAV writer | pending |
+| T-MIDI, T-ALLOC, T-RETIRE, T-RAPID, renders, boundary tests; GCC/Clang/ASan/UBSan/TSan | pending |
+| Demo WAVs (outside the repository) | pending |
+| Docs, completion checklist, CI, final report | pending |
 
-One source-inspected defect needs a targeted regression/fix during P4:
-`SoundEngine::allNotesOff(int sample, int channel)` incorrectly calls
-`voice_handler_->allNotesOff(channel)`. Also carry forward router update/voice
-growth allocations, sample/wavetable loader spin waits and exact FP restoration.
-No new upstream patch has been made in this recovery checkpoint.
-
-Next: obtain and read the original specification in full, reconcile the checklist
-against it, then implement P4 and its required tests. P4 completion and reference
-accuracy are not claimed.
+Next exact step: see the newest `PROGRESS.md` entry.
 
 ## Historical P3 completion state — accepted by owner
 

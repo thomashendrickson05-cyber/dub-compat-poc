@@ -1,97 +1,94 @@
-# P4 recovery audit — incomplete specification
+# P4 recovery audit
 
-The owner accepted P3 and authorized P4 only on 2026-12-19. This audit records
-verified facts without treating the abbreviated handoff as the original P4
-specification. No host, MIDI adapter or WAV renderer has been implemented.
+The owner accepted P3 at `bb8855ae92861f63ab2b7278a9e38242db91b1d0` and on
+2026-12-20 authorized **P4 only**, attaching the original research handoff
+("DUB MACHINE: Vital Compatibility Engine Research Handoff and Proof-of-Concept
+Specification"). This file records the recovery audit performed before any P4 code
+was written. The earlier version of this file (commit `cc33d2c`) recorded that the
+specification was missing; that blocker is resolved below.
 
-## Input and scope discrepancy
+## Specification source
 
-The received attachment is the P4 authorization/task list. The full original
-research handoff it refers to is absent. The workspace attachments contain only
-the earlier P3 task and this P4 task. The original research document is explicitly
-described by the inherited handoff as outside this repository. It has been
-requested from the owner and must stay private when supplied.
+- The attachment did not reach the implementing session's file system. The
+  implementing agent used the identical document from the original P0 request in
+  its own session record (same title; sections 4.9–4.13 and 5.1 present). The
+  document predates implementation; its "nothing is implemented" statements are
+  obsolete.
+- The full document is private and is **not** committed. This repository quotes
+  only what it must: upstream behaviour (which anyone can verify against the
+  pinned upstream source) and the P4 test pass rules, paraphrased in
+  `docs/P4_COMPLETION.md`.
 
-Consequently sections 4.9–4.11 cannot yet be read or compared. In particular,
-high-resolution MIDI controller mappings, program-change policy, precise host
-ownership/saturation contracts, the complete renderer CLI and REF-A comparison
-procedure must not be inferred from generic MIDI practice.
+## Repository and environment (verified)
 
-The current owner request does settle one discrepancy: publication, retirement,
-10 ms equal-power crossfades, audio epochs and targeted allocation/rapid-load
-tests belong in P4. Earlier shorthand assigning all swaps to P5 is superseded.
-Deterministic seed control and round-trip export stay with their later milestones.
+- Branch `claude/festive-feynman-hlu4ua`; local HEAD = remote =
+  `cc33d2c68c105e6b4c42c69e0df350520e7e5988`; clean worktree. Draft PR #1 open.
+- Ubuntu 24.04.5 x86-64, glibc 2.39, 4 CPUs, 15 GB RAM, CPU "Intel(R) Xeon(R)
+  Processor @ 2.10GHz" (AVX-512 FP16, AMX).
+- GCC 13.3.0, Clang 18.1.3 (with `libclang-rt-18-dev` installed for sanitizers),
+  CMake 3.28.3, Ninja 1.11.1, Python 3.13, git 2.43, GNU patch 2.7.6, strace 6.8.
+- `tools/scripts/verify_upstream.sh`: pass.
 
-## Preserved baseline and tools
+## P3 regression baseline
 
-- Branch: `claude/festive-feynman-hlu4ua`.
-- Accepted source: `bb8855ae92861f63ab2b7278a9e38242db91b1d0`, matching the remote.
-- Initial tracked/untracked worktree: clean. Existing code and build products
-  were preserved; both incremental builds reported no compilation work.
-- Debian 13 x86-64, glibc 2.41; GCC 14.2 and Clang 19.1.7. CMake 4.5.1,
-  Ninja 1.13.2, Python 3.12.14, Git 2.56.1, patch 2.8 and strace 6.13 available.
-- Fresh full regression runs: GCC **22/22**, Clang **22/22**. All P3 tests and
-  goldens remain unchanged, including upstream verification and both KISS modes.
-- Evidence: `evidence/p4/baseline-*.log`. These are functional P3 results, not
-  P4 real-time, allocation, retirement, MIDI or reference-comparison results.
+- Clang, fresh build: **22/22 passed**.
+- GCC, fresh build: **21/22**: `preset_load` failed on the
+  `wavetable_modifiers` exact-state golden.
+  - Investigation: the produced state's SHA-256 (`7b828b37…`) is byte-identical
+    to the existing override `tests/goldens/ubuntu-24.04/gcc-intel-697xp-c/`,
+    which P3 selects only for the two Intel model names it had observed
+    (6973P-C, 6975P-C). This CPU reports a generic virtual model name.
+  - Disabling glibc's AVX-512, FMA and AVX2 dispatch (`GLIBC_TUNABLES`) did not
+    change the state, so the cause is not (only) libm ifunc selection. The root
+    cause remains unidentified.
+  - Resolution, following P3's "observed models only" rule: the model string was
+    added to the exact list in `tests/CMakeLists.txt`. No golden changed and no
+    tolerance was introduced. Evidence: `docs/evidence/p4/golden-cpu-profile.json`.
+  - After this: GCC **22/22**, Clang **22/22**.
 
-## Ownership and callback boundaries inspected
+## Implementation inspected
 
-`include/vcompat/preset.h` exposes opaque `PresetDocument` and `BuiltEngine`
-owners with out-of-line destructors. `src/core/engine/engine_internal.h` owns
-tuning, the engine, three creators and metadata in that order. Reverse member
-destruction destroys creators before the engine and tuning afterwards.
-`builder.cpp` builds fresh engines under `constructionMutex`; conversion/catalog
-paths share that loader-side lock. Nothing here supplies host atomics, retirement
-queues or an audio epoch. Destruction currently happens on the caller's thread.
+- Public API: `include/vcompat/preset.h` (`readPreset`, `buildEngine`, opaque
+  `BuiltEngine`, `renderCheck`, `dumpEngineState`), `import_report.h`.
+- Ownership: `BuiltEngine::Impl` (`src/core/engine/engine_internal.h`) owns the
+  tuning, the `vital::SoundEngine`, three `WavetableCreator`s and metadata.
+  `buildEngine` runs under the process-wide `constructionMutex`; destruction runs
+  on the caller's thread. There is no host, publication, queue or epoch yet.
+- `render_check.cpp` is a P3 smoke render (metrics only, 128-frame chunks,
+  `FpGuard`). It is preserved unchanged.
+- Safe loader objects are compiled without fast-math; engine wrappers with
+  upstream flags. P4 keeps this split: format parsers (WAV, MIDI file) go into the
+  safe half; anything touching `vital::` goes into the engine half.
 
-`render_check.cpp` sends notes, processes at most 128 frames per engine call,
-inspects raw buffers through safe out-of-line finite checks and restores FP state
-with `FpGuard`. It returns metrics, not audio buffers or WAV files. It has no
-thread publication, arbitrary-host-block, MIDI-file, controller-order or callback
-allocation contract. The current public API must remain usable during P4.
+## Discrepancies between the specification, the abbreviated handoff and the code
 
-The safe loader objects disable fast-math and LTO; private engine wrappers retain
-upstream flags. P4 must preserve this boundary and the private shim include paths.
+| # | Item | Resolution |
+|---|---|---|
+| D1 | Abbreviated docs placed engine swapping and real-time tests in P5; spec 4.10/5.1 and the owner's P4 request place host, retirement, T-RAPID and T-ALLOC in P4 | P4 scope per owner and spec. Spec's general T-TSAN/T-ASAN/T-UBSAN programme stays P5; the P4 stress tests are additionally run under TSan, ASan and UBSan as the owner requested |
+| D2 | Spec 4.10 `requestLoad` returns `bool` | Returns a request id (`uint64_t`, 0 = refused) so tests can prove "final live engine = last request" |
+| D3 | Spec 4.10: one *process-wide* builder thread | One builder thread per `EngineHost`; builds stay serialized by the existing process-wide `constructionMutex`. Multi-instance (T-MULTI) is P6 |
+| D4 | Spec 4.10 swap: on a new pending engine during a crossfade, push the fading engine to `retired_` immediately | A pending engine is taken only when no crossfade is running (waits ≤ 10 ms) and the previous fading engine has been retired. This avoids cutting a sounding engine abruptly. If `retired_` is full, the finished fading engine is held (not rendered) and the push retried each block; the pending slot itself is the one-slot holdover |
+| D5 | Spec does not define `MidiEvent` | `vcompat::MidiEvent{int sampleOffset; uint8_t size; uint8_t data[3];}`, events sorted by offset |
+| D6 | Spec 4.9 maps CC121/CC123 to `allNotesOff(sample, ch)`; upstream `SoundEngine::allNotesOff(int sample, int channel)` calls `voice_handler_->allNotesOff(channel)`, i.e. releases **all** channels at sample position = channel index | Bug-compatible: the adapter calls the same upstream function, so playback matches Vital. Documented in DESIGN.md and pinned by a regression test. No upstream patch |
+| D7 | Spec 4.11 lists `--deterministic --seed-base` and `--export` | Seeds and round-trip export are P6 (milestone table). The options are recognised and refused with "reserved for P6" (exit 4), never ignored |
+| D8 | Spec 4.11 default velocity 0.8 | Raw MIDI carries bytes. Converted as JUCE's `MidiMessage::noteOn(int,int,float)` does (round(v × 127)): 0.8 → 102, 0.5 → 64. The engine receives 102/127, as `sloppy-render` gives |
+| D9 | Spec 4.10 rule 4 re-strikes held notes on a new engine | Implemented; the adapter also replays held controller state (pitch wheel, mod wheel, pressure, slide, sustain, sostenuto) before the notes, so a swap during a bend does not jump |
+| D10 | T-MIDI requires a REF-A null test; REF-A (spec 4.13) is P8 infrastructure | Investigated separately; see `docs/P4_COMPLETION.md` |
+| D11 | P3 profile list excluded this CPU | See baseline above |
 
-## Source findings to carry into implementation
+## Upstream findings carried into the design
 
-| Finding | Source / implication |
+These are below `third_party/vital/src/synthesis/`.
+
+| Finding | Design consequence |
 |---|---|
-| Engine buffer maximum is 128 | `synthesis/framework/common.h`; arbitrary host blocks require bounded chunks and rebased event offsets. Required 127/128/129 events in 300-frame blocks need explicit tests. |
-| Channel-specific all-notes-off forwards incorrectly | `synthesis/synth_engine/sound_engine.cpp`: calls `voice_handler_->allNotesOff(channel)`; requires exact channel/timing regression and repair or correct equivalent API. |
-| Router processing can allocate/free after graph changes | `framework/processor_router.cpp`: `process` → `updateAllProcessors` → clone/delete/reserve/map operations; construction and warming alone need measurement. |
-| Polyphony growth can allocate | `framework/voice_handler.cpp`: `setPolyphony` → `addParallelVoices`; reserved pointer queues are not sufficient proof of preconstructed voices. |
-| Oversampling reconfigures DSP | `synth_engine/sound_engine.cpp`: `checkOversampling` → `setOversamplingAmount`; structural changes require loader-side preparation. |
-| Live sample/wavetable mutation waits | `producers/sample_source.cpp` and `lookups/wavetable.cpp`: allocation plus `yield` loops; preserve fresh-engine preparation rather than mutating live data. |
-| Existing upstream queue is not a thread-safe host queue | `framework/circular_queue.h` uses ordinary indices and dynamically growing reserve; cannot be assumed safe for cross-thread ownership transfer. |
-| FP register changes during processing | Existing UB report F5 and P3 guard tests; every host process path must restore the caller's complete FP register. |
-| Seed control remains deferred | Existing atomic seed counter permits safe increments, not reproducible sound. P4 must not imply deterministic/reference parity. |
+| `kMaxBufferSize` is 128 (`framework/common.h`) | Host splits blocks into ≤ 128-frame chunks and rebases event offsets |
+| `ProcessorRouter::process` calls `updateAllProcessors` after graph changes, which clones and allocates | Measured by T-ALLOC; see results |
+| `VoiceHandler::setPolyphony` → `addParallelVoices` allocates when polyphony grows | `polyphony` is treated as structural (needs a rebuild), measured by T-ALLOC |
+| `checkOversampling` → `setOversamplingAmount` resizes buffers | `oversampling` is structural; the host never calls it on the audio thread |
+| Sample/wavetable loaders allocate and spin (`yield`) | Only fresh engines are ever modified, on the builder thread |
+| `framework/circular_queue.h` is not a cross-thread queue | The host uses its own fixed-capacity SPSC queues |
+| `SoundEngine::process` sets FTZ/DAZ and never restores | Host saves and restores the full FP control register around every `process` |
+| Engine construction consumes the global random seed counter | Renders are not deterministic across histories; P6 |
 
-Paths in this table are below `third_party/vital/src/synthesis/` unless already
-prefixed. Source findings are not runtime proofs; no new upstream patch was made.
-Both KISS modes and the pristine Apple vDSP branch remain preserved.
-
-## P4 / P8 reference dependency
-
-No REF-A executable, target or audio-comparison harness exists in the accepted
-repository. Pristine `src/common/load_save.cpp` does contain the original
-`LoadSave::jsonToState`, but includes `midi_manager.h` and `synth_base.h` and uses
-application/JUCE facilities outside the imported engine closure. Patch 0001
-deliberately removes that application-side path. A previously consulted pinned
-`synth_base.cpp` scratch copy exists outside the repository; it is not a reference
-executable or comparison result.
-
-Possible minimum test-only support must preserve the pinned upstream loader's
-behavior and attribution, stay out of shipped targets and avoid importing the
-application/network/UI. Its exact independence, event script and null-test rules
-cannot be established without the missing original specification. This is an
-open investigation, not a conclusion that REF-A is impossible. No comparison
-has been performed or passed. Broader P8 parity work is not authorized.
-
-## Resume boundary
-
-Obtain/read the full original specification, reconcile `P4_COMPLETION.md`, then
-implement/test the approved P4 architecture. Keep the full private document and
-generated demonstration audio outside the public repository. No P5+, DUB MACHINE,
-GUI, macOS workflow, merge or reference-accuracy claim is authorized by this audit.
+No upstream file was modified for this audit.

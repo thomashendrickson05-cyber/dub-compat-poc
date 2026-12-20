@@ -1,5 +1,35 @@
 # Progress log (newest first)
 
+## 2026-12-20 — P4 recovery audit with the original specification
+
+The owner accepted P3 and authorized P4 only, supplying the original research
+specification privately (not committed). Audit: `docs/P4_AUDIT.md`.
+
+Environment: Ubuntu 24.04.5, GCC 13.3.0, Clang 18.1.3, CMake 3.28.3, Ninja 1.11.1.
+HEAD = remote = `cc33d2c`; clean worktree; `verify_upstream.sh` passes.
+
+Fresh baseline:
+
+```text
+clang: 100% tests passed, 0 tests failed out of 22
+gcc:   95% tests passed, 1 tests failed out of 22
+       The following tests FAILED: 5 - preset_load (Failed)
+       AssertionError: (['wavetable_modifiers.vital'], 'engine states differ from golden ...')
+```
+
+The GCC state hash `7b828b37af0e68df…` equals the existing observed-Intel override
+exactly; this CPU's model name ("Intel(R) Xeon(R) Processor @ 2.10GHz") was not in
+the exact list. Added it (no golden changed). Afterwards:
+
+```text
+gcc:   100% tests passed, 0 tests failed out of 22
+clang: 100% tests passed, 0 tests failed out of 22
+```
+
+Logs: `docs/evidence/p4/baseline-ctest-*-ubuntu24*.log`,
+`docs/evidence/p4/golden-cpu-profile.json`. Next: EngineHost, MidiAdapter,
+compat-render, then the P4 tests.
+
 ## 2026-12-19 — P3 accepted; P4 authorized; recovery checkpoint
 
 The owner accepted P3 and explicitly authorized P4 only. Recovered the existing

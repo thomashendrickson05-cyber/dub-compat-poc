@@ -18,7 +18,7 @@ integrated into DUB MACHINE yet.
 | P1 | Import exactly the needed Vital 1.0.6 files, prove they match upstream byte for byte, audit licences | Done |
 | P2 | Compile that engine **without JUCE**, using a small private stand-in | Done: builds and links with GCC 13 and Clang 18 on Linux; 10/10 tests pass |
 | P3 | Preset loading, validation, version upgrade | **Done** (loader/CLI, 24 original valid + 82 malformed fixtures; clean local GCC/Clang 22/22, ASan/UBSan 8/8; see `PROGRESS.md` and PR checks) |
-| P4 | Engine host, MIDI adapter, offline WAV renderer and required host-safety tests | **Approved; recovery audit in progress.** Full original specification not received; implementation awaits it. See `docs/P4_COMPLETION.md`. |
+| P4 | Engine host, MIDI adapter, offline WAV renderer and required host-safety tests | **Approved; in progress.** Original specification received privately. See `docs/P4_COMPLETION.md`. |
 | P5 and later | Later safety audit, determinism, reference/platform work and eventual integration | **Not approved; not started** |
 
 What P2 proves: the engine code compiles and links with no JUCE at all, no JUCE names
@@ -84,9 +84,9 @@ The owner accepted P3 and authorized P4 only. The current P4 request includes
 safe engine publication/retirement, allocation measurements, rapid-load stress
 and a limited reference-comparison dependency investigation, in addition to the
 host, MIDI adapter and offline renderer. The old shorthand placing all swap work
-under P5 no longer describes the approved scope. P4 implementation is blocked on
-receipt of the full original specification, particularly sections 4.9–4.11.
-P5 and later remain unstarted. No reference sound parity is claimed.
+under P5 no longer describes the approved scope. The original specification
+has been received privately (it is not in this public repository) and P4
+implementation is in progress. P5 and later remain unstarted. No reference sound parity is claimed.
 
 ## What is in here
 

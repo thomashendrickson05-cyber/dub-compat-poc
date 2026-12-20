@@ -1,14 +1,13 @@
 # P4 requirement checklist — not complete
 
-The owner accepted P3 and authorized P4 only on 2026-12-19. This preliminary list
-maps the received P4 task to current evidence. The promised full original research
-specification is missing. Its sections 4.9–4.11 and full acceptance criteria must
-be read and reconciled before this can be an original-spec completion checklist.
-No P4 implementation or P4 acceptance pass is claimed.
+The owner accepted P3 and authorized P4 only on 2026-12-19. The original
+specification was supplied privately on 2026-12-20 (see `P4_AUDIT.md`). This list
+is being rebuilt against it during implementation. No P4 acceptance pass is claimed
+until a row cites real output.
 
 | Requirement | Status / evidence |
 |---|---|
-| Read original full research specification | **Blocked: not received.** Owner asked to provide it; do not publish it. |
+| Read original full research specification | Done (private copy, not committed). See `P4_AUDIT.md`. |
 | Read listed repository documents and inspect P3 API, ownership, tests | Done for received material; `P4_AUDIT.md` records findings. Comparison against original spec remains blocked. |
 | Verify branch, worktree, remote and tools | Done: clean accepted `bb8855ae92861f63ab2b7278a9e38242db91b1d0`, matching remote; tools listed in audit/progress. |
 | Preserve all 22 P3 regressions | Fresh GCC and Clang **22/22** each; `evidence/p4/baseline-ctest-{gcc,clang}.log`; tests/fixtures/goldens unchanged. |
@@ -46,6 +45,5 @@ No P4 implementation or P4 acceptance pass is claimed.
 | Checkpoints, verifier before commits, same branch, final Linux CI and draft PR | Recovery documentation/evidence checkpoint only; current revision and CI are in git/PR. P4 completion verification remains pending. No merge, force push or macOS workflow. |
 | Final 14-item owner report and stop at P4 | Not ready; report must distinguish rendering, real-time safety, determinism and measured reference accuracy. |
 
-The immediate blocker is missing specification text, not missing permission to
-work on P4. P5 and later, DUB MACHINE integration, GUI work, private presets,
+No blocker remains for P4 implementation. P5 and later, DUB MACHINE integration, GUI work, private presets,
 repository visibility changes, macOS runs and merging remain outside scope.

@@ -12,16 +12,21 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   components.
 - Do **not** trigger macOS GitHub Actions workflows.
 - Do **not** begin a milestone without the owner's approval. The owner accepted P3
-  and explicitly approved **P4 only** on 2026-12-19. P0–P3 are preserved completed
-  milestones. P5 and later are not approved. Never merge the pull request.
+  and explicitly approved **P4 only** (2026-12-19, reconfirmed with the original
+  specification on 2026-12-20). P0–P3 are preserved completed milestones. P5 and
+  later are not approved. Never merge the pull request.
 - P4 includes the host, MIDI adapter, offline renderer, and the publication,
   retirement, allocation and stress tests explicitly requested by the owner.
   Older documentation placing all engine-swap work under P5 is superseded for
   this P4 scope. See `docs/P4_COMPLETION.md` for current status.
-- Read the full original research specification before implementing its exact
-  sections 4.9–4.11. It has not arrived with the P4 authorization attachment;
-  do not invent its MIDI mappings or claim its acceptance criteria passed.
-  Never commit the full private research document to this public repository.
+- The original research specification (sections 4.9–4.11 and the 5.1 test
+  catalog) was supplied privately by the owner on 2026-12-20. Never commit the full
+  private research document to this public repository; quote only upstream facts
+  and the pass rules needed to judge a test. Do not claim an acceptance criterion
+  passed without real output, and never describe the REF-A reference comparison
+  as performed unless it was.
+- Do not implement a graphical interface, change repository visibility, add
+  networking or authentication, or use the owner's private third-party presets.
 - Keep the JUCE compatibility shim's include paths private (see "Shim isolation" below).
 - Keep the pristine Vital 1.0.6 reference (`third_party/vital/pristine/`) untouched.
 - Do not conceal compiler errors, warnings, failed tests or unresolved issues. Never claim

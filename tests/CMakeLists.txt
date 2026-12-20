@@ -31,7 +31,11 @@ if(_golden_profile STREQUAL "ubuntu-24.04")
      CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "13" AND EXISTS "/proc/cpuinfo")
     file(READ "/proc/cpuinfo" _cpu_info)
     set(_known_intel_math FALSE)
-    foreach(_model IN ITEMS "Intel(R) Xeon(R) 6973P-C" "Intel(R) Xeon(R) 6975P-C")
+    # "Intel(R) Xeon(R) Processor @ 2.10GHz" (AVX-512 FP16/AMX virtual CPU) was
+    # observed in the P4 recovery audit producing exactly this override's state;
+    # see docs/evidence/p4/golden-cpu-profile.json. Only observed models are listed.
+    foreach(_model IN ITEMS "Intel(R) Xeon(R) 6973P-C" "Intel(R) Xeon(R) 6975P-C"
+                            "Intel(R) Xeon(R) Processor @ 2.10GHz")
       string(FIND "${_cpu_info}" "${_model}" _model_position)
       if(NOT _model_position EQUAL -1)
         set(_known_intel_math TRUE)
@@ -39,7 +43,7 @@ if(_golden_profile STREQUAL "ubuntu-24.04")
     endforeach()
     if(_known_intel_math)
       list(APPEND _golden_profile_args --golden-overrides ${CMAKE_CURRENT_SOURCE_DIR}/goldens/ubuntu-24.04/gcc-intel-697xp-c)
-      message(STATUS "vcompat: exact GCC 13 Intel 6973P-C/6975P-C math profile")
+      message(STATUS "vcompat: exact GCC 13 observed-Intel (697xP-C family) math profile")
     endif()
   endif()
   list(APPEND _golden_profile_args --golden-overrides ${CMAKE_CURRENT_SOURCE_DIR}/goldens/ubuntu-24.04/${_golden_compiler})
