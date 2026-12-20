@@ -72,6 +72,14 @@ struct Stereo {
   void resize(size_t n) { l.assign(n, 0.0f); r.assign(n, 0.0f); }
 };
 
+// Allocation assertions. Under TSan nothing can be counted (counting_allocator.h):
+// the condition is then reported as "not measured" and neither passes nor fails.
+#define ALLOC_CHECK(cond, msg)                                                         \
+  do {                                                                                 \
+    if (vcompat_alloc::available()) CHECK_MSG(cond, msg);                              \
+    else std::printf("allocation check not measured (counting mode none): %s\n", msg); \
+  } while (0)
+
 // Process `n` frames at `pos` of `out` (counting allocations in the call).
 void run(EngineHost& host, Stereo& out, size_t pos, int n, const std::vector<MidiEvent>& events = {}) {
   float* ptrs[2] = {out.l.data() + pos, out.r.data() + pos};
@@ -468,9 +476,9 @@ void testRetire() {
     audio.join();
     CHECK(audio.nonFinite == 0);
     CHECK(audio.epochMismatch == 0);
-    CHECK_MSG(allocAfterWarmup == 0 && freesAfterWarmup == 0,
-              "audio-thread allocations/frees in process after warm-up: " + std::to_string(allocAfterWarmup) + "/" +
-                  std::to_string(freesAfterWarmup));
+    ALLOC_CHECK(allocAfterWarmup == 0 && freesAfterWarmup == 0,
+                ("audio-thread allocations/frees in process after warm-up: " + std::to_string(allocAfterWarmup) + "/" +
+                 std::to_string(freesAfterWarmup)).c_str());
     const auto st = host.stats();
     CHECK(st.pendingSuperseded == 1);
     CHECK(st.destroyedByBuilder == 1);
@@ -531,14 +539,14 @@ void testSaturation() {
     CHECK(st.retireQueueFullBlocks > 0);
     CHECK(st.swapDeferredBlocks > 0);      // C and D wait: no new swap while an engine is held
     CHECK(host.liveRequestId() != last);
-    CHECK(vcompat_alloc::snapshot().allocations == warm.allocations);
+    ALLOC_CHECK(vcompat_alloc::snapshot().allocations == warm.allocations, "saturation: no process allocations");
     // Draining resumes the hand-off; the last request wins.
     for (int i = 0; i < 20 && host.liveRequestId() != last; ++i) {
       host.serviceRetired();
       for (int b = 0; b < 10; ++b) run(host, out, 0, 128);
     }
     CHECK(host.liveRequestId() == last);
-    CHECK(vcompat_alloc::snapshot().allocations == warm.allocations);
+    ALLOC_CHECK(vcompat_alloc::snapshot().allocations == warm.allocations, "saturation: no process allocations");
     host.serviceRetired();
     for (int b = 0; b < 10; ++b) run(host, out, 0, 128);
     host.serviceRetired();
@@ -618,7 +626,7 @@ void testRapid(int requests, bool coalesce) {
     CHECK(other == 0);
     CHECK(built + skipped == static_cast<std::uint64_t>(requests));
     if (!coalesce) CHECK(skipped == 0);
-    CHECK_MSG(allocs == 0 && frees == 0, "audio-thread allocations/frees during rapid loads");
+    ALLOC_CHECK(allocs == 0 && frees == 0, "audio-thread allocations/frees during rapid loads");
   }
   CHECK(destroyedOnAudio == 0);
 }
@@ -706,10 +714,10 @@ void testAlloc(const std::string& only) {
                 (unsigned long long)measuredAllocs, (unsigned long long)measuredFrees,
                 (unsigned long long)st.controlChangesApplied, (unsigned long long)controlRefused,
                 (unsigned long long)st.midiNoteOn, (unsigned long long)nonFinite);
-    CHECK_MSG(measuredAllocs == 0 && measuredFrees == 0, name + ": allocations/frees in process after warm-up");
+    ALLOC_CHECK(measuredAllocs == 0 && measuredFrees == 0, (name + ": allocations/frees in process after warm-up").c_str());
     // Stricter than the handoff rule: since patch 0007 the warm-up (including the
     // engine's first block) is allocation-free as well.
-    CHECK_MSG(w1.allocations == w0.allocations && w1.frees == w0.frees, name + ": allocations/frees during warm-up");
+    ALLOC_CHECK(w1.allocations == w0.allocations && w1.frees == w0.frees, (name + ": allocations/frees during warm-up").c_str());
     CHECK(controlChanges > 0);
     if (measuredAllocs || measuredFrees) ++failures;
   }
@@ -732,7 +740,13 @@ int main(int argc, char** argv) {
   else if (mode == "retire") testRetire();
   else if (mode == "saturation") testSaturation();
   else if (mode == "rapid") testRapid(argc > 3 ? std::atoi(argv[3]) : 100, argc > 4 && std::string(argv[4]) == "coalesce");
-  else if (mode == "alloc") testAlloc(argc > 3 ? argv[3] : "");
+  else if (mode == "alloc") {
+    if (!vcompat_alloc::available()) {
+      std::printf("T-ALLOC cannot run in this build: allocation counting is unavailable (mode none, TSan)\n");
+      return 77;  // CTest SKIP_RETURN_CODE: reported as skipped, never as passed
+    }
+    testAlloc(argc > 3 ? argv[3] : "");
+  }
   else {
     std::printf("unknown mode %s\n", mode.c_str());
     return 2;

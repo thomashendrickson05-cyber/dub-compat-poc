@@ -5,8 +5,11 @@
 // allocations and frees made while it is set are counted.
 //
 // Without sanitizers on glibc, malloc/calloc/realloc/free/aligned allocation are
-// intercepted (this also covers operator new, which calls malloc). Otherwise only
-// the global operator new/delete family is replaced. mode() says which.
+// intercepted (this also covers operator new, which calls malloc). Under ASan only
+// the global operator new/delete family is replaced. ThreadSanitizer's runtime
+// defines operator new/delete and malloc itself and cannot be overridden, so under
+// TSan nothing is counted: mode() is "none" and available() is false; tests must
+// then report allocations as "not measured", never as zero. mode() says which.
 #pragma once
 
 #include <atomic>
@@ -16,9 +19,15 @@
 #include <new>
 
 #if defined(__has_feature)
+#if __has_feature(thread_sanitizer)
+#define VCOMPAT_ALLOC_NONE 1
+#endif
 #if __has_feature(address_sanitizer) || __has_feature(thread_sanitizer) || __has_feature(memory_sanitizer)
 #define VCOMPAT_ALLOC_SANITIZED 1
 #endif
+#endif
+#if defined(__SANITIZE_THREAD__)
+#define VCOMPAT_ALLOC_NONE 1
 #endif
 #if defined(__SANITIZE_ADDRESS__) || defined(__SANITIZE_THREAD__)
 #define VCOMPAT_ALLOC_SANITIZED 1
@@ -38,6 +47,14 @@ namespace vcompat_alloc {
   Counters& counters();
   bool& inAudio();  // thread-local flag
   const char* mode();
+  // False when nothing can be counted (TSan): zero counts then mean "not measured".
+  constexpr bool available() {
+#ifdef VCOMPAT_ALLOC_NONE
+    return false;
+#else
+    return true;
+#endif
+  }
 
   struct AudioScope {
     AudioScope() { inAudio() = true; }
@@ -71,7 +88,9 @@ namespace vcompat_alloc {
   }
   Counters& counters() { return gCounters; }
   bool& inAudio() { return tlInAudio; }
-#ifdef VCOMPAT_ALLOC_MALLOC
+#if defined(VCOMPAT_ALLOC_NONE)
+  const char* mode() { return "none"; }
+#elif defined(VCOMPAT_ALLOC_MALLOC)
   const char* mode() { return "malloc"; }
 #else
   const char* mode() { return "operator_new"; }
@@ -119,7 +138,7 @@ extern "C" {
     return 0;
   }
 }
-#else
+#elif !defined(VCOMPAT_ALLOC_NONE)
 void* operator new(std::size_t n) {
   vcompat_alloc::noteAlloc(n);
   if (void* p = std::malloc(n ? n : 1)) return p;

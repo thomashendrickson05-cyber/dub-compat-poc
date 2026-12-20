@@ -170,7 +170,22 @@ target_link_libraries(test_engine_host PRIVATE vcompat_core Threads::Threads)
 target_compile_options(test_engine_host PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
 foreach(_mode lifecycle timing crossfade retire saturation alloc)
   add_test(NAME host_${_mode} COMMAND test_engine_host ${_mode} ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
-  set_tests_properties(host_${_mode} PROPERTIES LABELS "integration;p4" TIMEOUT 900)
+  set_tests_properties(host_${_mode} PROPERTIES LABELS "integration;p4" TIMEOUT 900 SKIP_RETURN_CODE 77)
 endforeach()
 add_test(NAME host_rapid_100 COMMAND test_engine_host rapid ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 100)
 set_tests_properties(host_rapid_100 PROPERTIES LABELS "stress;p4" TIMEOUT 900)
+
+add_executable(test_render_formats host/test_render_formats.cpp)
+target_include_directories(test_render_formats PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
+target_link_libraries(test_render_formats PRIVATE vcompat_core)
+target_compile_options(test_render_formats PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+add_test(NAME render_formats COMMAND test_render_formats)
+set_tests_properties(render_formats PROPERTIES LABELS "unit;p4")
+
+# compat-render end to end (P4): every fixture, CLI failure paths, real-engine T-MIDI.
+foreach(_mode fixtures cli midi)
+  add_test(NAME render_${_mode} COMMAND ${Python3_EXECUTABLE} -I
+    ${CMAKE_CURRENT_SOURCE_DIR}/render/render_tests.py ${_mode} $<TARGET_FILE:compat-render>
+    $<TARGET_FILE:vcompat-preset> ${CMAKE_CURRENT_SOURCE_DIR}/fixtures ${CMAKE_CURRENT_BINARY_DIR}/render_${_mode})
+  set_tests_properties(render_${_mode} PROPERTIES LABELS "integration;p4" TIMEOUT 900)
+endforeach()
