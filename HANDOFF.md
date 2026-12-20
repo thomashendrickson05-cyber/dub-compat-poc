@@ -22,9 +22,9 @@
 | Step | Status |
 |---|---|
 | Phase 1 recovery audit and approval record | done |
-| EngineHost (`include/vcompat/engine_host.h`, `src/core/engine/engine_host.cpp`) | in progress |
-| MidiAdapter (`src/core/midi_adapter.h`) and MIDI file parser | pending |
-| `compat-render` + WAV writer | pending |
+| EngineHost (`include/vcompat/engine_host.h`, `src/core/engine/engine_host.cpp`) | implemented, untested by P4 tests yet |
+| MidiAdapter (`src/core/midi_adapter.h`) and MIDI file parser (`src/core/midi_file.cpp`) | implemented, untested |
+| `compat-render` (`tools/compat-render/main.cpp`) + WAV writer (`src/core/wav_writer.cpp`) | implemented; renders all 24 valid fixtures (manual run, not yet a test) |
 | T-MIDI, T-ALLOC, T-RETIRE, T-RAPID, renders, boundary tests; GCC/Clang/ASan/UBSan/TSan | pending |
 | Demo WAVs (outside the repository) | pending |
 | Docs, completion checklist, CI, final report | pending |

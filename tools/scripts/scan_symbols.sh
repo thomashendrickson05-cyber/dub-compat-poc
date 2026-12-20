@@ -19,6 +19,7 @@ test -f "$LIB" || { echo "missing $LIB"; exit 1; }
 LIBS=("$LIB")
 if [ -f "$BUILD/src/core/libvcompat_core.a" ]; then LIBS+=("$BUILD/src/core/libvcompat_core.a"); fi
 if [ -f "$BUILD/vcompat-preset" ]; then LIBS+=("$BUILD/vcompat-preset"); fi
+if [ -f "$BUILD/compat-render" ]; then LIBS+=("$BUILD/compat-render"); fi
 status=0
 
 all=$(nm -C "${LIBS[@]}" 2>/dev/null | grep -v '^$' | grep -v ':$' || true)
