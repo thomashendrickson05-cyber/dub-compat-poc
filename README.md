@@ -10,7 +10,7 @@ one day load an imported `.vital` preset and have it sound the way it does in Vi
 This repository is **not** DUB MACHINE and is **not** connected to it. Nothing here is
 integrated into DUB MACHINE yet.
 
-## Where it stands (2026-12-19)
+## Where it stands (2026-12-20)
 
 | Milestone | What it means | Status |
 |---|---|---|
@@ -18,14 +18,22 @@ integrated into DUB MACHINE yet.
 | P1 | Import exactly the needed Vital 1.0.6 files, prove they match upstream byte for byte, audit licences | Done |
 | P2 | Compile that engine **without JUCE**, using a small private stand-in | Done: builds and links with GCC 13 and Clang 18 on Linux; 10/10 tests pass |
 | P3 | Preset loading, validation, version upgrade | **Done** (loader/CLI, 24 original valid + 82 malformed fixtures; clean local GCC/Clang 22/22, ASan/UBSan 8/8; see `PROGRESS.md` and PR checks) |
-| P4 | Engine host, MIDI adapter, offline WAV renderer and required host-safety tests | **Approved; in progress.** Original specification received privately. See `docs/P4_COMPLETION.md`. |
+| P4 | Engine host, MIDI adapter, offline WAV renderer and required host-safety tests | **Implemented and tested; awaiting the owner's review.** GCC/Clang 34/34; T-MIDI, T-ALLOC, T-RETIRE, T-RAPID pass; REF-A null test bit-identical on random-free presets. See `docs/P4_COMPLETION.md`. |
 | P5 and later | Later safety audit, determinism, reference/platform work and eventual integration | **Not approved; not started** |
 
-What P2 proves: the engine code compiles and links with no JUCE at all, no JUCE names
-leak out of the library, and a sound engine can be created and run for one block.
-P3 now loads generated presets, constructs engines and checks finite nonzero audio.
-No audio has been compared against a reference synth, so sound reproduction is unverified. See `PROGRESS.md` for the full test output and the list of
-what is still unverified.
+What exists now: the engine compiles without JUCE (P2); presets are loaded, validated and
+upgraded safely (P3); and P4 adds a real-time **engine host** (loads presets on a
+background thread, swaps them in with a 10 ms crossfade, never allocates or frees memory
+on the audio thread), a **MIDI adapter** that maps MIDI exactly as Vital does, and
+**`compat-render`**, which writes the engine's sound to a WAV file.
+
+How sure are we that it sounds like Vital? For presets without random elements, the
+output was compared with upstream Vital's own code running the same MIDI (a test-only
+reference build, `reference/`): the two were **identical to the last bit**. Presets
+that use randomness (random oscillator phase, for example) cannot be compared yet,
+because making random output repeatable is milestone P6. Nothing has been compared on
+macOS, and no third-party presets have been tested. See `PROGRESS.md` for the real test
+output.
 
 ## Build and test (Linux)
 
@@ -42,6 +50,35 @@ ctest --test-dir build --output-on-failure
 
 For Clang, use a separate directory:
 `CC=clang CXX=clang++ cmake -S . -B build-clang -G Ninja -DCMAKE_BUILD_TYPE=Release`.
+
+Sanitizers: `-DVCOMPAT_SANITIZE="address;undefined"` or `-DVCOMPAT_SANITIZE=thread` (Clang).
+The 1,000-request stress test: `build-tsan/tests/test_engine_host rapid tests/fixtures 1000 small`.
+
+## Render a preset to a WAV file
+
+```bash
+build/compat-render --preset tests/fixtures/init.vital --out init.wav --notes 48,51,55,58 --length 2 --tail 2
+build/compat-render --preset my.vital --out song.wav --midi song.mid --tail 4 --report song.json
+```
+
+Options: `--rate` (default 48000), `--block` (128), `--bpm` (120), `--length` (3 s),
+`--tail` (2 s), `--velocity` (0.8), `--release-velocity` (0.5), `--channel` (1),
+`--fft kiss_fixed|kiss_upstream|vdsp` (must match the build), `--report FILE.json`,
+`--allow-silence`, `--max-peak-dbfs` (+12). The output is a 32-bit float stereo WAV
+exactly as the engine produced it: never normalized or limited. Exit codes: 0 ok,
+2 preset rejected, 3 non-finite audio, 4 error, 5 unexpected silence, 6 too loud.
+`--deterministic`, `--seed-base` and `--export` are reserved for milestone P6 and are
+refused (exit 4), never ignored.
+
+Note names follow upstream Vital's convention, in which the octave number changes at A:
+C3 = 48 and C4 = 60 as usual, but A3 = 45 (the A below C3). MIDI numbers avoid any doubt.
+
+Listening demonstrations: `python3 tools/demos/make_demos.py build/vcompat-preset
+build/compat-render OUT_DIR` generates eight original presets and MIDI files and renders
+them (technical and listening-safe sets). The audio is not stored in this repository.
+
+REF-A reference comparison (test-only, optional, downloads upstream Vital into a folder
+you choose): see `reference/README.md`.
 
 ## Try a preset
 
@@ -80,22 +117,22 @@ Options: `-DVCOMPAT_FFT=auto|vdsp|kiss_fixed|kiss_upstream`,
 the documented Linux toolchains. Both KISS implementations remain preserved and
 regression-tested. Other platforms/FFT audio comparisons remain unverified.
 
-The owner accepted P3 and authorized P4 only. The current P4 request includes
-safe engine publication/retirement, allocation measurements, rapid-load stress
-and a limited reference-comparison dependency investigation, in addition to the
-host, MIDI adapter and offline renderer. The old shorthand placing all swap work
-under P5 no longer describes the approved scope. The original specification
-has been received privately (it is not in this public repository) and P4
-implementation is in progress. P5 and later remain unstarted. No reference sound parity is claimed.
+The owner accepted P3 and authorized P4 only. P4 is implemented and awaits review;
+P5 and later are not approved and not started. The original specification was supplied
+privately and is not in this public repository.
 
 ## What is in here
 
 | Path | Contents |
 |---|---|
 | `third_party/vital/pristine/` | The original Vital 1.0.6 files, unchanged (the reference copy) |
-| `third_party/vital/patches/` | The 6 small changes made to them, each with its reason |
+| `third_party/vital/patches/` | The 7 small changes made to them, each with its reason |
 | `third_party/vital/src/` | Original + changes: what actually gets compiled |
 | `compat/shim/` | A tiny JUCE-free replacement for the few JUCE pieces the engine uses (private to this build) |
+| `include/vcompat/` | Public API: preset loading (`preset.h`) and the engine host (`engine_host.h`) |
+| `tools/compat-render/`, `tools/vcompat-preset/` | The WAV renderer and the preset inspection tool |
+| `tools/demos/` | Generator for the original listening demonstrations |
+| `reference/` | Test-only reference renderer (REF-A); never shipped |
 | `tools/scripts/` | Scripts that fetch, patch and verify the upstream files and check the build |
 | `tests/` | The tests (none of them are shipped) |
 | `docs/` | Design notes, deviations from the plan, findings, raw logs |

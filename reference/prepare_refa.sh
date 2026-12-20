@@ -20,6 +20,7 @@ declare -A TREES=(
   [third_party/JUCE]=e69f34748a866249360a6b3134d151a90179c9c9
   [third_party/json]=509af9289bb65a54c42b61a811039429cba0a7af
   [third_party/kissfft]=1baad33099c48ae6393119d198f231857ba9978e
+  [third_party/concurrentqueue]=adb75a0ef3ab75df0293994c304c79032de5901b
 )
 
 DEST=${1:?usage: prepare_refa.sh DEST}

@@ -300,7 +300,8 @@ def mode_midi(cli, preset_cli, fixtures, work):
         tail = w["samples"][2 * (end + 4800):]
         check(max((abs(x) for x in tail), default=0.0) < 1e-6, f"block {block}: not silent after all-sound-off")
         print(f"T-MIDI real engine, block {block}: frames={w['frames']} peak={peak:.4f} adapter={a}")
-    print("REF-A null comparison: NOT PERFORMED (no reference renderer in this repository; see docs/P4_COMPLETION.md)")
+    print("REF-A null comparison: not part of this test; it is the opt-in refa_null_midi test, which needs the "
+          "external test-only reference build (reference/README.md)")
 
 
 def main():

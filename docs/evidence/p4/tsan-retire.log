@@ -1,0 +1,6 @@
+$ test_engine_host retire /home/user/dub-compat-poc/tests/fixtures
+counting allocator: none
+allocation check not measured (counting mode none): audio-thread allocations/frees in process after warm-up: 0/0
+retire: swaps=5 crossfades=4 retirePushes=4 deferredByEpoch=0 warmupAllocations=0
+EngineHost retire: 40 checks, 0 failures
+exit 0

@@ -1,5 +1,120 @@
 # Progress log (newest first)
 
+## 2026-12-20 — P4 implemented: engine host, MIDI adapter, compat-render, tests, REF-A, demos
+
+Scope: P4 only (owner approval). Requirement-to-evidence map: `docs/P4_COMPLETION.md`.
+Architecture and deviations D12–D16: `docs/DESIGN.md` section 12. Findings F12–F17:
+`docs/UB_REPORT.md`. Environment: Ubuntu 24.04.5, GCC 13.3.0, Clang 18.1.3, 4 vCPU
+"Intel(R) Xeon(R) Processor @ 2.10GHz". Commits on `claude/festive-feynman-hlu4ua`:
+`162f512`, `332e060`, `7dbb12b`, `1271044`, `7040291`, `cb3830b` and the final
+documentation commit that contains this entry.
+
+### Test suites (logs in `docs/evidence/p4/`)
+
+```text
+GCC 13.3   (ctest-gcc-ubuntu24-p4.log):   100% tests passed, 0 tests failed out of 34
+Clang 18.1 (ctest-clang-ubuntu24-p4.log): 100% tests passed, 0 tests failed out of 34
+ASan+UBSan (ctest-asan-ubsan-p4.log):     94% tests passed, 2 tests failed out of 34
+    5 - preset_load          exact wavetable golden hashes (wavetable_custom, wavetable_filesource)
+                             are compiler/flag-profile specific; excluded from sanitizer runs since P3
+    13 - shim_no_file_access  "LeakSanitizer does not work under ptrace (strace)";
+                             with ASAN_OPTIONS=detect_leaks=0: 100% tests passed (ctest-asan-shim-no-leak-check.log)
+    sanitizer reports ("runtime error", "ERROR: AddressSanitizer", LeakSanitizer leaks): 0
+```
+
+TSan (Clang 18, `tsan-*.log`), 0 ThreadSanitizer warnings in every log:
+
+```text
+EngineHost lifecycle: 272 checks, 0 failures      EngineHost timing: 193 checks, 0 failures
+EngineHost crossfade: 976 checks, 0 failures      EngineHost retire: 40 checks, 0 failures
+EngineHost saturation: 15 checks, 0 failures      T-MIDI mock: 118 checks, 0 failures
+rapid: 100 requests (coalesce=0) in 211.82 s: built=100 skipped=0 other=0 swaps=101 superseded=0
+       crossfades=100 blocks=80961 nonfinite=0 (allocations not counted under TSan)
+rapid: 1000 requests (coalesce=0) in 2062.58 s: built=1000 skipped=0 other=0 swaps=1001 superseded=0
+       crossfades=1000 blocks=770208 nonfinite=0 ; EngineHost rapid: 14 checks, 0 failures
+```
+
+The same 1,000 requests with allocation counting (GCC, `gcc-rapid1000.log`):
+
+```text
+rapid: 1000 requests (coalesce=0) in 122.80 s: built=1000 skipped=0 other=0 swaps=1001 superseded=0
+       crossfades=1000 blocks=494266 nonfinite=0 allocs=0 frees=0 (malloc)
+EngineHost rapid: 15 checks, 0 failures
+```
+
+### Acceptance tests (GCC verbose log `ctest-gcc-p4-verbose.log`; same results on Clang)
+
+- **T-MIDI mock**: 118 checks, 0 failures (every 4.9 mapping, ignored/unsupported
+  messages, events at 127/128/129, 255/256/257 and 299 in 300-sample blocks).
+- **T-MIDI timing**: "note-on onset delay 0 frame(s), identical for all 6 layouts x 8 positions".
+- **T-MIDI real engine** (`render_midi`): scripted SMF with every mapped type, blocks
+  300/128/1: adapter counters exact (`note_on 7, note_off 2, poly_aftertouch 1,
+  channel_pressure 2, pitch_bend 3, mod_wheel 1, slide 2, sustain 2, sostenuto 2,
+  all_notes_off 2, all_sounds_off 1, ignored_program_change 1,
+  ignored_bank_or_folder_select 2, ignored_soft_pedal 1, unsupported_controller 1`),
+  125,000 frames, finite, silent after all-sound-off.
+- **T-MIDI REF-A null test** (`refa-null-midi.log`, REF-A built from a fresh
+  `prepare_refa.sh` checkout of upstream 636ca0e): "REF-A null test: 8/8 cases within
+  -90.0 dBFS", every case `bit_identical=True`. Negative controls: kiss_fixed build
+  −106.7 dBFS; note-off 4 samples later −52.5 dBFS. Random-phase presets excluded (P6).
+- **T-ALLOC**: 24/24 fixtures "warm-up allocs=0 frees=0 bytes=0 | measured allocs=0
+  frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0";
+  "EngineHost alloc: 120 checks, 0 failures". Before patch 0007: `oversampling_4x`
+  1 allocation (4,112 B), `normalize` 1 allocation (8,208 B) in the first block.
+- **T-RETIRE**: "swaps=5 crossfades=4 retirePushes=4 deferredByEpoch=0
+  warmupAllocations=0", 41 checks, 0 failures (superseded pending engine destroyed by
+  the builder; all others by the service thread after a later epoch).
+- **T-RAPID 100**: "built=100 skipped=0 ... swaps=101 crossfades=100 blocks=46153
+  nonfinite=0 allocs=0 frees=0 (malloc)", 15 checks, 0 failures; ASan leak check clean.
+- **Saturation** (retire capacity 1): "swaps=4 retirePushes=3 fullBlocks=24
+  deferredSwaps=10", final request still wins, 17 checks, 0 failures.
+- **Offline renders** (`render_fixtures`): 24/24 fixtures, 72,000 frames each, WAV
+  parsed independently, finite, peaks 0.19–2.1 (2.1 = upstream output clamp),
+  zero process allocations; rate/block variants exact; "pitch: MIDI 69 at 48000 Hz ->
+  440.01 Hz", "at 44100 Hz -> 440.12 Hz".
+- **CLI** (`render_cli`): 26 invalid values and 5 option conflicts exit 4; reserved P6
+  options exit 4 with "reserved for milestone P6"; FFT mismatch exit 4; rejected presets
+  exit 2 with a report; silent preset exit 5 (0 with `--allow-silence`); `--max-peak-dbfs
+  -40` exit 6 with the WAV written unaltered.
+
+### Fixes made during P4 testing
+
+- Clang could not compile the counting allocator (`posix_memalign` redeclared without
+  `noexcept` by Clang's `<mm_malloc.h>`). CI's Clang job failed on `7dbb12b` and
+  `1271044` (GCC passed); fixed in `7040291` (include order), CI green since.
+- TSan's runtime owns `operator new`/`malloc`: counting mode `none`, allocation checks
+  reported "not measured", T-ALLOC exits as skipped (77) under TSan.
+- The real-engine MIDI test's first-audible check used the report's 1e-6 threshold;
+  changed to "within 1 ms" (exact sample-0 onset is `host_timing`'s job).
+- Note naming: `compat-render` follows upstream `Tuning::noteToMidiKey` (A3 = 45); a
+  demo initially played an octave low because of it. Documented; demos use MIDI numbers;
+  a 440 Hz pitch test was added.
+
+### Resources (single process, this VM, other jobs running concurrently)
+
+- Peak RSS of `compat-render`: 151–164 MiB (one engine plus the output buffer).
+- Engine construction (builder thread): 0.22–0.25 s per preset.
+- Real-time factor of offline rendering, one core: 8.6× (5-voice pad with chorus/delay/
+  reverb) to 106× (simple patches); 24 fixtures 11–65× in `render_fixtures`.
+- T-RAPID 1,000 (GCC): 1,000 builds in 122.8 s ≈ 0.12 s per build while audio runs.
+
+### Demonstrations (owner request)
+
+`tools/demos/make_demos.py` → eight original presets, three original MIDI files, eight
+technical renders (float32, 48 kHz stereo, untouched) and eight listening-safe copies
+(one constant gain each to −6 dBFS peak, 24-bit). All finite; technical peaks −14.4 to
+−2.9 dBFS. Checks: the saw measures 110.09 Hz (A2), the dub stab's echoes repeat every
+0.375 s (dotted eighth at 120 BPM), the wavetable sweep's spectral centroid rises from
+111 Hz to 4 kHz and back over the LFO cycle. A second full run produced byte-identical
+files (27/27). Audio is delivered as a ZIP outside the repository; README, commands and
+hashes are in `docs/evidence/p4/demos-*`.
+
+### Not done / not claimed
+
+Sound accuracy beyond the random-free REF-A cases; determinism of random presets across
+processes (P6); macOS/vDSP, ARM64, Windows; multi-instance hosts; full parity (P8).
+P5 not started.
+
 ## 2026-12-20 — P4 recovery audit with the original specification
 
 The owner accepted P3 and authorized P4 only, supplying the original research

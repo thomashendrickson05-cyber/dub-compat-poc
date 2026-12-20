@@ -32,9 +32,9 @@ unaltered 32-bit float WAV.
 
 | Item | Value |
 |---|---|
-| Upstream source | <https://github.com/mtytel/vital> at `636ca0ef517a4db087a6a08a6a8a5e704e21f836`, paths `src`, `third_party/JUCE`, `third_party/json`, `third_party/kissfft` (fetched by `prepare_refa.sh` into a directory **outside** this repository; never committed) |
-| Verified tree hashes | `src` `ba1c9c50…`, `third_party/JUCE` `e69f3474…`, `third_party/json` `509af928…`, `third_party/kissfft` `1baad330…` (full values in `prepare_refa.sh`) |
-| Specification's named harness | sloppy-synth `4ad82b29c81fb857e73f4e071d40cea7dcea0ae2`. Its `vital/` tree at its upstream-import commit `32d5063` has the same four tree hashes, so the code is identical. sloppy-synth's own engine wrapper is **not** used: at `4ad82b2` it raises `kNumMacros` from 4 to 8 (changing the engine's controls and modulation sources), maps MIDI CCs to macros, renumbers 1.5-era stack styles and reports version 1.5.5, so it is not Vital 1.0.6's path. Only its headless JUCE configuration was adapted (`juce_config/`). |
+| Upstream source | <https://github.com/mtytel/vital> at `636ca0ef517a4db087a6a08a6a8a5e704e21f836`, paths `src`, `third_party/JUCE`, `third_party/json`, `third_party/kissfft`, `third_party/concurrentqueue` (fetched by `prepare_refa.sh` into a directory **outside** this repository; never committed) |
+| Verified tree hashes | `src` `ba1c9c50…`, `third_party/JUCE` `e69f3474…`, `third_party/json` `509af928…`, `third_party/kissfft` `1baad330…`, `third_party/concurrentqueue` `adb75a0e…` (full values in `prepare_refa.sh`) |
+| Specification's named harness | sloppy-synth `4ad82b29c81fb857e73f4e071d40cea7dcea0ae2`. Its `vital/` tree at its upstream-import commit `32d5063` has the same five tree hashes, so the code is identical. sloppy-synth's own engine wrapper is **not** used: at `4ad82b2` it raises `kNumMacros` from 4 to 8 (changing the engine's controls and modulation sources), maps MIDI CCs to macros, renumbers 1.5-era stack styles and reports version 1.5.5, so it is not Vital 1.0.6's path. Only its headless JUCE configuration was adapted (`juce_config/`). |
 | Licences | `ref-render.cpp` and `juce_config/*`: GPL-3.0-or-later (they compile with upstream Vital and JUCE 6.0.5 under the GPL). `prepare_refa.sh`: AGPL-3.0-only (project script). |
 | Networking | JUCE's `juce_core` contains networking classes; `ref-render` never uses them, curl is disabled, and it is not a shipped target (`scan_symbols.sh` covers shipped targets only). |
 

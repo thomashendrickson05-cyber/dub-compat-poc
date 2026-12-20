@@ -1,36 +1,62 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P4 in progress (approved P4 only)
+## Active state — P4 implemented, awaiting the owner's review (approved P4 only)
 
-**Read this section first.** It is kept current during P4.
+**Read this section first.**
 
 - Owner accepted P3 at `bb8855ae92861f63ab2b7278a9e38242db91b1d0` and authorized
-  **P4 only**, supplying the original research specification privately on
-  2026-12-20. P5 and later are not approved. Work on
-  `claude/festive-feynman-hlu4ua`; keep draft PR #1; never merge, never force-push,
-  never run macOS workflows, never touch DUB MACHINE, no GUI, no networking.
-- The private specification must never be committed. If you (a later agent) do not
-  have it, ask the owner for it; do not invent MIDI mappings or pass rules. The
-  essentials needed to continue P4 are paraphrased in `docs/P4_AUDIT.md`,
-  `docs/P4_COMPLETION.md` and `docs/DESIGN.md` (section 12, P4 host).
-- Recovery audit: done, see `docs/P4_AUDIT.md`. Baseline 22/22 on GCC 13.3 and
-  Clang 18.1 after adding one observed CPU model to the exact GCC golden profile
-  list (no golden changed; evidence `docs/evidence/p4/golden-cpu-profile.json`).
+  **P4 only**, supplying the original research specification privately on 2026-12-20.
+  P4 is implemented and was reported to the owner; **P5 and later are not approved**.
+  Work on `claude/festive-feynman-hlu4ua`; keep draft PR #1; never merge, never
+  force-push, never run macOS workflows, never touch DUB MACHINE, no GUI, no networking,
+  no private or third-party presets.
+- The private specification must never be committed. If you do not have it, ask the
+  owner; do not invent MIDI mappings or pass rules. What P4 needed is paraphrased in
+  `docs/P4_AUDIT.md`, `docs/P4_COMPLETION.md` and `docs/DESIGN.md` section 12.
+- The newest `PROGRESS.md` entry has the exact commit, test output and CI result.
 
-### P4 work plan and status
+### What P4 delivered
 
-| Step | Status |
-|---|---|
-| Phase 1 recovery audit and approval record | done |
-| EngineHost (`include/vcompat/engine_host.h`, `src/core/engine/engine_host.cpp`) | implemented, untested by P4 tests yet |
-| MidiAdapter (`src/core/midi_adapter.h`) and MIDI file parser (`src/core/midi_file.cpp`) | implemented, untested |
-| `compat-render` (`tools/compat-render/main.cpp`) + WAV writer (`src/core/wav_writer.cpp`) | implemented; renders all 24 valid fixtures (manual run, not yet a test) |
-| T-MIDI mock, timing, lifecycle, crossfade, saturation, T-RETIRE, T-RAPID(100), T-ALLOC (`tests/host/`) | pass on GCC 13 locally; renderer tests, real-engine MIDI-file test, Clang and sanitizer runs pending |
-| Patch 0007 (decimator stage preparation, removes first-block allocation at 4x/8x) | done; renders byte-identical before/after |
-| Demo WAVs (outside the repository) | pending |
-| Docs, completion checklist, CI, final report | pending |
+| Part | Where | Evidence |
+|---|---|---|
+| Engine host (builder thread, atomic pending slot, 10 ms equal-power crossfade, SPSC retire queue with saturation handling, epochs, FP restore, control queue) | `include/vcompat/engine_host.h`, `src/core/engine/engine_host.cpp` | `host_*` tests |
+| MIDI adapter (upstream `MidiManager` mappings, template for mocks) and SMF parser | `src/core/midi_adapter.h`, `src/core/midi_file.cpp` | `host_midi_mock`, `render_midi`, `render_formats` |
+| `compat-render` (float32 WAV, JSON report, strict CLI, P6 options reserved) | `tools/compat-render/main.cpp` | `render_fixtures`, `render_cli` |
+| Patch 0007 (decimator stages prepared before publication) | `third_party/vital/patches/` | T-ALLOC warm-up 0 |
+| REF-A test-only reference and T-MIDI null test | `reference/`, `tests/reference/refa_null.py` | 8/8 bit-identical (opt-in test) |
+| Demonstrations generator | `tools/demos/make_demos.py` | audio delivered as a ZIP outside the repo |
 
-Next exact step: see the newest `PROGRESS.md` entry.
+### How to verify from scratch
+
+```bash
+tools/scripts/verify_upstream.sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
+ctest --test-dir build --output-on-failure           # 34 tests
+CC=clang CXX=clang++ cmake -S . -B build-clang -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-clang && ctest --test-dir build-clang
+CC=clang CXX=clang++ cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DVCOMPAT_SANITIZE="address;undefined"
+CC=clang CXX=clang++ cmake -S . -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DVCOMPAT_SANITIZE=thread
+build-tsan/tests/test_engine_host rapid tests/fixtures 1000 small   # about 40-60 min
+```
+
+Expected exceptions under ASan (not sanitizer findings): `preset_load` (two exact
+wavetable golden hashes are compiler/flag-profile specific, excluded from sanitizer runs
+since P3) and `shim_no_file_access` (LeakSanitizer cannot run under strace; passes with
+`ASAN_OPTIONS=detect_leaks=0`). Under TSan, allocation counting is unavailable and
+reported as "not measured". REF-A: `reference/README.md`.
+
+### Known limitations carried forward (not P4 defects)
+
+- Random-phase / random-modulation presets differ between processes (seed counter): P6.
+- No macOS / vDSP / ARM64 / Windows run (macOS workflows are forbidden without approval).
+- REF-A covers only random-free fixtures and the T-MIDI script; full parity is P8.
+- CC121/CC123 release all channels, as upstream does (bug-compatible, DESIGN 12).
+- Multi-instance hosts (T-MULTI) and the general sanitizer programme are later work.
+
+### Next steps (only after the owner approves them)
+
+1. Address any owner/auditor review findings on P4 (allowed: they are P4 work).
+2. Otherwise wait. P5 must not start without explicit approval.
 
 ## Historical P3 completion state — accepted by owner
 

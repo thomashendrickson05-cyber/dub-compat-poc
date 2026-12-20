@@ -1,0 +1,5 @@
+$ build/tests/test_engine_host rapid tests/fixtures 1000 small
+counting allocator: malloc
+rapid: 1000 requests (coalesce=0) in 122.80 s: built=1000 skipped=0 other=0 swaps=1001 superseded=0 crossfades=1000 blocks=494266 nonfinite=0 allocs=0 frees=0 (malloc)
+EngineHost rapid: 15 checks, 0 failures
+exit 0

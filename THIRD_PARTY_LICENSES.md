@@ -7,6 +7,9 @@
 | nlohmann/json 3.1.2 (Niels Lohmann) | `third_party/vital/third_party/json/json.h` | MIT | header of `json.h` | Vendored with Vital, unchanged |
 | KISS FFT (Mark Borgerding) | `third_party/vital/third_party/kissfft/` | BSD-3-Clause | `kissfft/COPYING`, `kissfft/LICENSES/BSD-3-Clause` | Vendored with Vital, unchanged |
 | JUCE 6.0.5 `juce_core`, `juce_audio_basics` (Raw Material Software Limited) | adapted parts in `compat/shim/vcompat_shim.cpp` and `JuceHeader.h` | ISC (for these modules) | verbatim in `compat/shim/vcompat_shim.cpp` and `compat/shim/NOTICE-JUCE-ISC.txt` | **Adapted** (Base64 closely; other members' logic); notice preserved. Corrected after the PR #1 audit: earlier text said "no code copied". |
+| JUCE 6.0.5 behaviour adapted in P4 | `src/core/midi_file.cpp` (MidiFile ordering/running status), `tools/compat-render/main.cpp` (`floatValueToMidiByte`) | ISC | notice reproduced verbatim in both files | Adapted, attributed |
+| REF-A test-only reference (P4) | `reference/` (driver and JUCE configuration only); compiles upstream Vital and its bundled JUCE 6.0.5 from an **external** checkout | GPL-3.0-or-later (driver); upstream licences for the external sources | `reference/README.md` | Test-only; never shipped, never linked into an engine target |
+| sloppy-synth `4ad82b2` (nfsp-ta) | headless JUCE configuration adapted into `reference/juce_config/` | GPL-3.0-or-later | upstream repository | Adapted for REF-A only |
 | SUBstation (OpenMusicStuff) | not in this repository | MIT | upstream repository | Consulted only; no code copied |
 | JUCE 8.0.6 | not in this repository | AGPLv3 / commercial | upstream repository | Not used yet (planned for P7 coexistence tests) |
 

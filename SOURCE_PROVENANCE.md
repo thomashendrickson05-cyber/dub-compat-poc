@@ -133,3 +133,22 @@ upstream source was inspected for processing, ownership, controller APIs and
 allocation hazards; no additional upstream code was copied. The full private
 research specification has not been received or committed. See
 `docs/P4_AUDIT.md` for the currently incomplete reference-support investigation.
+
+## 7. P4 engine host, MIDI adapter, renderer, reference and demos (2026-12-20)
+
+| File(s) | Origin | Licence |
+|---|---|---|
+| `include/vcompat/engine_host.h`, `src/core/engine/engine_host.cpp`, `src/core/spsc_queue.h`, `src/core/chunk_scheduler.h`, `src/core/host_checks.*`, `src/core/wav_writer.*`, `src/core/render_analysis.*`, `tools/common/counting_allocator.h` | written for this project; the host's block/chunk loop reproduces upstream `SynthPlugin::processBlock` behaviour (consulted) | AGPL-3.0-only |
+| `src/core/midi_adapter.h` | adapted from upstream `MidiManager` (Vital 636ca0e, `src/common/midi_manager.cpp`), Copyright 2013-2019 Matt Tytel | GPL-3.0-or-later |
+| `src/core/midi_file.*` | written for this project; ordering and running-status behaviour follow JUCE 6.0.5 `MidiFile` (treated as adapted, ISC notice in the file) | AGPL-3.0-only AND ISC |
+| `tools/compat-render/main.cpp` | written for this project; `parseNote` adapted from upstream `Tuning::noteToMidiKey` (GPL-3.0-or-later, Matt Tytel), `velocityByte` from JUCE 6.0.5 `MidiMessage::floatValueToMidiByte` (ISC notice in the file); defaults and timing follow sloppy-render (consulted) | AGPL-3.0-only AND GPL-3.0-or-later AND ISC |
+| `third_party/vital/patches/0007-prepare-decimator-stages.patch` | project patch to upstream `decimator.*` and `sound_engine.*` | GPL-3.0-or-later (upstream files) |
+| `reference/ref-render.cpp`, `reference/juce_config/*`, `reference/CMakeLists.txt` | test-only REF-A driver; adapted from upstream `SynthPlugin::processBlock`/`prepareToPlay` and sloppy-synth `4ad82b29c81fb857e73f4e071d40cea7dcea0ae2` (headless JUCE configuration, sloppy-render front end), GPL-3.0-or-later | GPL-3.0-or-later |
+| `reference/prepare_refa.sh`, `tests/reference/refa_null.py` | written for this project | AGPL-3.0-only |
+| External REF-A sources (not in this repository) | upstream Vital `636ca0ef517a4db087a6a08a6a8a5e704e21f836`: `src`, `third_party/JUCE` (JUCE 6.0.5), `json`, `kissfft`, `concurrentqueue`; tree hashes verified by `prepare_refa.sh`; identical to sloppy-synth's upstream-import commit `32d5063cd27ba5a24d9e259aae6b966fecfca02a` | GPL-3.0-or-later / JUCE ISC and GPL modules / MIT / BSD / Simplified BSD (as upstream) |
+| `tests/host/*`, `tests/render/*` | written for this project | AGPL-3.0-only |
+| `tools/demos/make_demos.py` | written for this project; generates original presets (edits of the engine's default document), original single-cycle waveforms and original MIDI files; reads no third-party assets | AGPL-3.0-only |
+| Demo WAVs | rendered by `compat-render`; distributed only as a ZIP outside the repository | — |
+
+No factory or third-party presets, wavetables, samples or recordings were used. The full
+private specification was used for requirements only and is not committed.

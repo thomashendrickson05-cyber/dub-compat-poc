@@ -1,0 +1,4 @@
+$ test_engine_host lifecycle /home/user/dub-compat-poc/tests/fixtures
+counting allocator: none
+EngineHost lifecycle: 272 checks, 0 failures
+exit 0

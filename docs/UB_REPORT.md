@@ -204,3 +204,66 @@ longer in use. Fresh-engine construction avoids mutating the live engine, but
 does not by itself provide safe publication, bounded retirement, epoch ordering
 or non-audio-thread destruction. The owner now explicitly requires those proofs
 in P4, including T-RETIRE/T-RAPID/TSan; broader P5 work remains unapproved.
+
+## F12 resolution (P4): kept bug-compatible, pinned by a test
+
+The compatibility engine's purpose is to sound like Vital, and Vital 1.0.6 itself releases
+every channel on CC121/CC123. The MIDI adapter therefore calls the same upstream
+`SoundEngine::allNotesOff(sample, channel)` (D6). `host_midi_mock` pins the exact call and
+arguments, and the REF-A null test (which includes CC121 and CC123 in the scripted stream)
+is bit-identical to upstream's own path. Not patched. If DUB MACHINE later wants
+channel-isolated behaviour, that is a deliberate behaviour change for a later milestone,
+not a fix for accuracy.
+
+## F13 resolution (P4): measured
+
+- T-ALLOC (GCC and Clang, glibc `malloc` interposition): 24/24 fixtures, **zero**
+  allocations and frees inside `EngineHost::process` during 10 s of measured processing
+  with notes, 16-note chords, sustain, bend, mod wheel, aftertouch and 3,750 numeric
+  control changes, and also zero during the 1 s warm-up.
+- The only warm-up allocation found was the decimator's lazy first-block configuration
+  (4,112 B at 4x, 8,208 B at 8x oversampling), removed by patch 0007 (stages prepared by
+  the builder before publication). Renders are byte-identical before and after.
+- `oversampling` and `polyphony` changes reallocate inside the engine, so `setControl`
+  refuses them (`Structural`); a new preset is loaded instead.
+- Engine destruction: observed on the builder (superseded pending engines) and the
+  `serviceRetired` thread only, never the audio thread (T-RETIRE, T-RAPID).
+
+## F14. Upstream KISS branch does not compile without `juce_dsp` (observation, REF-A)
+
+Upstream `fourier_transform.h` includes `kissfft/kissfft.h` inside `namespace vital` on
+the branch used when neither vDSP nor `juce_dsp` is available. It compiles only if
+`<complex>`, `<utility>` and `<vector>` were included earlier. Upstream Linux builds
+always had `juce_dsp`, so upstream Linux Vital used JUCE's FFT, not KISS. The engine's
+own build is unaffected (patch 0004 and the shim include order); the REF-A configuration
+includes the headers first (`reference/juce_config/JuceHeader.h`). Consequence for P8:
+REF-A with `kiss_upstream` reproduces upstream's KISS arithmetic, but a stock Linux Vital
+binary uses `juce::dsp::FFT`, which P8's REF-B comparison has to account for.
+
+## F15. Random output depends on process history (observation, P6)
+
+`RandomGenerator` seeds come from a process-wide counter incremented by every generator
+constructed (patch 0002 made it atomic, unchanged sequence). A preset with random phase or
+random modulation therefore renders differently depending on how many engines the process
+built before. `compat-render` builds more objects than REF-A, so random-phase fixtures
+(including the default `init`) differ between them, while random-free fixtures are
+bit-identical. Seed control (`--deterministic`, `--seed-base`) is milestone P6; until
+then, reference comparisons are limited to random-free presets.
+
+## F16. Output clamp at ±2.1 (observation)
+
+Upstream `SoundEngine` clamps its output to ±2.1 (`sound_engine.cpp`). Loud presets
+(e.g. `osc_three_unison`, `mod_matrix`) therefore peak at exactly 2.1 (+6.4 dBFS). The
+renderer keeps this unchanged; a host must provide headroom or its own limiter.
+
+## F17. Sanitizer results for the P4 code (2026-12-20)
+
+- ASan + UBSan (Clang 18, whole engine instrumented): no reports across the 34-test suite.
+- TSan (Clang 18): no reports in lifecycle, timing, crossfade, retire, saturation, MIDI
+  mock, T-RAPID 100 and T-RAPID 1,000 (1,000 builds, 770,208 audio blocks).
+- Logs: `docs/evidence/p4/ctest-asan-ubsan-p4.log`, `docs/evidence/p4/tsan-*.log`.
+
+## F5 follow-up (P4): host restores the FP register
+
+`EngineHost::process` saves MXCSR, enables FTZ/DAZ for processing and restores the
+caller's value before returning; `host_lifecycle` checks three caller modes.

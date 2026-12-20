@@ -1,0 +1,7 @@
+$ test_engine_host saturation /home/user/dub-compat-poc/tests/fixtures
+counting allocator: none
+allocation check not measured (counting mode none): saturation: no process allocations
+allocation check not measured (counting mode none): saturation: no process allocations
+saturation: swaps=4 retirePushes=3 fullBlocks=24 deferredSwaps=10 superseded=0
+EngineHost saturation: 15 checks, 0 failures
+exit 0

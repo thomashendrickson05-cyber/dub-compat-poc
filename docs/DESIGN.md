@@ -398,14 +398,139 @@ numeric update queues and targeted allocation/TSan stress tests. Earlier text
 assigning all such work to P5 is historical. Seed control, full parity work and
 platform programs retain their later milestone boundaries.
 
-The full original specification was not included in the received attachment.
-Exact requirements in sections 4.9–4.11 cannot yet be reconciled. No host design,
-MIDI mappings, CLI contract or acceptance result is invented as a substitute.
-Current source findings, reference dependency and required evidence are recorded
-in `P4_AUDIT.md` and `P4_COMPLETION.md`.
+The owner supplied the original specification privately on 2026-12-20 (it is not
+committed). The recovery audit reconciled it with the abbreviated handoff and the code;
+discrepancies D1–D11 are in `P4_AUDIT.md`, and the implementation is section 12 below.
 
 The accepted P3 ownership remains unchanged: one opaque `BuiltEngine` owns its
 tuning, `SoundEngine`, three creators and metadata. Creators are destroyed before
 the engine, and tuning after it. Construction/legacy conversion/catalog operations
 share a loader-side mutex; P3 rendering expects exclusive engine ownership. That
 mutex and the upstream `CircularQueue` are not a host publication protocol.
+
+## 12. P4 engine host, MIDI adapter and offline renderer
+
+### Threads and ownership
+
+```
+ loader / UI thread           builder thread (one per host)        audio thread
+ requestLoad(bytes) ──queue──▶ readPreset → buildEngine (P3)
+                               prepareDecimator, control table
+                               exchange(pending) ─────────────────▶ take pending when no fade
+                               (superseded pending: delete here)    live → fading, new → live
+                                                                    10 ms equal-power fade
+                                                                    fade done: push old engine
+ serviceRetired() ◀────────────────── SPSC retire queue ◀────────── (queue full: hold, retry)
+ delete if retiredAtEpoch < audioEpoch
+```
+
+- Public API: `include/vcompat/engine_host.h`. Implementation: `src/core/engine/engine_host.cpp`
+  (engine half, fast-math like the other engine wrappers). Validation of rates, BPM and
+  control values is in the safe half (`src/core/host_checks.cpp`).
+- `requestLoad` copies the preset bytes and returns a request id (D2). Requests are
+  built in order; with `coalesceQueuedRequests` only the newest queued request is built
+  and the others report `Skipped`. Every request gets a `LoadOutcome` (built, rejected,
+  skipped, failed) with the P3 import report.
+- Construction is serialized by P3's process-wide `constructionMutex`; destruction
+  takes the same mutex, so no engine is built and destroyed concurrently with another
+  engine's catalog or legacy-conversion work.
+- The audio thread never allocates, frees, locks, waits or touches files. It swaps
+  pointers, renders, mixes the fade, applies queued controls and pushes finished
+  engines into a preallocated queue. Engines are deleted only by the builder
+  (superseded pending engines, never published) or by `serviceRetired` (published
+  engines, only after an audio epoch later than their retirement), or at host teardown.
+- Epoch: `audioEpoch` increments once per `process` call. The lifetime observer records
+  request id, destroying thread, whether the engine was published, the epoch at
+  retirement and the epoch at destruction (T-RETIRE).
+- Saturation: if the retire queue is full when a fade ends, the finished engine is held
+  (not rendered) and the push is retried every block; no new swap starts while an engine
+  is held (D4). The pending slot is the single holdover, so a burst of loads cannot grow
+  memory: at most live + fading/held + pending + queue capacity engines exist.
+
+### Processing
+
+- `process(out, n, events, count)` accepts any `n` from 0 up to the prepared maximum
+  (`host_lifecycle`, prepared for 512, covers 0, 1, 127–129, 255–257, 300, 511, 512 and
+  200 random sizes; every call advances the epoch by one and frames are counted
+  exactly). Larger blocks (4096 in the test) are also rendered correctly because the host
+  keeps no per-block buffers, but the documented contract stays `[0, maxBlock]`. It splits into chunks of 128 samples (upstream
+  `kMaxBufferSize`) exactly like upstream `SynthPlugin::processBlock`: per chunk,
+  `correctToTime`, deliver the chunk's MIDI events with their in-chunk offsets, render.
+  REF-A confirms this produces bit-identical output to upstream's own loop.
+- FP: MXCSR is saved, FTZ/DAZ set for processing (upstream engines leave denormal
+  handling changed; JUCE wrappers set `ScopedNoDenormals`), recorded in the statistics,
+  and restored before returning.
+- Crossfade: 10 ms equal-power (sin/cos table built in `prepare`, exact 0 and 1
+  endpoints). The first engine starts without a fade.
+- Events go only to the live engine. On a swap, the adapter replays held controller
+  state (pitch, mod wheel, pressure, slide, sustain, sostenuto) and then re-strikes held
+  notes on the new engine in its first chunk (spec rule 4, extended: D9).
+- Numeric controls: `setControl(index, value)` checks the value against the engine's
+  control table (finite, in range, integral for indexed controls) and queues it (SPSC,
+  preallocated); the audio thread applies queued values at chunk start with `Value::set`.
+  `oversampling` and `polyphony` are refused as structural (they reallocate inside the
+  engine; load a preset instead).
+- `setBpm` validates (1–999 BPM) and stores an atomic value that the audio thread passes
+  to the live and fading engines at the start of every `process` call, as a plug-in host's
+  play head does each block.
+
+### MIDI adapter
+
+`src/core/midi_adapter.h` is a template over the engine type so the recording mock in
+`tests/host/test_midi_adapter.cpp` can stand in for `SoundEngine`. It follows upstream
+`MidiManager` (GPL-3.0-or-later; the table is in `P4_COMPLETION.md`):
+velocities are `byte / 127`; pitch bend calls `setZonedPitchWheel(2·v/16383 − 1, ch, ch)`;
+pressure and slide combine MSB/LSB as upstream (MSB starts at 0, LSB at −1 = unset);
+CC121 and CC123 call upstream `allNotesOff(sample, channel)`, which releases **every**
+channel and passes the channel index as the sample position (finding H1, D6): reproduced
+on purpose so playback matches Vital, pinned by a test, not patched. Program change,
+bank select and the soft pedal are ignored as upstream does; any other controller or
+system message is counted as unsupported and reported (`compat-render` report), never
+approximated. Malformed messages are counted.
+
+### MIDI files and `compat-render`
+
+- `src/core/midi_file.cpp`: SMF format 0/1 with PPQ timing (format 2 and SMPTE timing are
+  rejected with a message), running status (kept across meta and sysex, as JUCE does),
+  tempo map, mandatory end-of-track, limits (16 MiB, 1,000,000 events, 256 tracks,
+  3,600 s). Events at the same tick: note-off before note-on (as JUCE `MidiFile`), then
+  track, then file order. Sample position = `llround(seconds × rate)`.
+- `tools/compat-render/main.cpp`: options, exit codes and report in `README.md`. Note
+  names follow upstream `Tuning::noteToMidiKey` (as sloppy-render), in which octave
+  numbers change at A: C3 = 48 and C4 = 60, but A3 = 45. MIDI numbers are unambiguous.
+  Velocity floats are converted like JUCE `MidiMessage::floatValueToMidiByte`
+  (round(v × 127)), D8.
+- Output is written exactly as rendered. Peaks of exactly 2.1 come from upstream's output
+  clamp (`sound_engine.cpp`), not from the renderer.
+
+### Patch 0007 (decimator stage preparation)
+
+Upstream `Decimator::process` configures its half-band stages lazily on the first block
+and `setOversampleAmount` grows a shared buffer: one allocation (4,112 B at 4x, 8,208 B at
+8x) on the audio thread in the first block after a load. Patch 0007 adds
+`Decimator::prepareStages()` / `SoundEngine::prepareDecimator()`, which the builder calls
+before publication. Renders of `oversampling_4x`, `normalize` and `init` are byte-identical
+before and after the patch.
+
+### Allocation counting (`tools/common/counting_allocator.h`)
+
+Glibc builds interpose `malloc`/`free` and the aligned variants (this also catches
+`operator new`); ASan builds replace `operator new/delete`; TSan builds cannot replace
+either (its runtime defines them), so counting reports mode `none` and allocation
+assertions print "not measured" (T-ALLOC exits as skipped) rather than passing on zeros.
+
+### REF-A (test-only)
+
+`reference/` builds upstream Vital 1.0.6 with its own loader, MIDI manager and plug-in
+block loop against its bundled JUCE 6.0.5 without `juce_dsp`, from an external checkout
+verified by tree hash. It is never part of the engine build. See `reference/README.md`.
+
+### P4 deviations (in addition to D1–D11 in `P4_AUDIT.md`)
+
+| # | Deviation | Reason |
+|---|---|---|
+| D12 | REF-A is built from upstream Vital directly (identical tree hashes to sloppy-synth's import commit), not with sloppy-synth's engine wrapper | sloppy-synth 4ad82b2 changes `kNumMacros` to 8, maps CCs to macros and reports version 1.5.5, so it is not Vital 1.0.6's path |
+| D13 | REF-A null test limited to random-free fixtures | random phase depends on the process-wide seed counter; seed control is P6 |
+| D14 | TSan runs do not count allocations | TSan's runtime owns `operator new` and `malloc`; allocation is proven by the GCC, Clang and ASan runs instead |
+| D15 | `compat-render` note names keep upstream's A-based octave numbering | REF-A / sloppy-render parity; documented in usage and README; demos use MIDI numbers |
+| D16 | The 1,000-request TSan stress uses the two smallest fixtures without coalescing (every request is built) | specification: "1,000 under TSan with a smaller fixture" |

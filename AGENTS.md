@@ -18,7 +18,9 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 - P4 includes the host, MIDI adapter, offline renderer, and the publication,
   retirement, allocation and stress tests explicitly requested by the owner.
   Older documentation placing all engine-swap work under P5 is superseded for
-  this P4 scope. See `docs/P4_COMPLETION.md` for current status.
+  this P4 scope. See `docs/P4_COMPLETION.md` for current status. P4 was
+  implemented and reported on 2026-12-20; it awaits the owner's review. Do not
+  start P5 (or anything beyond fixing P4 review findings) without new approval.
 - The original research specification (sections 4.9–4.11 and the 5.1 test
   catalog) was supplied privately by the owner on 2026-12-20. Never commit the full
   private research document to this public repository; quote only upstream facts
@@ -69,6 +71,16 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   `compat/shim` to a global include path, and never `install()` it.
 - `tests/build/no_shim_leak.cpp` and `tools/scripts/check_build_isolation.py` enforce this.
 
+## Test-only reference (REF-A)
+
+- `reference/` builds a test-only renderer from upstream Vital and its bundled JUCE 6.0.5,
+  fetched by `reference/prepare_refa.sh` into a directory **outside** this repository.
+  Never commit those sources, never add `reference/` to the main build, never link it
+  into an engine or shipped target, never install it.
+- Keep `juce_dsp` out of REF-A (FFT parity with `-DVCOMPAT_FFT=kiss_upstream`).
+- Do not describe a reference comparison as performed unless `refa_null.py` (or the P8
+  harness) actually ran; record its output.
+
 ## Build flags
 
 - `-ffast-math` is a compile option only of upstream unity units, private engine
@@ -102,5 +114,6 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Current P4 recovery state, accepted P3 baseline, historical handoff and restrictions |
-| `docs/P4_COMPLETION.md` | P4 requirements and evidence; incomplete until all required checks are accounted for |
+| `HANDOFF.md` | Current P4 state and next steps, accepted P3 baseline, historical handoff and restrictions |
+| `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
+| `reference/README.md` | REF-A test-only reference renderer: provenance, build, scope limit |

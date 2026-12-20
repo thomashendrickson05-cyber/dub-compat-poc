@@ -1,0 +1,6 @@
+$ test_engine_host rapid /home/user/dub-compat-poc/tests/fixtures 1000 small
+counting allocator: none
+rapid: 1000 requests (coalesce=0) in 2062.58 s: built=1000 skipped=0 other=0 swaps=1001 superseded=0 crossfades=1000 blocks=770208 nonfinite=0 allocs=0 frees=0 (none)
+allocation check not measured (counting mode none): audio-thread allocations/frees during rapid loads
+EngineHost rapid: 14 checks, 0 failures
+exit 0
