@@ -234,8 +234,9 @@ def write_smf(path, events, ppq=480, tempo_us=500000):
     path.write_bytes(b"MThd" + struct.pack(">IHHH", 6, 0, 1, ppq) + b"MTrk" + struct.pack(">I", len(body)) + body)
 
 
-def mode_midi(cli, preset_cli, fixtures, work):
-    q = 480  # ticks per quarter, 120 BPM -> 1 tick = 1/960 s = 50 samples at 48 kHz
+def tmidi_events():
+    """The scripted T-MIDI stream: every mapped message type (also used by the REF-A null test)."""
+    q = TMIDI_PPQ
     ev = []
     for i, n in enumerate((48, 51, 55, 58)):                     # chord, staggered
         ev.append((i * 3, [0x90, n, 90 + i]))
@@ -258,6 +259,15 @@ def mode_midi(cli, preset_cli, fixtures, work):
            (3 * q, [0xb0, 123, 0]),                                # all notes off
            (3 * q + 50, [0x90, 70, 100]),
            (3 * q + 100, [0xb0, 120, 0])]                          # all sound off
+    return ev
+
+
+TMIDI_PPQ = 480  # ticks per quarter; at 120 BPM one tick is 1/960 s = 50 samples at 48 kHz
+
+
+def mode_midi(cli, preset_cli, fixtures, work):
+    q = TMIDI_PPQ
+    ev = tmidi_events()
     mid = work / "t_midi.mid"
     write_smf(mid, ev, ppq=q)
     wav, rep = work / "t_midi.wav", work / "t_midi.json"

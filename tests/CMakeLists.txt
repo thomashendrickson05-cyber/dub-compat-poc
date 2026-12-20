@@ -189,3 +189,15 @@ foreach(_mode fixtures cli midi)
     $<TARGET_FILE:vcompat-preset> ${CMAKE_CURRENT_SOURCE_DIR}/fixtures ${CMAKE_CURRENT_BINARY_DIR}/render_${_mode})
   set_tests_properties(render_${_mode} PROPERTIES LABELS "integration;p4" TIMEOUT 900)
 endforeach()
+
+# REF-A null test (opt-in, test-only reference; see reference/README.md).
+set(VCOMPAT_REFA_RENDER "" CACHE FILEPATH "Path to the test-only REF-A ref-render executable")
+if(VCOMPAT_REFA_RENDER)
+  if(NOT VCOMPAT_FFT_RESOLVED STREQUAL "kiss_upstream")
+    message(FATAL_ERROR "VCOMPAT_REFA_RENDER needs -DVCOMPAT_FFT=kiss_upstream (REF-A shares upstream KISS)")
+  endif()
+  add_test(NAME refa_null_midi COMMAND ${Python3_EXECUTABLE} -I
+    ${CMAKE_CURRENT_SOURCE_DIR}/reference/refa_null.py $<TARGET_FILE:compat-render> ${VCOMPAT_REFA_RENDER}
+    ${CMAKE_CURRENT_SOURCE_DIR}/fixtures ${CMAKE_CURRENT_BINARY_DIR}/refa_null)
+  set_tests_properties(refa_null_midi PROPERTIES LABELS "reference;p4" TIMEOUT 900)
+endif()
