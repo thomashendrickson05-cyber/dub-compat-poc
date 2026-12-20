@@ -33,9 +33,13 @@ if(_golden_profile STREQUAL "ubuntu-24.04")
     set(_known_intel_math FALSE)
     # "Intel(R) Xeon(R) Processor @ 2.10GHz" (AVX-512 FP16/AMX virtual CPU) was
     # observed in the P4 recovery audit producing exactly this override's state;
-    # see docs/evidence/p4/golden-cpu-profile.json. Only observed models are listed.
+    # see docs/evidence/p4/golden-cpu-profile.json. "INTEL(R) XEON(R) PLATINUM 8573C"
+    # (GitHub runner, AVX-512 FP16/AMX) produced exactly this override's state for both
+    # the P3 reference commit and the P4 build on the same runner; see
+    # docs/evidence/p4/ci-runtime-comparison-8573C.json. Only observed models are listed.
     foreach(_model IN ITEMS "Intel(R) Xeon(R) 6973P-C" "Intel(R) Xeon(R) 6975P-C"
-                            "Intel(R) Xeon(R) Processor @ 2.10GHz")
+                            "Intel(R) Xeon(R) Processor @ 2.10GHz"
+                            "INTEL(R) XEON(R) PLATINUM 8573C")
       string(FIND "${_cpu_info}" "${_model}" _model_position)
       if(NOT _model_position EQUAL -1)
         set(_known_intel_math TRUE)

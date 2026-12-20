@@ -47,6 +47,13 @@ reported as "not measured". REF-A: `reference/README.md`.
 
 ### Known limitations carried forward (not P4 defects)
 
+- GCC 13 `preset_load` goldens are selected by exact CPU model (`tests/CMakeLists.txt`).
+  A GitHub runner with an unlisted model can fail `wavetable_modifiers` even though the
+  code is unchanged; the final P4 CI met this with "INTEL(R) XEON(R) PLATINUM 8573C" and
+  the model was added after the workflow's same-runner comparison showed P3 and P4
+  identical (`docs/evidence/p4/ci-runtime-comparison-8573C.json`). If it recurs: read the
+  `RUNTIME_COMPARISON` line in the gcc job log; add the model only if `old_equals_new` is
+  true and the state equals an existing reviewed golden. Never edit goldens or add tolerance.
 - Random-phase / random-modulation presets differ between processes (seed counter): P6.
 - No macOS / vDSP / ARM64 / Windows run (macOS workflows are forbidden without approval).
 - REF-A covers only random-free fixtures and the T-MIDI script; full parity is P8.

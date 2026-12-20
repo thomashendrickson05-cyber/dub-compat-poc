@@ -1,5 +1,32 @@
 # Progress log (newest first)
 
+## 2026-12-20 — Final P4 CI: one P3 golden CPU-profile gap found and closed
+
+GitHub Actions on the P4 documentation commit `d51c4d1`:
+- push run 50578729404: gcc success, clang success;
+- pull-request run 50578732150: clang success, **gcc failure**, in the P3 test
+  `preset_load` only:
+
+      AssertionError: (['wavetable_modifiers.vital'], 'engine states differ from golden; actual-states contains diagnostics')
+      97% tests passed, 1 tests failed out of 34
+
+The workflow's diagnosis step built the P3 reference commit `c0d686c` on the same
+runner and compared it with the P4 build:
+
+    "model name":"INTEL(R) XEON(R) PLATINUM 8573C", "old_equals_new": true,
+    "changed_samples": 0, "max_absolute_delta": 0.0
+
+Both produced state `7b828b37…`, which is exactly the existing reviewed override
+`tests/goldens/ubuntu-24.04/gcc-intel-697xp-c/wavetable_modifiers.state.json`. The
+runner's CPU model was simply not in the exact list, so the plain GCC golden was
+selected. This is the same situation as the P4 recovery audit
+(`golden-cpu-profile.json`), handled the same way: the model was added to the
+exact list in `tests/CMakeLists.txt`; no golden changed and no tolerance was added.
+Evidence: `docs/evidence/p4/ci-runtime-comparison-8573C.json`. Local check after
+the change: `preset_load` Passed. The root cause of the CPU-dependent wavetable
+math (GCC 13 on AVX-512 FP16/AMX Intel parts) is still unidentified; other runner
+models may need the same review (documented in HANDOFF.md).
+
 ## 2026-12-20 — P4 implemented: engine host, MIDI adapter, compat-render, tests, REF-A, demos
 
 Scope: P4 only (owner approval). Requirement-to-evidence map: `docs/P4_COMPLETION.md`.
