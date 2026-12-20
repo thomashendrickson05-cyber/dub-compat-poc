@@ -113,6 +113,29 @@ def mode_fixtures(cli, preset_cli, fixtures, work):
         print("render %-28s frames=%d peak=%.4f rms=%.4f realtime=x%.1f process_allocs=%d" % row)
     check(len(rows) == len(manifest["valid"]), f"rendered {len(rows)} of {len(manifest['valid'])} fixtures")
 
+    # Pitch: MIDI 69 must sound at 440 Hz (standard tuning, upstream default) at two rates.
+    for rate in (48000, 44100):
+        wav = work / f"pitch_{rate}.wav"
+        if run(cli, ["--preset", fixtures / "osc_basic.vital", "--out", wav, "--notes", "69", "--rate", rate,
+                     "--length", "0.5", "--tail", "0"], 0).returncode:
+            continue
+        w = read_wav(wav)
+        left = list(w["samples"][0::2])[rate // 10: rate // 10 + 4096]
+        mean = sum(left) / len(left)
+        left = [x - mean for x in left]
+        expected = rate / 440.0
+
+        def ac(lag):
+            return sum(left[i] * left[i + lag] for i in range(len(left) - lag))
+        lags = range(int(expected) - 6, int(expected) + 7)
+        values = {lag: ac(lag) for lag in range(lags.start - 1, lags.stop + 1)}
+        best = max(lags, key=lambda lag: values[lag])
+        a, b, c = values[best - 1], values[best], values[best + 1]
+        period = best + 0.5 * (a - c) / (a - 2 * b + c)  # parabolic refinement
+        hz = rate / period
+        print(f"pitch: MIDI 69 at {rate} Hz -> {hz:.2f} Hz")
+        check(abs(hz - 440.0) < 0.5, f"pitch at {rate} Hz: {hz:.3f} Hz, expected 440")
+
     # Other rates and block sizes: exact frame counts, finite, non-silent.
     for rate, block, length, tail in [(44100, 1, 0.05, 0.05), (44100, 300, 0.5, 0.25), (96000, 64, 0.5, 0.25),
                                       (48000, 4096, 0.5, 0.25), (22050, 129, 0.5, 0.0)]:

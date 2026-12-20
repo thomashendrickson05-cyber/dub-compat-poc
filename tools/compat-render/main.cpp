@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only AND GPL-3.0-or-later AND ISC
 // compat-render: offline WAV renderer (handoff section 4.11). Renders a .vital preset
 // through EngineHost exactly as a plug-in host would (blocks of --block frames, MIDI at
 // sample positions) and writes the raw stereo output as a 32-bit float WAV.
@@ -7,6 +7,12 @@
 //             5 unexpected silence (notes sent, peak <= -120 dBFS; --allow-silence to accept),
 //             6 peak above --max-peak-dbfs (default +12 dBFS).
 // The WAV is never normalized, limited or otherwise altered.
+//
+// Adapted code (treated as adapted, see SOURCE_PROVENANCE.md):
+//  - parseNote() follows Tuning::noteToMidiKey from Vital 1.0.6 (src/common/tuning.cpp),
+//    Copyright 2013-2019 Matt Tytel, GPL-3.0-or-later.
+//  - velocityByte() follows MidiMessage::floatValueToMidiByte from JUCE 6.0.5
+//    (juce_audio_basics), Copyright Raw Material Software Limited, ISC licence.
 #define VCOMPAT_DEFINE_COUNTING_ALLOCATOR
 #include "../common/counting_allocator.h"
 
@@ -45,6 +51,9 @@ const char* kUsage =
     "  velocity 0.8, note-offs after --length seconds with velocity 0.5, then --tail.\n"
     "  --midi plays a standard MIDI file (format 0/1) and cannot be combined with\n"
     "  --notes, --length, --velocity, --release-velocity or --channel.\n"
+    "  Note names follow upstream Tuning::noteToMidiKey (as sloppy-render): C3 = 48,\n"
+    "  C4 = 60, but A and B sit below C in the same octave (A3 = 45, B3 = 47).\n"
+    "  MIDI numbers 0-127 are accepted and unambiguous.\n"
     "  Reserved for milestone P6 (rejected with exit 4): --deterministic, --seed-base, --export.\n"
     "  Exit: 0 ok, 2 import rejected, 3 non-finite output, 4 error, 5 unexpected silence,\n"
     "        6 peak above --max-peak-dbfs.\n";
@@ -105,7 +114,9 @@ bool parseInt(const std::string& text, int& out) {
   return true;
 }
 
-// Strict version of upstream Tuning::noteToMidiKey (C3 = 48, A3 = 57):
+// Strict version of upstream Tuning::noteToMidiKey, which sloppy-render also uses. Its
+// octave numbers change at A, not C: C3 = 48 and C4 = 60 as usual, but A3 = 45 and
+// B3 = 47 (A3 is the A *below* C3). MIDI numbers avoid the ambiguity.
 // letter a-g (any case), optional '#' or 'b', optional '-', one octave digit; or a
 // MIDI number 0-127. Anything else is an error (sloppy-render ignores it).
 int parseNote(const std::string& token) {

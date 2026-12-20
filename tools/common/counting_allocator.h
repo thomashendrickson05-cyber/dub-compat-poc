@@ -98,6 +98,14 @@ namespace vcompat_alloc {
 } // namespace vcompat_alloc
 
 #ifdef VCOMPAT_ALLOC_MALLOC
+// Clang's <mm_malloc.h> (pulled in by SIMD headers) redeclares posix_memalign without
+// an exception specification. Include it before the noexcept definition below so the
+// redeclaration is seen first, inside a system header, as with glibc's own prototype.
+#if defined(__has_include)
+#if __has_include(<mm_malloc.h>)
+#include <mm_malloc.h>
+#endif
+#endif
 extern "C" {
   void* __libc_malloc(std::size_t);
   void* __libc_calloc(std::size_t, std::size_t);

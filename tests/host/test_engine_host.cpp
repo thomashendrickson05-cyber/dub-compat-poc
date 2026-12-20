@@ -5,7 +5,8 @@
 //   crossfade  10 ms equal-power transition, held-note re-strike, no crossfade for the first engine
 //   retire     T-RETIRE: destructor thread and audio epoch for every engine; superseded pending engines
 //   saturation bounded retire queue full / control queue full behaviour
-//   rapid N [coalesce]   T-RAPID: N load requests while playing
+//   rapid N [coalesce] [small]   T-RAPID: N load requests while playing ("small": only the two
+//                smallest fixtures, as the 1,000-request TSan run specifies)
 //   alloc      T-ALLOC: every valid fixture, 1 s warm-up + 10 s measured, zero process allocations
 // Usage: test_engine_host MODE FIXTURE_DIR [args]
 #define VCOMPAT_DEFINE_COUNTING_ALLOCATOR
@@ -561,7 +562,7 @@ void testSaturation() {
 }
 
 // ----------------------------------------------------------------------- rapid
-void testRapid(int requests, bool coalesce) {
+void testRapid(int requests, bool coalesce, bool small) {
   EngineHost::Options options;
   options.coalesceQueuedRequests = coalesce;
   std::atomic<std::uint64_t> destroyedOnAudio{0};
@@ -569,8 +570,11 @@ void testRapid(int requests, bool coalesce) {
   options.lifetimeObserver = [&](const vcompat::EngineLifetimeEvent& e) {
     if (e.thread == audioId) ++destroyedOnAudio;
   };
-  const std::vector<std::vector<std::uint8_t>> presets = {fixture("osc_basic.vital"), fixture("init.vital"),
-                                                          fixture("oversampling_4x.vital"), fixture("filter_model_2.vital")};
+  std::vector<std::vector<std::uint8_t>> presets = {fixture("osc_basic.vital"), fixture("init.vital")};
+  if (!small) {
+    presets.push_back(fixture("oversampling_4x.vital"));
+    presets.push_back(fixture("filter_model_2.vital"));
+  }
   std::uint64_t lastId = 0, allocs = 0, frees = 0;
   std::uint64_t built = 0, skipped = 0, other = 0;
   {
@@ -739,7 +743,19 @@ int main(int argc, char** argv) {
   else if (mode == "crossfade") testCrossfade();
   else if (mode == "retire") testRetire();
   else if (mode == "saturation") testSaturation();
-  else if (mode == "rapid") testRapid(argc > 3 ? std::atoi(argv[3]) : 100, argc > 4 && std::string(argv[4]) == "coalesce");
+  else if (mode == "rapid") {
+    bool coalesce = false, small = false;
+    for (int i = 4; i < argc; ++i) {
+      const std::string flag = argv[i];
+      if (flag == "coalesce") coalesce = true;
+      else if (flag == "small") small = true;
+      else {
+        std::printf("unknown rapid flag %s\n", flag.c_str());
+        return 2;
+      }
+    }
+    testRapid(argc > 3 ? std::atoi(argv[3]) : 100, coalesce, small);
+  }
   else if (mode == "alloc") {
     if (!vcompat_alloc::available()) {
       std::printf("T-ALLOC cannot run in this build: allocation counting is unavailable (mode none, TSan)\n");
