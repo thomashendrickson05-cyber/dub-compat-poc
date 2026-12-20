@@ -141,7 +141,7 @@ print(f"[3] -ffast-math: {fast_compiles} compile commands (upstream and engine w
       if fast_compiles else "[3] -ffast-math: not found in any command")
 
 # 4. who sees the shim directory
-allowed = re.compile(r"^(third_party/vital/src/|compat/shim/|tests/unit/|src/core/engine/)")
+allowed = re.compile(r"^(third_party/vital/src/|compat/shim/|tests/unit/|tests/fuzz/|src/core/engine/)")
 for f in sorted(shim_users):
     if not allowed.match(f):
         fail(f"compat/shim is on the include path of an unexpected source: {f}")

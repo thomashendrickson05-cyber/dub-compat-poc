@@ -1,0 +1,11 @@
+    271 third_party/vital/src/synthesis/framework/poly_values.h:172 | implicit conversion
+    192 third_party/vital/src/synthesis/framework/processor.h:212 | implicit conversion
+    192 third_party/vital/src/synthesis/framework/processor.h:208 | implicit conversion
+    129 third_party/vital/src/synthesis/framework/processor.h:154 | implicit conversion
+     98 third_party/vital/src/synthesis/framework/poly_values.h:227 | implicit conversion
+     93 third_party/vital/src/synthesis/framework/poly_values.h:295 | implicit conversion
+     84 third_party/vital/src/synthesis/framework/poly_values.h:308 | implicit conversion
+     27 third_party/vital/src/synthesis/effects/reverb.cpp:177 | implicit conversion
+      2 /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/stl_algobase.h:388 | implicit conversion
+      1 third_party/vital/src/synthesis/producers/synth_oscillator.cpp:146 | implicit conversion
+      1 src/core/json_value.cpp:543 | implicit conversion

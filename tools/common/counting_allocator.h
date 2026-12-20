@@ -147,6 +147,14 @@ extern "C" {
   }
 }
 #elif !defined(VCOMPAT_ALLOC_NONE)
+// These replace the global operator new/delete family as a matched set: new takes
+// memory from malloc/posix_memalign, delete returns it with free. GCC 13 with
+// -fsanitize=address inlines the pair and reports -Wmismatched-new-delete on the
+// free() call, which is a false positive for a replacement set. Narrowly scoped.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmismatched-new-delete"
+#endif
 void* operator new(std::size_t n) {
   vcompat_alloc::noteAlloc(n);
   if (void* p = std::malloc(n ? n : 1)) return p;
@@ -173,6 +181,9 @@ void operator delete(void* p, std::align_val_t) noexcept { operator delete(p); }
 void operator delete[](void* p, std::align_val_t) noexcept { operator delete(p); }
 void operator delete(void* p, std::size_t, std::align_val_t) noexcept { operator delete(p); }
 void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { operator delete(p); }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 #endif
 
 #endif // VCOMPAT_DEFINE_COUNTING_ALLOCATOR

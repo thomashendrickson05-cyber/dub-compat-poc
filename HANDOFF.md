@@ -1,19 +1,21 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P4 implemented, awaiting the owner's review (approved P4 only)
+## Active state — P5 in progress (approved P5 only)
 
 **Read this section first.**
 
-- Owner accepted P3 at `bb8855ae92861f63ab2b7278a9e38242db91b1d0` and authorized
-  **P4 only**, supplying the original research specification privately on 2026-12-20.
-  P4 is implemented and was reported to the owner; **P5 and later are not approved**.
-  Work on `claude/festive-feynman-hlu4ua`; keep draft PR #1; never merge, never
-  force-push, never run macOS workflows, never touch DUB MACHINE, no GUI, no networking,
-  no private or third-party presets.
+- Owner accepted P4 at `1fa77c011fe8c969f4687272b7cc576f257edcb2` (GitHub Actions
+  green) on 2026-12-21 and authorized **P5 only**: sanitizers and fuzzing (T-ASAN,
+  T-UBSAN with upstream code included, T-TSAN, T-FUZZ, `docs/UB_REPORT.md`). P6 and
+  later are not approved. Work on `claude/festive-feynman-hlu4ua`; keep draft PR #1;
+  never merge, never force-push, never run macOS workflows, never touch DUB MACHINE,
+  no GUI, no networking, no private or third-party presets.
+- P5 status and evidence: `docs/P5_COMPLETION.md` and the newest `PROGRESS.md` entry.
 - The private specification must never be committed. If you do not have it, ask the
-  owner; do not invent MIDI mappings or pass rules. What P4 needed is paraphrased in
-  `docs/P4_AUDIT.md`, `docs/P4_COMPLETION.md` and `docs/DESIGN.md` section 12.
-- The newest `PROGRESS.md` entry has the exact commit, test output and CI result.
+  owner; do not invent pass rules. What P4/P5 need is paraphrased in
+  `docs/P4_AUDIT.md`, `docs/P4_COMPLETION.md`, `docs/P5_COMPLETION.md` and `docs/DESIGN.md`.
+- REF-A: 8/8 bit-identical for one scripted MIDI sequence on Linux (`kiss_upstream`).
+  This is **not** comprehensive sound parity, which is P8 and unmeasured.
 
 ### What P4 delivered
 

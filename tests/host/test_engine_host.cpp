@@ -8,6 +8,9 @@
 //   rapid N [coalesce] [small]   T-RAPID: N load requests while playing ("small": only the two
 //                smallest fixtures, as the 1,000-request TSan run specifies)
 //   alloc      T-ALLOC: every valid fixture, 1 s warm-up + 10 s measured, zero process allocations
+//   multi [HOSTS] [REQUESTS_PER_LOADER] [small] [all]   T-MULTI ("all": build every request) (P5): four hosts, four audio threads,
+//                four loader threads requesting at random (deterministic clause is P6)
+//   loaders [ROUNDS]   two threads building wavetable presets concurrently, states compared
 // Usage: test_engine_host MODE FIXTURE_DIR [args]
 #define VCOMPAT_DEFINE_COUNTING_ALLOCATOR
 #include "../../tools/common/counting_allocator.h"
@@ -20,6 +23,7 @@
 #include <cstring>
 #include <fstream>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <random>
 #include <set>
@@ -635,6 +639,185 @@ void testRapid(int requests, bool coalesce, bool small) {
   CHECK(destroyedOnAudio == 0);
 }
 
+// ----------------------------------------------------------------------- multi
+// T-MULTI (P5, run under T-TSAN): four EngineHost instances in one process, each with
+// its own simulated audio thread and retire-service thread, while four loader threads
+// send load requests to random hosts at random times. Checks: no audio-thread
+// allocation (when countable), no engine destroyed on any audio thread, finite audio,
+// no skipped blocks, and each host ends on the newest request it received (largest
+// id) with the bytes of that request. The deterministic-render clause of T-MULTI
+// (seed history independence) belongs to P6 and is not tested here.
+void testMulti(int hosts, int requestsPerLoader, bool small, bool coalesce) {
+  std::vector<std::vector<std::uint8_t>> presets = {fixture("osc_basic.vital"), fixture("init.vital")};
+  if (!small) {
+    presets.push_back(fixture("wavetable_custom.vital"));
+    presets.push_back(fixture("filter_model_2.vital"));
+    presets.push_back(fixture("fx_chain.vital"));
+    presets.push_back(fixture("oversampling_4x.vital"));
+  }
+  std::vector<std::string> presetSha;
+  for (const auto& p : presets) {
+    vcompat::ImportReport report;
+    CHECK(vcompat::readPreset(p.data(), p.size(), report) != nullptr);
+    presetSha.push_back(report.sha256);
+  }
+  std::mutex audioIdsMutex;
+  std::set<std::thread::id> audioIds;
+  std::atomic<std::uint64_t> destroyedOnAudio{0}, destroyedTotal{0};
+  EngineHost::Options options;
+  options.coalesceQueuedRequests = coalesce;
+  options.lifetimeObserver = [&](const vcompat::EngineLifetimeEvent& e) {
+    ++destroyedTotal;
+    std::lock_guard<std::mutex> lock(audioIdsMutex);
+    if (audioIds.count(e.thread)) ++destroyedOnAudio;
+  };
+  std::vector<std::unique_ptr<EngineHost>> instances;
+  std::vector<std::unique_ptr<AudioThread>> audio;
+  for (int h = 0; h < hosts; ++h) {
+    instances.push_back(std::make_unique<EngineHost>(options));
+    CHECK(instances.back()->prepare(48000, 128));
+  }
+  for (int h = 0; h < hosts; ++h) {
+    audio.push_back(std::make_unique<AudioThread>(*instances[static_cast<size_t>(h)], 128, true));
+    audio.back()->start();
+    std::lock_guard<std::mutex> lock(audioIdsMutex);
+    audioIds.insert(audio.back()->id);
+  }
+  std::atomic<bool> stopService{false};
+  std::vector<std::thread> service;
+  for (int h = 0; h < hosts; ++h)
+    service.emplace_back([&, h] {
+      while (!stopService) {
+        instances[static_cast<size_t>(h)]->serviceRetired();
+        std::this_thread::sleep_for(std::chrono::microseconds(500));
+      }
+    });
+  // First engine everywhere, then measure from a warm state.
+  for (int h = 0; h < hosts; ++h) {
+    std::uint64_t id = 0;
+    CHECK(loadAndWait(*instances[static_cast<size_t>(h)], presets[0], &id));
+    CHECK(waitLive(*instances[static_cast<size_t>(h)], id));
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  const auto warm = vcompat_alloc::snapshot();
+  std::vector<std::uint64_t> blocksBefore;
+  for (auto& a : audio) blocksBefore.push_back(a->calls.load());
+  // requested[h][id] = preset index; ids per host are queue-ordered (F19).
+  std::mutex requestedMutex;
+  std::vector<std::map<std::uint64_t, size_t>> requested(static_cast<size_t>(hosts));
+  const auto t0 = Clock::now();
+  std::vector<std::thread> loaders;
+  for (int t = 0; t < 4; ++t)
+    loaders.emplace_back([&, t] {
+      std::mt19937 rng(1234u + static_cast<unsigned>(t));
+      for (int i = 0; i < requestsPerLoader; ++i) {
+        const size_t h = rng() % static_cast<unsigned>(hosts);
+        const size_t p = rng() % presets.size();
+        const auto id = instances[h]->requestLoad(presets[p]);
+        {
+          std::lock_guard<std::mutex> lock(requestedMutex);
+          requested[h][id] = p;
+        }
+        std::this_thread::sleep_for(std::chrono::microseconds(rng() % 20000));
+      }
+    });
+  for (auto& l : loaders) l.join();
+  std::uint64_t built = 0, skipped = 0, other = 0;
+  for (int h = 0; h < hosts; ++h) {
+    auto& host = *instances[static_cast<size_t>(h)];
+    CHECK(host.waitForBuilds(3600));
+    const auto& map = requested[static_cast<size_t>(h)];
+    if (map.empty()) continue;
+    const std::uint64_t lastId = map.rbegin()->first;
+    CHECK_MSG(waitLive(host, lastId, 120), "host ends on its newest request");
+    for (const auto& o : host.takeLoadOutcomes()) {
+      if (o.status == vcompat::LoadStatus::Built) ++built;
+      else if (o.status == vcompat::LoadStatus::Skipped) ++skipped;
+      else ++other;
+      if (o.requestId == lastId) {
+        CHECK(o.status == vcompat::LoadStatus::Built);
+        CHECK_MSG(o.report.sha256 == presetSha[map.rbegin()->second], "live engine was built from the last request's bytes");
+      }
+    }
+  }
+  const double seconds = std::chrono::duration<double>(Clock::now() - t0).count();
+  std::this_thread::sleep_for(std::chrono::milliseconds(50));
+  const auto allocs = vcompat_alloc::snapshot().allocations - warm.allocations;
+  const auto frees = vcompat_alloc::snapshot().frees - warm.frees;
+  stopService = true;
+  for (auto& t : service) t.join();
+  std::uint64_t blocks = 0, nonFinite = 0, epochMismatch = 0;
+  for (int h = 0; h < hosts; ++h) {
+    auto& a = *audio[static_cast<size_t>(h)];
+    a.join();
+    const auto st = instances[static_cast<size_t>(h)]->stats();
+    CHECK(st.audioEpoch == a.calls.load());
+    CHECK(st.framesProcessed == a.calls.load() * 128);
+    CHECK(a.calls.load() > blocksBefore[static_cast<size_t>(h)]);
+    blocks += a.calls.load();
+    nonFinite += a.nonFinite.load();
+    epochMismatch += a.epochMismatch.load();
+    std::printf("multi: host %d requests=%zu live=%llu swaps=%llu crossfades=%llu blocks=%llu\n", h,
+                requested[static_cast<size_t>(h)].size(), (unsigned long long)instances[static_cast<size_t>(h)]->liveRequestId(),
+                (unsigned long long)st.swaps, (unsigned long long)st.crossfadesCompleted, (unsigned long long)a.calls.load());
+  }
+  std::printf("multi: %d hosts, %d loader threads x %d requests (coalesce=%d) in %.2f s: built=%llu skipped=%llu other=%llu "
+              "blocks=%llu nonfinite=%llu allocs=%llu frees=%llu (%s)\n",
+              hosts, 4, requestsPerLoader, coalesce ? 1 : 0, seconds, (unsigned long long)built, (unsigned long long)skipped,
+              (unsigned long long)other, (unsigned long long)blocks, (unsigned long long)nonFinite,
+              (unsigned long long)allocs, (unsigned long long)frees, vcompat_alloc::mode());
+  CHECK(other == 0);
+  CHECK(built + skipped == static_cast<std::uint64_t>(4 * requestsPerLoader));
+  if (!coalesce) CHECK(skipped == 0);
+  CHECK(nonFinite == 0);
+  CHECK(epochMismatch == 0);
+  ALLOC_CHECK(allocs == 0 && frees == 0, "audio-thread allocations/frees across four hosts");
+  instances.clear();  // teardown destroys the remaining engines on this thread
+  CHECK(destroyedOnAudio == 0);
+  std::printf("multi: engines destroyed %llu, on an audio thread %llu\n", (unsigned long long)destroyedTotal.load(),
+              (unsigned long long)destroyedOnAudio.load());
+}
+
+// --------------------------------------------------------------------- loaders
+// T-TSAN "concurrent wavetable rendering from two loader threads": two threads each
+// read and build the wavetable fixtures repeatedly (readPreset runs concurrently;
+// buildEngine serializes on the process-wide builder lock, handoff R2 mitigation 1)
+// and compare each built engine's full state, including every wavetable frame hash,
+// with a single-threaded reference built first.
+void testLoaders(int rounds) {
+  const std::vector<std::string> names = {"wavetable_custom.vital", "wavetable_filesource.vital",
+                                          "wavetable_modifiers.vital", "osc_basic.vital"};
+  std::vector<std::vector<std::uint8_t>> bytes;
+  std::vector<std::string> reference;
+  for (const auto& n : names) {
+    bytes.push_back(fixture(n));
+    vcompat::ImportReport report;
+    auto doc = vcompat::readPreset(bytes.back().data(), bytes.back().size(), report);
+    CHECK(doc != nullptr);
+    auto engine = doc ? vcompat::buildEngine(*doc, report) : nullptr;
+    CHECK(engine != nullptr);
+    reference.push_back(engine ? vcompat::dumpEngineState(*engine, true) : std::string());
+  }
+  std::atomic<int> mismatches{0}, builds{0};
+  auto worker = [&](unsigned seed) {
+    std::mt19937 rng(seed);
+    for (int r = 0; r < rounds; ++r) {
+      const size_t i = rng() % names.size();
+      vcompat::ImportReport report;
+      auto doc = vcompat::readPreset(bytes[i].data(), bytes[i].size(), report);
+      auto engine = doc ? vcompat::buildEngine(*doc, report) : nullptr;
+      if (!engine || vcompat::dumpEngineState(*engine, true) != reference[i]) ++mismatches;
+      ++builds;
+    }
+  };
+  std::thread a(worker, 11u), b(worker, 22u);
+  a.join();
+  b.join();
+  std::printf("loaders: 2 threads x %d builds, %d mismatching states\n", rounds, mismatches.load());
+  CHECK(builds == 2 * rounds);
+  CHECK(mismatches == 0);
+}
+
 // ----------------------------------------------------------------------- alloc
 void testAlloc(const std::string& only) {
   const auto& controls = vcompat::engineControls();
@@ -756,6 +939,22 @@ int main(int argc, char** argv) {
     }
     testRapid(argc > 3 ? std::atoi(argv[3]) : 100, coalesce, small);
   }
+  else if (mode == "multi") {
+    const int hosts = argc > 3 ? std::atoi(argv[3]) : 4;
+    const int perLoader = argc > 4 ? std::atoi(argv[4]) : 25;
+    bool small = false, coalesce = true;
+    for (int i = 5; i < argc; ++i) {
+      const std::string flag = argv[i];
+      if (flag == "small") small = true;
+      else if (flag == "all") coalesce = false;  // build every request
+      else {
+        std::printf("unknown multi flag %s\n", flag.c_str());
+        return 2;
+      }
+    }
+    testMulti(hosts, perLoader, small, coalesce);
+  }
+  else if (mode == "loaders") testLoaders(argc > 3 ? std::atoi(argv[3]) : 8);
   else if (mode == "alloc") {
     if (!vcompat_alloc::available()) {
       std::printf("T-ALLOC cannot run in this build: allocation counting is unavailable (mode none, TSan)\n");

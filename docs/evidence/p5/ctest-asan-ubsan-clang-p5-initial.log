@@ -1,0 +1,81 @@
+Test project build-asan
+      Start  5: preset_load
+      Start 13: shim_no_file_access
+      Start 29: host_alloc
+ 1/34 Test #13: shim_no_file_access ..............   Passed    0.39 sec
+      Start 30: host_rapid_100
+ 2/34 Test  #5: preset_load ......................   Passed   36.87 sec
+      Start 14: fft_patch_kiss_fixed
+ 3/34 Test #30: host_rapid_100 ...................   Passed   45.22 sec
+      Start 15: fft_patch_kiss_upstream
+ 4/34 Test #14: fft_patch_kiss_fixed .............   Passed   32.16 sec
+      Start 32: render_fixtures
+ 5/34 Test #15: fft_patch_kiss_upstream ..........   Passed   30.34 sec
+      Start 25: host_timing
+ 6/34 Test #29: host_alloc .......................   Passed   84.22 sec
+      Start  4: preset_render
+ 7/34 Test #32: render_fixtures ..................   Passed   21.68 sec
+      Start  1: preset_validate
+ 8/34 Test #25: host_timing ......................   Passed   18.46 sec
+      Start 11: preset_boundaries
+ 9/34 Test  #4: preset_render ....................   Passed   13.43 sec
+      Start  2: preset_tier
+10/34 Test  #1: preset_validate ..................   Passed    8.04 sec
+      Start 33: render_cli
+11/34 Test #11: preset_boundaries ................   Passed    8.06 sec
+      Start 34: render_midi
+12/34 Test  #2: preset_tier ......................   Passed    6.45 sec
+      Start 27: host_retire
+13/34 Test #33: render_cli .......................   Passed    6.05 sec
+      Start 28: host_saturation
+14/34 Test #34: render_midi ......................   Passed    3.97 sec
+      Start  3: preset_linked
+15/34 Test #28: host_saturation ..................   Passed    1.66 sec
+      Start 24: host_lifecycle
+16/34 Test #27: host_retire ......................   Passed    2.85 sec
+      Start 26: host_crossfade
+17/34 Test #24: host_lifecycle ...................   Passed    1.34 sec
+      Start  6: preset_upgrade
+18/34 Test  #3: preset_linked ....................   Passed    1.44 sec
+      Start  8: preset_api
+19/34 Test #26: host_crossfade ...................   Passed    1.32 sec
+      Start 21: symbol_scan
+20/34 Test  #6: preset_upgrade ...................   Passed    0.97 sec
+      Start  7: fixture_reproducibility
+21/34 Test  #8: preset_api .......................   Passed    1.31 sec
+      Start 20: verify_upstream_negative
+22/34 Test  #7: fixture_reproducibility ..........   Passed    0.60 sec
+      Start 16: engine_link_smoke
+23/34 Test #20: verify_upstream_negative .........   Passed    1.06 sec
+      Start 22: build_isolation
+24/34 Test #16: engine_link_smoke ................   Passed    1.04 sec
+      Start 19: verify_upstream
+25/34 Test #22: build_isolation ..................   Passed    0.19 sec
+      Start  9: preset_primitives
+26/34 Test #19: verify_upstream ..................   Passed    0.13 sec
+      Start 12: shim_unit
+27/34 Test  #9: preset_primitives ................   Passed    0.10 sec
+      Start 31: render_formats
+28/34 Test #12: shim_unit ........................   Passed    0.20 sec
+      Start 23: host_midi_mock
+29/34 Test #31: render_formats ...................   Passed    0.20 sec
+      Start 10: preset_engine_boundary
+30/34 Test #21: symbol_scan ......................   Passed    2.71 sec
+      Start 18: no_shim_leak
+31/34 Test #23: host_midi_mock ...................   Passed    0.31 sec
+      Start 17: core_no_shim_leak
+32/34 Test #10: preset_engine_boundary ...........   Passed    0.29 sec
+33/34 Test #18: no_shim_leak .....................   Passed    0.08 sec
+34/34 Test #17: core_no_shim_leak ................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 34
+
+Label Time Summary:
+build          =   5.20 sec*proc (6 tests)
+integration    = 141.55 sec*proc (9 tests)
+p4             = 187.28 sec*proc (12 tests)
+preset         =  75.86 sec*proc (8 tests)
+stress         =  45.22 sec*proc (1 test)
+unit           =  63.59 sec*proc (6 tests)
+
+Total Test time (real) = 111.06 sec

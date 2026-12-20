@@ -36,10 +36,13 @@ if(_golden_profile STREQUAL "ubuntu-24.04")
     # see docs/evidence/p4/golden-cpu-profile.json. "INTEL(R) XEON(R) PLATINUM 8573C"
     # (GitHub runner, AVX-512 FP16/AMX) produced exactly this override's state for both
     # the P3 reference commit and the P4 build on the same runner; see
-    # docs/evidence/p4/ci-runtime-comparison-8573C.json. Only observed models are listed.
+    # docs/evidence/p4/ci-runtime-comparison-8573C.json. "Intel(R) Xeon(R) Processor @ 2.30GHz"
+    # (development container after a host change during P5, AVX-512 FP16/AMX): same
+    # check, docs/evidence/p5/runtime-comparison-2.30GHz.json. Only observed models are listed.
     foreach(_model IN ITEMS "Intel(R) Xeon(R) 6973P-C" "Intel(R) Xeon(R) 6975P-C"
                             "Intel(R) Xeon(R) Processor @ 2.10GHz"
-                            "INTEL(R) XEON(R) PLATINUM 8573C")
+                            "INTEL(R) XEON(R) PLATINUM 8573C"
+                            "Intel(R) Xeon(R) Processor @ 2.30GHz")
       string(FIND "${_cpu_info}" "${_model}" _model_position)
       if(NOT _model_position EQUAL -1)
         set(_known_intel_math TRUE)
@@ -49,6 +52,16 @@ if(_golden_profile STREQUAL "ubuntu-24.04")
       list(APPEND _golden_profile_args --golden-overrides ${CMAKE_CURRENT_SOURCE_DIR}/goldens/ubuntu-24.04/gcc-intel-697xp-c)
       message(STATUS "vcompat: exact GCC 13 observed-Intel (697xP-C family) math profile")
     endif()
+  endif()
+  # P5: Clang 18 builds that include UBSan's "undefined" group change the fast-math
+  # code generation of the upstream common.cpp unity unit (last-bit differences,
+  # <= 2 ULP, in two wavetable states; identical with -fno-fast-math, valgrind-clean
+  # in the plain build). Exact reviewed profile, verified for "address;undefined"
+  # and "undefined;float-cast-overflow"; see docs/UB_REPORT.md F18.
+  if(_golden_compiler STREQUAL "clang" AND "undefined" IN_LIST VCOMPAT_SANITIZE AND
+     CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL "18" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS "19")
+    list(APPEND _golden_profile_args --golden-overrides ${CMAKE_CURRENT_SOURCE_DIR}/goldens/ubuntu-24.04/clang-sanitize-undefined)
+    message(STATUS "vcompat: exact Clang 18 UBSan-instrumented golden profile")
   endif()
   list(APPEND _golden_profile_args --golden-overrides ${CMAKE_CURRENT_SOURCE_DIR}/goldens/ubuntu-24.04/${_golden_compiler})
 elseif(NOT _golden_profile STREQUAL "debian-13")
@@ -114,6 +127,11 @@ add_test(NAME shim_unit COMMAND test_shim)
 add_test(NAME shim_no_file_access COMMAND ${PROJECT_SOURCE_DIR}/tests/build/check_shim_file_access.sh $<TARGET_FILE:test_shim>)
 set_tests_properties(shim_unit shim_no_file_access PROPERTIES LABELS unit)
 set_tests_properties(shim_no_file_access PROPERTIES SKIP_RETURN_CODE 77)
+if("address" IN_LIST VCOMPAT_SANITIZE)
+  # LeakSanitizer stops under ptrace (strace). The same test_shim binary is leak-checked
+  # by shim_unit; ASan's memory-error checks stay on here. See docs/UB_REPORT.md F17.
+  set_tests_properties(shim_no_file_access PROPERTIES ENVIRONMENT "ASAN_OPTIONS=detect_leaks=0")
+endif()
 
 # Patch 0004 (FFT), both KISS modes. Header-only: these do NOT link the library,
 # so their FFT mode can differ from the library's without breaking the ODR.
@@ -178,6 +196,11 @@ foreach(_mode lifecycle timing crossfade retire saturation alloc)
 endforeach()
 add_test(NAME host_rapid_100 COMMAND test_engine_host rapid ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 100)
 set_tests_properties(host_rapid_100 PROPERTIES LABELS "stress;p4" TIMEOUT 900)
+# P5: T-MULTI and concurrent loaders (also run under TSan for T-TSAN).
+add_test(NAME host_multi COMMAND test_engine_host multi ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 4 25)
+add_test(NAME host_multi_all COMMAND test_engine_host multi ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 4 10 small all)
+add_test(NAME host_loaders COMMAND test_engine_host loaders ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 8)
+set_tests_properties(host_multi host_multi_all host_loaders PROPERTIES LABELS "stress;p5" TIMEOUT 1800)
 
 add_executable(test_render_formats host/test_render_formats.cpp)
 target_include_directories(test_render_formats PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
@@ -205,3 +228,30 @@ if(VCOMPAT_REFA_RENDER)
     ${CMAKE_CURRENT_SOURCE_DIR}/fixtures ${CMAKE_CURRENT_BINARY_DIR}/refa_null)
   set_tests_properties(refa_null_midi PROPERTIES LABELS "reference;p4" TIMEOUT 900)
 endif()
+
+# ---------------------------------------------------------------- P5: T-FUZZ
+# Each target is built as a corpus replay test in every build (no libFuzzer needed),
+# and as a libFuzzer executable with -DVCOMPAT_BUILD_FUZZERS=ON (Clang).
+set(_fuzz_dir ${CMAKE_CURRENT_SOURCE_DIR}/fuzz)
+foreach(_target fuzz_preset fuzz_base64_lfo)
+  set(_variants ${_target}_replay)
+  if(VCOMPAT_BUILD_FUZZERS)
+    list(APPEND _variants ${_target})
+  endif()
+  foreach(_exe ${_variants})
+    if(_exe MATCHES "_replay$")
+      add_executable(${_exe} fuzz/${_target}.cpp fuzz/replay_main.cpp)
+    else()
+      add_executable(${_exe} fuzz/${_target}.cpp)
+      target_link_options(${_exe} PRIVATE -fsanitize=fuzzer)
+    endif()
+    target_include_directories(${_exe} PRIVATE ${PROJECT_SOURCE_DIR}/src/core ${PROJECT_SOURCE_DIR}/src/core/engine)
+    target_link_libraries(${_exe} PRIVATE vcompat_core vcompat_test_config)
+    target_compile_options(${_exe} PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+  endforeach()
+endforeach()
+add_test(NAME fuzz_replay_preset COMMAND fuzz_preset_replay ${_fuzz_dir}/corpus/fuzz_preset
+  ${_fuzz_dir}/regressions/fuzz_preset ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
+add_test(NAME fuzz_replay_base64_lfo COMMAND fuzz_base64_lfo_replay ${_fuzz_dir}/corpus/fuzz_base64_lfo
+  ${_fuzz_dir}/regressions/fuzz_base64_lfo)
+set_tests_properties(fuzz_replay_preset fuzz_replay_base64_lfo PROPERTIES LABELS "fuzz;p5" TIMEOUT 1800)

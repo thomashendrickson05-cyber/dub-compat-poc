@@ -11,16 +11,18 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 - Do **not** import proprietary presets, artwork, branding, networking or authentication
   components.
 - Do **not** trigger macOS GitHub Actions workflows.
-- Do **not** begin a milestone without the owner's approval. The owner accepted P3
-  and explicitly approved **P4 only** (2026-12-19, reconfirmed with the original
-  specification on 2026-12-20). P0–P3 are preserved completed milestones. P5 and
-  later are not approved. Never merge the pull request.
+- Do **not** begin a milestone without the owner's approval. The owner accepted P4
+  (final commit `1fa77c0`, CI green) on 2026-12-21 and explicitly approved **P5 only**
+  (sanitizers and fuzzing: T-ASAN, T-UBSAN with upstream code included, T-TSAN,
+  T-FUZZ; see `docs/P5_COMPLETION.md`). P0–P4 are preserved completed milestones.
+  P6 and later are not approved. Never merge the pull request.
 - P4 includes the host, MIDI adapter, offline renderer, and the publication,
   retirement, allocation and stress tests explicitly requested by the owner.
   Older documentation placing all engine-swap work under P5 is superseded for
-  this P4 scope. See `docs/P4_COMPLETION.md` for current status. P4 was
-  implemented and reported on 2026-12-20; it awaits the owner's review. Do not
-  start P5 (or anything beyond fixing P4 review findings) without new approval.
+  this P4 scope. See `docs/P4_COMPLETION.md`. Do not start P6 (determinism,
+  round trip, T-DET/T-ROUNDTRIP/T-DENORM) without new approval. The 8/8 REF-A
+  bit-identical results cover one scripted MIDI sequence on Linux only; they are
+  not comprehensive sound parity (P8).
 - The original research specification (sections 4.9–4.11 and the 5.1 test
   catalog) was supplied privately by the owner on 2026-12-20. Never commit the full
   private research document to this public repository; quote only upstream facts

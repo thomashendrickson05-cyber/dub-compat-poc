@@ -1,0 +1,7 @@
+counting allocator: none
+loaders: 2 threads x 8 builds, 0 mismatching states
+EngineHost loaders: 10 checks, 0 failures
+
+real	0m40.133s
+user	0m31.344s
+sys	0m37.761s

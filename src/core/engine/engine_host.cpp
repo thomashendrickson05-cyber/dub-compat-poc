@@ -435,9 +435,13 @@ bool EngineHost::prepare(double sampleRate, int maxBlock) {
 std::uint64_t EngineHost::requestLoad(std::vector<std::uint8_t> presetBytes) {
   auto& d = *impl_;
   if (!d.prepared.load(std::memory_order_acquire)) return 0;
-  const std::uint64_t id = d.nextRequestId.fetch_add(1);
+  std::uint64_t id = 0;
   {
+    // The id is taken under the queue lock so that, with several requesting threads,
+    // a larger id is always queued later: "newest request wins" then means the
+    // largest id (P5 finding F19; before, two racing callers could queue out of order).
     std::lock_guard<std::mutex> lock(d.jobsMutex);
+    id = d.nextRequestId.fetch_add(1, std::memory_order_relaxed);
     d.jobs.push_back({id, std::move(presetBytes)});
   }
   d.jobsCv.notify_one();

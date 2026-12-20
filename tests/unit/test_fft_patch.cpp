@@ -7,8 +7,8 @@
 // Each result is compared with a double-precision DFT.
 //
 // This is the numeric part of the handoff's T-FFT for the two KISS modes. The vDSP
-// mode can only run on macOS (milestone P9), and the concurrent-use part belongs
-// to T-TSAN (milestone P5); both remain open.
+// mode can only run on macOS (milestone P9) and remains open. The concurrent-use
+// part (T-TSAN, P5) is testConcurrentTransforms, run under ThreadSanitizer.
 
 #include "JuceHeader.h"
 #include "fourier_transform.h"
@@ -212,6 +212,44 @@ namespace {
     CHECK(a == b);
     CHECK(other != nullptr && other != a);   // one instance (and scratch buffer) per thread
   }
+
+  // T-TSAN (P5): two threads transform different random frames through the process's
+  // FFT<kBits>::transform() at the same time, many times, and each result must equal
+  // bit for bit the same frame transformed alone on the main thread first. Before
+  // patch 0004 the KISS branch shared one scratch buffer between threads.
+  void testConcurrentTransforms() {
+    constexpr int kFramesPerThread = 64, kRepeats = 40;
+    std::vector<std::vector<float>> input[2], expected[2];
+    for (int t = 0; t < 2; ++t) {
+      std::mt19937 rng(900u + static_cast<unsigned>(t));
+      std::uniform_real_distribution<float> dist(-1.0f, 1.0f);
+      for (int f = 0; f < kFramesPerThread; ++f) {
+        std::vector<float> data(2 * N, 0.0f);
+        for (int i = 0; i < N; ++i)
+          data[i] = dist(rng);
+        input[t].push_back(data);
+        vital::FFT<kBits>::transform()->transformRealForward(data.data());
+        vital::FFT<kBits>::transform()->transformRealInverse(data.data());
+        expected[t].push_back(data);
+      }
+    }
+    int mismatches[2] = {0, 0};
+    auto worker = [&](int t) {
+      for (int r = 0; r < kRepeats; ++r)
+        for (int f = 0; f < kFramesPerThread; ++f) {
+          std::vector<float> data = input[t][static_cast<size_t>(f)];
+          vital::FFT<kBits>::transform()->transformRealForward(data.data());
+          vital::FFT<kBits>::transform()->transformRealInverse(data.data());
+          if (data != expected[t][static_cast<size_t>(f)]) ++mismatches[t];
+        }
+    };
+    std::thread a(worker, 0), b(worker, 1);
+    a.join();
+    b.join();
+    std::printf("concurrent: 2 threads x %d forward+inverse transforms, mismatches %d and %d\n",
+                kFramesPerThread * kRepeats, mismatches[0], mismatches[1]);
+    CHECK(mismatches[0] == 0 && mismatches[1] == 0);
+  }
 } // namespace
 
 int main() {
@@ -219,6 +257,7 @@ int main() {
   testInverse();
   testRoundTrip();
   testThreadLocalSingleton();
+  testConcurrentTransforms();
 #if VCOMPAT_FFT_KISS_FIXED
   return TEST_SUMMARY("patch 0004 (kiss_fixed)");
 #else
