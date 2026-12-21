@@ -1,0 +1,643 @@
+UpdateCTestConfiguration  from :/home/user/dub-compat-poc/build-ubsan/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/user/dub-compat-poc/build-ubsan/DartConfiguration.tcl
+Test project /home/user/dub-compat-poc/build-ubsan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 42
+      Start 42: render_det
+
+42: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/render/render_tests.py" "det" "/home/user/dub-compat-poc/build-ubsan/compat-render" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/build-ubsan/tests/render_det"
+42: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+42: Test timeout computed to be: 3600
+test 43
+      Start 43: fuzz_replay_preset
+
+43: Test command: /home/user/dub-compat-poc/build-ubsan/tests/fuzz_preset_replay "/home/user/dub-compat-poc/tests/fuzz/corpus/fuzz_preset" "/home/user/dub-compat-poc/tests/fuzz/regressions/fuzz_preset" "/home/user/dub-compat-poc/tests/fixtures"
+43: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+43: Test timeout computed to be: 1800
+43: replay: 806 inputs, no crash
+43: fuzz_preset: accepted 450, built 450, non-finite renders 0
+ 1/45 Test #43: fuzz_replay_preset ...............   Passed   74.99 sec
+test 30
+      Start 30: host_alloc
+
+30: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "alloc" "/home/user/dub-compat-poc/tests/fixtures"
+30: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+30: Test timeout computed to be: 900
+42: T-DET init.vital: fresh 9f907821354daeb8 x2 identical=True; deterministic 4147cbe1eabb6b73 x2 identical=True; seed-sensitive=True
+42: T-DET osc_basic.vital: fresh be8a7280f556e42e x2 identical=True; deterministic be8a7280f556e42e x2 identical=True; seed-sensitive=False
+42: T-DET osc_three_unison.vital: fresh bc5650a2d1988c05 x2 identical=True; deterministic bc5650a2d1988c05 x2 identical=True; seed-sensitive=False
+42: T-DET wavetable_custom.vital: fresh dbbfcf37cd20be6c x2 identical=True; deterministic e3556f680b664668 x2 identical=True; seed-sensitive=True
+42: T-DET wavetable_filesource.vital: fresh c32dbc3310ff5c97 x2 identical=True; deterministic 640cb7e86b86c0b2 x2 identical=True; seed-sensitive=True
+42: T-DET sample_osc.vital: fresh 64d86e6ffe667b1c x2 identical=True; deterministic 64d86e6ffe667b1c x2 identical=True; seed-sensitive=False
+42: T-DET filters_each.vital: fresh 1c6548b2f1e5d25a x2 identical=True; deterministic 44dc9a7bd5fcf141 x2 identical=True; seed-sensitive=True
+42: T-DET filter_model_0.vital: fresh 3246131d88774c26 x2 identical=True; deterministic 35b54adcd8f9a939 x2 identical=True; seed-sensitive=True
+42: T-DET filter_model_1.vital: fresh 4374b74f66e50894 x2 identical=True; deterministic f162854b9e3dd831 x2 identical=True; seed-sensitive=True
+42: T-DET filter_model_2.vital: fresh f5765b0e0ccba453 x2 identical=True; deterministic 20a960ee74cbf7aa x2 identical=True; seed-sensitive=True
+42: T-DET filter_model_3.vital: fresh 7641b8da3132c983 x2 identical=True; deterministic fa42aaf3aea12c84 x2 identical=True; seed-sensitive=True
+42: T-DET filter_model_4.vital: fresh fcc63ab819ac16d7 x2 identical=True; deterministic d734996a7d8a288d x2 identical=True; seed-sensitive=True
+42: T-DET filter_model_5.vital: fresh bd549c8f46718282 x2 identical=True; deterministic 3adb4f99a79adae1 x2 identical=True; seed-sensitive=True
+42: T-DET filter_model_6.vital: fresh 0812b05997b9f7a6 x2 identical=True; deterministic d891c5187e338642 x2 identical=True; seed-sensitive=True
+42: T-DET mod_matrix.vital: fresh aac28b529b5c6275 x2 identical=True; deterministic 045034f805245007 x2 identical=True; seed-sensitive=True
+42: T-DET fx_chain.vital: fresh 4b4c603ea4411d98 x2 identical=True; deterministic 753f6f49083f8ab9 x2 identical=True; seed-sensitive=True
+42: T-DET oversampling_4x.vital: fresh ef302e5a48fdeea2 x2 identical=True; deterministic 0bb9eeca8c61017b x2 identical=True; seed-sensitive=True
+42: T-DET random_phase.vital: fresh f65e0918ea1325f3 x2 identical=True; deterministic d4d72630a7cc85c8 x2 identical=True; seed-sensitive=True
+42: T-DET version_0_x.vital: fresh ba1eb46ee9d03935 x2 identical=True; deterministic b1ed8639db5fe2f5 x2 identical=True; seed-sensitive=True
+42: T-DET version_1_5.vital: fresh 9f907821354daeb8 x2 identical=True; deterministic 4147cbe1eabb6b73 x2 identical=True; seed-sensitive=True
+42: T-DET version_1_6.vital: fresh 9f907821354daeb8 x2 identical=True; deterministic 4147cbe1eabb6b73 x2 identical=True; seed-sensitive=True
+42: T-DET tier_3.vital: fresh 9f907821354daeb8 x2 identical=True; deterministic 4147cbe1eabb6b73 x2 identical=True; seed-sensitive=True
+42: T-DET normalize.vital: fresh d850c7c36ba0ed8d x2 identical=True; deterministic fb886df655536ab6 x2 identical=True; seed-sensitive=True
+42: T-DET wavetable_modifiers.vital: fresh 3adb350b846b4169 x2 identical=True; deterministic eb63ffa34769e2e8 x2 identical=True; seed-sensitive=True
+42: T-DET: 24 fixtures; seed-sensitive (output depends on --seed-base): 21: init, wavetable_custom, wavetable_filesource, filters_each, filter_model_0, filter_model_1, filter_model_2, filter_model_3, filter_model_4, filter_model_5, filter_model_6, mod_matrix, fx_chain, oversampling_4x, random_phase, version_0_x, version_1_5, version_1_6, tier_3, normalize, wavetable_modifiers
+42: T-DET MIDI file random_phase.vital: fresh x2 identical=True; in-process --deterministic x2 exit 0
+42: T-DET MIDI file fx_chain.vital: fresh x2 identical=True; in-process --deterministic x2 exit 0
+42: T-DET MIDI file mod_matrix.vital: fresh x2 identical=True; in-process --deterministic x2 exit 0
+42: T-DET negative control (random_phase, --repeat 2 without --deterministic): exit 4 - compat-render: error: repeated renders in one process differ (WAV data sha256 f65e0918ea1325f3, 88946dab5a747944); without --deterministic, random seeds continue across builds
+42: render_tests det: 0 failure(s)
+ 2/45 Test #42: render_det .......................   Passed   94.43 sec
+test 16
+      Start 16: fft_patch_kiss_upstream
+
+16: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_fft_kiss_upstream
+16: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+16: Test timeout computed to be: 10000000
+16: forward, 1000 random frames: max error 1.5e-08 (bins 0..N/2-1), 0.0445 (Nyquist), Nyquist exactly 0 in 1000 frames, upper half untouched in 0 frames
+16: upstream KISS: a pure Nyquist signal of amplitude 1 transforms to Nyquist bin 0 (expected 2048)
+16: inverse (nyquist zero, unread slots clean): max error 1.83e-08 (signal peak 0.0622)
+16: inverse (nyquist zero, unread slots dirty): max error 5 (signal peak 0.0618)
+16: inverse (nyquist set, unread slots clean): max error 0.000164 (signal peak 0.0672)
+16: inverse (nyquist set, unread slots dirty): max error 4.99 (signal peak 0.0668)
+16: round trip: max error 0.00724
+16: concurrent: 2 threads x 2560 forward+inverse transforms, mismatches 0 and 0
+16: patch 0004 (kiss_upstream): 2026 checks, 0 failures
+ 3/45 Test #16: fft_patch_kiss_upstream ..........   Passed   35.43 sec
+test 15
+      Start 15: fft_patch_kiss_fixed
+
+15: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_fft_kiss_fixed
+15: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+15: Test timeout computed to be: 10000000
+30: counting allocator: malloc
+30: alloc init.vital                   warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc osc_basic.vital              warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc osc_three_unison.vital       warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc wavetable_custom.vital       warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc wavetable_filesource.vital   warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc sample_osc.vital             warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc filters_each.vital           warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc filter_model_0.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc filter_model_1.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc filter_model_2.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc filter_model_3.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc filter_model_4.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc filter_model_5.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc filter_model_6.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc mod_matrix.vital             warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc fx_chain.vital               warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc oversampling_4x.vital        warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc random_phase.vital           warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc version_0_x.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc version_1_5.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc version_1_6.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc tier_3.vital                 warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc normalize.vital              warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc wavetable_modifiers.vital    warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+30: alloc: counting mode malloc; fixtures with measured allocations: 0
+30: EngineHost alloc: 120 checks, 0 failures
+ 4/45 Test #30: host_alloc .......................   Passed   58.13 sec
+test 5
+      Start  5: preset_load
+
+5: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/preset/acceptance.py" "load" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "--goldens" "/home/user/dub-compat-poc/tests/goldens/clang" "--golden-overrides" "/home/user/dub-compat-poc/tests/goldens/ubuntu-24.04/clang-sanitize-undefined" "--golden-overrides" "/home/user/dub-compat-poc/tests/goldens/ubuntu-24.04/clang"
+5: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+5: Test timeout computed to be: 180
+5: T-LOAD: 24 exact state goldens, independent controls/sample hashes, finite renders
+ 5/45 Test  #5: preset_load ......................   Passed   21.81 sec
+test 35
+      Start 35: host_multidet
+
+35: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "multidet" "/home/user/dub-compat-poc/tests/fixtures" "3" "6"
+35: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+35: Test timeout computed to be: 3600
+15: forward, 1000 random frames: max error 1.5e-08 (bins 0..N/2-1), 4.66e-09 (Nyquist), Nyquist exactly 0 in 0 frames, upper half untouched in 1000 frames
+15: inverse (nyquist zero, unread slots clean): max error 7.82e-09 (signal peak 0.0622)
+15: inverse (nyquist zero, unread slots dirty): max error 9.56e-09 (signal peak 0.0618)
+15: inverse (nyquist set, unread slots clean): max error 8.52e-09 (signal peak 0.0672)
+15: inverse (nyquist set, unread slots dirty): max error 1.09e-08 (signal peak 0.0668)
+15: round trip: max error 5.51e-07
+15: concurrent: 2 threads x 2560 forward+inverse transforms, mismatches 0 and 0
+15: patch 0004 (kiss_fixed): 2027 checks, 0 failures
+ 6/45 Test #15: fft_patch_kiss_fixed .............   Passed   35.18 sec
+test 31
+      Start 31: host_rapid_100
+
+31: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "rapid" "/home/user/dub-compat-poc/tests/fixtures" "100"
+31: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+31: Test timeout computed to be: 900
+35: counting allocator: malloc
+35: multidet round 0 (deterministic): host 0 requests=5 final=wavetable_custom.vital swaps=2 live-at-frame=57856 script-at-frame=143488 single-instance-equal=yes seed-sensitive=yes rms=0.1640
+35: multidet round 0 (deterministic): host 1 requests=13 final=init.vital swaps=2 live-at-frame=126848 script-at-frame=142848 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+35: multidet round 0 (deterministic): host 2 requests=3 final=mod_matrix.vital swaps=2 live-at-frame=77824 script-at-frame=143488 single-instance-equal=yes seed-sensitive=yes rms=0.3361
+35: multidet round 0 (deterministic): host 3 requests=3 final=random_phase.vital swaps=2 live-at-frame=86144 script-at-frame=142976 single-instance-equal=yes seed-sensitive=yes rms=0.2042
+35: multidet round 0: distractor builds (non-deterministic, other threads) 7, audio-thread allocations 0 frees 0 (malloc), engines destroyed on an audio thread 0
+35: multidet round 1 (deterministic): host 0 requests=7 final=random_phase.vital swaps=2 live-at-frame=86912 script-at-frame=137344 single-instance-equal=yes seed-sensitive=yes rms=0.2042
+35: multidet round 1 (deterministic): host 1 requests=5 final=wavetable_custom.vital swaps=2 live-at-frame=51456 script-at-frame=137344 single-instance-equal=yes seed-sensitive=yes rms=0.1640
+35: multidet round 1 (deterministic): host 2 requests=6 final=init.vital swaps=2 live-at-frame=112384 script-at-frame=136704 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+35: multidet round 1 (deterministic): host 3 requests=6 final=filter_model_2.vital swaps=2 live-at-frame=78848 script-at-frame=137344 single-instance-equal=yes seed-sensitive=yes rms=0.1982
+35: multidet round 1: distractor builds (non-deterministic, other threads) 6, audio-thread allocations 0 frees 0 (malloc), engines destroyed on an audio thread 0
+35: multidet round 2 (deterministic): host 0 requests=7 final=random_phase.vital swaps=2 live-at-frame=113536 script-at-frame=128896 single-instance-equal=yes seed-sensitive=yes rms=0.2042
+35: multidet round 2 (deterministic): host 1 requests=9 final=mod_matrix.vital swaps=2 live-at-frame=120448 script-at-frame=129024 single-instance-equal=yes seed-sensitive=yes rms=0.3361
+35: multidet round 2 (deterministic): host 2 requests=3 final=mod_matrix.vital swaps=2 live-at-frame=73344 script-at-frame=129280 single-instance-equal=yes seed-sensitive=yes rms=0.3361
+35: multidet round 2 (deterministic): host 3 requests=5 final=fx_chain.vital swaps=2 live-at-frame=87040 script-at-frame=129152 single-instance-equal=yes seed-sensitive=yes rms=0.0298
+35: multidet round 2: distractor builds (non-deterministic, other threads) 10, audio-thread allocations 0 frees 0 (malloc), engines destroyed on an audio thread 0
+35: multidet round 3 (NOT deterministic, negative control): host 0 requests=3 final=init.vital swaps=2 live-at-frame=72704 script-at-frame=143872 single-instance-equal=NO seed-sensitive=n/a rms=0.2090
+35: multidet round 3 (NOT deterministic, negative control): host 1 requests=5 final=init.vital swaps=2 live-at-frame=133888 script-at-frame=144128 single-instance-equal=NO seed-sensitive=n/a rms=0.2130
+35: multidet round 3 (NOT deterministic, negative control): host 2 requests=2 final=random_phase.vital swaps=2 live-at-frame=117888 script-at-frame=144384 single-instance-equal=NO seed-sensitive=n/a rms=0.2099
+35: multidet round 3 (NOT deterministic, negative control): host 3 requests=2 final=random_phase.vital swaps=2 live-at-frame=82560 script-at-frame=143616 single-instance-equal=NO seed-sensitive=n/a rms=0.2090
+35: multidet round 3: distractor builds (non-deterministic, other threads) 8, audio-thread allocations 0 frees 0 (malloc), engines destroyed on an audio thread 0
+35: multidet: deterministic rounds 3, instances compared 12, equal to single-instance render 12, seed-sensitive (seed base 1 differs) 12; negative control without deterministic seeds: 4 of 4 differ
+35: EngineHost multidet: 272 checks, 0 failures
+ 7/45 Test #35: host_multidet ....................   Passed   22.13 sec
+test 33
+      Start 33: host_multi_all
+
+33: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "multi" "/home/user/dub-compat-poc/tests/fixtures" "4" "10" "small" "all"
+33: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+33: Test timeout computed to be: 1800
+31: counting allocator: malloc
+31: rapid: 100 requests (coalesce=0) in 17.72 s: built=100 skipped=0 other=0 swaps=101 superseded=0 crossfades=100 blocks=35256 nonfinite=0 allocs=0 frees=0 (malloc)
+31: EngineHost rapid: 15 checks, 0 failures
+ 8/45 Test #31: host_rapid_100 ...................   Passed   18.19 sec
+test 36
+      Start 36: host_multidet_small
+
+36: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "multidet" "/home/user/dub-compat-poc/tests/fixtures" "2" "4" "small"
+36: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+36: Test timeout computed to be: 3600
+33: counting allocator: malloc
+33: multi: host 0 requests=9 live=10 swaps=10 crossfades=9 blocks=15467
+33: multi: host 1 requests=11 live=12 swaps=12 crossfades=11 blocks=17925
+33: multi: host 2 requests=8 live=9 swaps=9 crossfades=8 blocks=20077
+33: multi: host 3 requests=12 live=13 swaps=13 crossfades=12 blocks=21332
+33: multi: 4 hosts, 4 loader threads x 10 requests (coalesce=0) in 8.77 s: built=40 skipped=0 other=0 blocks=74801 nonfinite=0 allocs=0 frees=0 (malloc)
+33: multi: engines destroyed 44, on an audio thread 0
+33: EngineHost multi: 49 checks, 0 failures
+ 9/45 Test #33: host_multi_all ...................   Passed   10.06 sec
+test 39
+      Start 39: render_fixtures
+
+39: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/render/render_tests.py" "fixtures" "/home/user/dub-compat-poc/build-ubsan/compat-render" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/build-ubsan/tests/render_fixtures"
+39: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+39: Test timeout computed to be: 900
+36: counting allocator: malloc
+36: multidet round 0 (deterministic): host 0 requests=4 final=osc_basic.vital swaps=2 live-at-frame=112000 script-at-frame=139904 single-instance-equal=yes seed-sensitive=no rms=0.1993
+36: multidet round 0 (deterministic): host 1 requests=7 final=init.vital swaps=2 live-at-frame=68096 script-at-frame=140672 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+36: multidet round 0 (deterministic): host 2 requests=2 final=osc_basic.vital swaps=2 live-at-frame=87808 script-at-frame=140160 single-instance-equal=yes seed-sensitive=no rms=0.1993
+36: multidet round 0 (deterministic): host 3 requests=3 final=init.vital swaps=2 live-at-frame=123776 script-at-frame=138368 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+36: multidet round 0: distractor builds (non-deterministic, other threads) 7, audio-thread allocations 0 frees 0 (malloc), engines destroyed on an audio thread 0
+36: multidet round 1 (deterministic): host 0 requests=4 final=init.vital swaps=2 live-at-frame=99584 script-at-frame=118144 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+36: multidet round 1 (deterministic): host 1 requests=4 final=osc_basic.vital swaps=2 live-at-frame=75392 script-at-frame=118528 single-instance-equal=yes seed-sensitive=no rms=0.1993
+36: multidet round 1 (deterministic): host 2 requests=4 final=init.vital swaps=2 live-at-frame=41856 script-at-frame=118528 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+36: multidet round 1 (deterministic): host 3 requests=4 final=init.vital swaps=2 live-at-frame=65536 script-at-frame=118400 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+36: multidet round 1: distractor builds (non-deterministic, other threads) 6, audio-thread allocations 0 frees 0 (malloc), engines destroyed on an audio thread 0
+36: multidet round 2 (NOT deterministic, negative control): host 0 requests=2 final=init.vital swaps=2 live-at-frame=36480 script-at-frame=88192 single-instance-equal=NO seed-sensitive=n/a rms=0.2031
+36: multidet round 2 (NOT deterministic, negative control): host 1 requests=3 final=init.vital swaps=2 live-at-frame=45184 script-at-frame=88448 single-instance-equal=NO seed-sensitive=n/a rms=0.2121
+36: multidet round 2 (NOT deterministic, negative control): host 2 requests=1 final=random_phase.vital swaps=1 live-at-frame=21504 script-at-frame=88704 single-instance-equal=NO seed-sensitive=n/a rms=0.2055
+36: multidet round 2 (NOT deterministic, negative control): host 3 requests=2 final=init.vital swaps=2 live-at-frame=75008 script-at-frame=88448 single-instance-equal=NO seed-sensitive=n/a rms=0.2077
+36: multidet round 2: distractor builds (non-deterministic, other threads) 5, audio-thread allocations 0 frees 0 (malloc), engines destroyed on an audio thread 0
+36: multidet: deterministic rounds 2, instances compared 8, equal to single-instance render 8, seed-sensitive (seed base 1 differs) 5; negative control without deterministic seeds: 4 of 4 differ
+36: EngineHost multidet: 180 checks, 0 failures
+10/45 Test #36: host_multidet_small ..............   Passed   14.53 sec
+test 9
+      Start  9: preset_roundtrip
+
+9: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_roundtrip "/home/user/dub-compat-poc/tests/fixtures"
+9: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+9: Test timeout computed to be: 900
+39: render init.vital                   frames=72000 peak=0.9778 rms=0.2366 realtime=x14.9 process_allocs=0
+39: render osc_basic.vital              frames=72000 peak=0.9752 rms=0.2338 realtime=x24.7 process_allocs=0
+39: render osc_three_unison.vital       frames=72000 peak=2.1000 rms=0.7007 realtime=x11.2 process_allocs=0
+39: render wavetable_custom.vital       frames=72000 peak=0.5923 rms=0.1879 realtime=x21.0 process_allocs=0
+39: render wavetable_filesource.vital   frames=72000 peak=0.9543 rms=0.2512 realtime=x22.4 process_allocs=0
+39: render sample_osc.vital             frames=72000 peak=1.7102 rms=0.4689 realtime=x43.0 process_allocs=0
+39: render filters_each.vital           frames=72000 peak=0.5744 rms=0.1363 realtime=x15.1 process_allocs=0
+39: render filter_model_0.vital         frames=72000 peak=0.5539 rms=0.1380 realtime=x12.4 process_allocs=0
+39: render filter_model_1.vital         frames=72000 peak=0.6804 rms=0.1704 realtime=x13.6 process_allocs=0
+39: render filter_model_2.vital         frames=72000 peak=0.8507 rms=0.2158 realtime=x12.8 process_allocs=0
+39: render filter_model_3.vital         frames=72000 peak=1.1202 rms=0.2628 realtime=x22.7 process_allocs=0
+39: render filter_model_4.vital         frames=72000 peak=0.1856 rms=0.0557 realtime=x15.5 process_allocs=0
+39: render filter_model_5.vital         frames=72000 peak=1.2389 rms=0.3380 realtime=x14.3 process_allocs=0
+39: render filter_model_6.vital         frames=72000 peak=0.8933 rms=0.2299 realtime=x18.8 process_allocs=0
+39: render mod_matrix.vital             frames=72000 peak=2.1000 rms=0.4054 realtime=x20.9 process_allocs=0
+39: render fx_chain.vital               frames=72000 peak=0.2037 rms=0.0368 realtime=x6.8 process_allocs=0
+39: render oversampling_4x.vital        frames=72000 peak=0.9476 rms=0.2366 realtime=x16.6 process_allocs=0
+39: render random_phase.vital           frames=72000 peak=1.1366 rms=0.2379 realtime=x20.4 process_allocs=0
+39: render version_0_x.vital            frames=72000 peak=1.0319 rms=0.2356 realtime=x17.8 process_allocs=0
+39: render version_1_5.vital            frames=72000 peak=0.9778 rms=0.2366 realtime=x26.3 process_allocs=0
+39: render version_1_6.vital            frames=72000 peak=0.9778 rms=0.2366 realtime=x15.4 process_allocs=0
+39: render tier_3.vital                 frames=72000 peak=0.9778 rms=0.2366 realtime=x24.6 process_allocs=0
+39: render normalize.vital              frames=72000 peak=0.3791 rms=0.0173 realtime=x8.6 process_allocs=0
+39: render wavetable_modifiers.vital    frames=72000 peak=1.0646 rms=0.2894 realtime=x21.3 process_allocs=0
+39: pitch: MIDI 69 at 48000 Hz -> 440.01 Hz
+39: pitch: MIDI 69 at 44100 Hz -> 440.12 Hz
+39: render_tests fixtures: 0 failure(s)
+11/45 Test #39: render_fixtures ..................   Passed   13.48 sec
+test 34
+      Start 34: host_loaders
+
+34: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "loaders" "/home/user/dub-compat-poc/tests/fixtures" "8"
+34: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+34: Test timeout computed to be: 1800
+34: counting allocator: malloc
+34: loaders: 2 threads x 8 builds, 0 mismatching states
+34: EngineHost loaders: 10 checks, 0 failures
+12/45 Test #34: host_loaders .....................   Passed    5.38 sec
+test 4
+      Start  4: preset_render
+
+4: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/preset/acceptance.py" "render" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures"
+4: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+4: Test timeout computed to be: 180
+9: roundtrip init.vital                         A==B yes (57879 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip osc_basic.vital                    A==B yes (57885 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip osc_three_unison.vital             A==B yes (57891 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_custom.vital             A==B yes (69265 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_filesource.vital         A==B yes (63635 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip sample_osc.vital                   A==B yes (59273 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filters_each.vital                 A==B yes (57887 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_0.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_1.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_2.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_3.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_4.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_5.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_6.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip mod_matrix.vital                   A==B yes (58087 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip fx_chain.vital                     A==B yes (57883 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip oversampling_4x.vital              A==B yes (57890 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip random_phase.vital                 A==B yes (57887 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip version_0_x.vital                  A==B yes (57915 bytes), dumps equal (except metadata.synth_version, relabelled), kept 0 unknown key(s), tier 1
+9: roundtrip version_1_5.vital                  A==B yes (57886 bytes), dumps equal (except metadata.synth_version, relabelled), kept 0 unknown key(s), tier 2
+9: roundtrip version_1_6.vital                  A==B yes (58103 bytes), dumps equal (except metadata.synth_version, relabelled), kept 5 unknown key(s), tier 2
+9: roundtrip tier_3.vital                       A==B yes (57921 bytes), dumps equal (except metadata.synth_version, relabelled), kept 1 unknown key(s), tier 3
+9: roundtrip normalize.vital                    A==B yes (57869 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_modifiers.vital          A==B yes (58724 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip roundtrip/unknown_keys.vital       A==B yes (69974 bytes), dumps equal, kept 12 unknown key(s), tier 1
+9: T-ROUNDTRIP: 25 fixtures
+9: seed control: a deterministic build of random_phase constructs 163 RandomGenerators
+9: test_roundtrip: 275 checks, 0 failures
+13/45 Test  #9: preset_roundtrip .................   Passed   11.22 sec
+test 26
+      Start 26: host_timing
+
+26: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "timing" "/home/user/dub-compat-poc/tests/fixtures"
+26: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+26: Test timeout computed to be: 900
+4: finite rendering: 24 original fixtures passed
+14/45 Test  #4: preset_render ....................   Passed    8.08 sec
+test 32
+      Start 32: host_multi
+
+32: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "multi" "/home/user/dub-compat-poc/tests/fixtures" "4" "25"
+32: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+32: Test timeout computed to be: 1800
+26: counting allocator: malloc
+26: timing: note-on onset delay 0 frame(s), identical for all 6 layouts x 8 positions
+26: EngineHost timing: 193 checks, 0 failures
+15/45 Test #26: host_timing ......................   Passed    8.44 sec
+test 1
+      Start  1: preset_validate
+
+1: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/preset/acceptance.py" "validate" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures"
+1: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+1: Test timeout computed to be: 180
+32: counting allocator: malloc
+32: multi: host 0 requests=22 live=23 swaps=3 crossfades=2 blocks=5313
+32: multi: host 1 requests=27 live=28 swaps=3 crossfades=2 blocks=7506
+32: multi: host 2 requests=21 live=22 swaps=3 crossfades=2 blocks=8071
+32: multi: host 3 requests=30 live=31 swaps=4 crossfades=3 blocks=9208
+32: multi: 4 hosts, 4 loader threads x 25 requests (coalesce=1) in 2.38 s: built=9 skipped=91 other=0 blocks=30098 nonfinite=0 allocs=0 frees=0 (malloc)
+32: multi: engines destroyed 13, on an audio thread 0
+32: EngineHost multi: 52 checks, 0 failures
+16/45 Test #32: host_multi .......................   Passed    3.57 sec
+test 12
+      Start 12: preset_boundaries
+
+12: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/preset/boundaries.py" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures/init.vital"
+12: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+12: Test timeout computed to be: 180
+1: T-VALIDATE / validate: 82 linked rejections, exact codes and paths
+17/45 Test  #1: preset_validate ..................   Passed    4.57 sec
+test 40
+      Start 40: render_cli
+
+40: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/render/render_tests.py" "cli" "/home/user/dub-compat-poc/build-ubsan/compat-render" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/build-ubsan/tests/render_cli"
+40: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+40: Test timeout computed to be: 900
+12: boundary decisions: 22 linked cases passed
+18/45 Test #12: preset_boundaries ................   Passed    4.87 sec
+test 2
+      Start  2: preset_tier
+
+2: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/preset/acceptance.py" "tier" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures"
+2: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+2: Test timeout computed to be: 180
+2: T-TIER: all four tiers, provisional conversions and warnings verified
+19/45 Test  #2: preset_tier ......................   Passed    3.93 sec
+test 41
+      Start 41: render_midi
+
+41: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/render/render_tests.py" "midi" "/home/user/dub-compat-poc/build-ubsan/compat-render" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/build-ubsan/tests/render_midi"
+41: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+41: Test timeout computed to be: 900
+40: render_tests cli: 0 failure(s)
+20/45 Test #40: render_cli .......................   Passed    7.18 sec
+test 28
+      Start 28: host_retire
+
+28: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "retire" "/home/user/dub-compat-poc/tests/fixtures"
+28: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+28: Test timeout computed to be: 900
+41: T-MIDI real engine, block 300: frames=125000 peak=1.0079 adapter={'note_on': 7, 'note_off': 2, 'poly_aftertouch': 1, 'channel_pressure': 2, 'pitch_bend': 3, 'mod_wheel': 1, 'slide': 2, 'sustain': 2, 'sostenuto': 2, 'all_notes_off': 2, 'all_sounds_off': 1, 'ignored_program_change': 1, 'ignored_bank_or_folder_select': 2, 'ignored_soft_pedal': 1, 'unsupported_controller': 1, 'unsupported_system': 0, 'malformed': 0}
+41: T-MIDI real engine, block 128: frames=125000 peak=1.0079 adapter={'note_on': 7, 'note_off': 2, 'poly_aftertouch': 1, 'channel_pressure': 2, 'pitch_bend': 3, 'mod_wheel': 1, 'slide': 2, 'sustain': 2, 'sostenuto': 2, 'all_notes_off': 2, 'all_sounds_off': 1, 'ignored_program_change': 1, 'ignored_bank_or_folder_select': 2, 'ignored_soft_pedal': 1, 'unsupported_controller': 1, 'unsupported_system': 0, 'malformed': 0}
+41: T-MIDI real engine, block 1: frames=125000 peak=1.0079 adapter={'note_on': 7, 'note_off': 2, 'poly_aftertouch': 1, 'channel_pressure': 2, 'pitch_bend': 3, 'mod_wheel': 1, 'slide': 2, 'sustain': 2, 'sostenuto': 2, 'all_notes_off': 2, 'all_sounds_off': 1, 'ignored_program_change': 1, 'ignored_bank_or_folder_select': 2, 'ignored_soft_pedal': 1, 'unsupported_controller': 1, 'unsupported_system': 0, 'malformed': 0}
+41: REF-A null comparison: not part of this test; it is the opt-in refa_null_midi test, which needs the external test-only reference build (reference/README.md)
+41: render_tests midi: 0 failure(s)
+21/45 Test #41: render_midi ......................   Passed    3.20 sec
+test 29
+      Start 29: host_saturation
+
+29: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "saturation" "/home/user/dub-compat-poc/tests/fixtures"
+29: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+29: Test timeout computed to be: 900
+29: counting allocator: malloc
+29: saturation: swaps=4 retirePushes=3 fullBlocks=24 deferredSwaps=10 superseded=0
+29: EngineHost saturation: 17 checks, 0 failures
+22/45 Test #29: host_saturation ..................   Passed    1.14 sec
+test 3
+      Start  3: preset_linked
+
+3: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/preset/acceptance.py" "linked" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures"
+3: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+3: Test timeout computed to be: 180
+28: counting allocator: malloc
+28: retire: swaps=5 crossfades=4 retirePushes=4 deferredByEpoch=0 warmupAllocations=0
+28: EngineHost retire: 41 checks, 0 failures
+23/45 Test #28: host_retire ......................   Passed    1.66 sec
+test 25
+      Start 25: host_lifecycle
+
+25: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "lifecycle" "/home/user/dub-compat-poc/tests/fixtures"
+25: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+25: Test timeout computed to be: 900
+25: counting allocator: malloc
+25: EngineHost lifecycle: 272 checks, 0 failures
+24/45 Test #25: host_lifecycle ...................   Passed    0.83 sec
+test 27
+      Start 27: host_crossfade
+
+27: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "crossfade" "/home/user/dub-compat-poc/tests/fixtures"
+27: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+27: Test timeout computed to be: 900
+3: T-VALIDATE / linked: 11 linked rejections, exact codes and paths
+25/45 Test  #3: preset_linked ....................   Passed    0.93 sec
+test 22
+      Start 22: symbol_scan
+
+22: Test command: /home/user/dub-compat-poc/tools/scripts/scan_symbols.sh "/home/user/dub-compat-poc/build-ubsan"
+22: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+22: Test timeout computed to be: 10000000
+22: symbols in /home/user/dub-compat-poc/build-ubsan/libvcompat_upstream.a /home/user/dub-compat-poc/build-ubsan/src/core/libvcompat_core.a /home/user/dub-compat-poc/build-ubsan/vcompat-preset /home/user/dub-compat-poc/build-ubsan/compat-render: 23713
+22:   in namespace juce:: (demangled):   0
+22:   mentioning 'juce' (mangled):        0
+22:   in private namespace vcompat_shim:: 184
+22:   undefined networking references:    0
+27: counting allocator: malloc
+27: EngineHost crossfade: 976 checks, 0 failures
+26/45 Test #27: host_crossfade ...................   Passed    0.74 sec
+test 6
+      Start  6: preset_upgrade
+
+6: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/preset/acceptance.py" "upgrade" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "--goldens" "/home/user/dub-compat-poc/tests/goldens/clang" "--golden-overrides" "/home/user/dub-compat-poc/tests/goldens/ubuntu-24.04/clang-sanitize-undefined" "--golden-overrides" "/home/user/dub-compat-poc/tests/goldens/ubuntu-24.04/clang"
+6: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+6: Test timeout computed to be: 180
+22:   'vital.audio' strings:              0
+22: RESULT: PASS
+27/45 Test #22: symbol_scan ......................   Passed    0.79 sec
+test 21
+      Start 21: verify_upstream_negative
+
+21: Test command: /home/user/dub-compat-poc/tests/build/verifier_negative_test.sh
+21: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+21: Test timeout computed to be: 10000000
+21: ok: 'pristine-edit' detected (FAIL pristine hash mismatch: src/common/tuning.h)
+21: ok: 'extra-file' detected (FAIL file in working tree not in manifest: src/synthesis/framework/extra.cpp)
+21: ok: 'excluded-component' detected (FAIL file in working tree not in manifest: src/common/synth_base.cpp)
+21: ok: 'unpatched-edit' detected (<   constexpr int kMaxBufferSize = 128;)
+21: ok: 'license-header' detected (FAIL GPL-3.0-or-later grant missing: working/src/common/tuning.cpp)
+21: ok: 'bad-patch-header' detected (FAIL patches/0001-trim-load-save.patch: header field Reason: missing)
+21: RESULT: PASS
+28/45 Test #21: verify_upstream_negative .........   Passed    0.44 sec
+test 8
+      Start  8: preset_api
+
+8: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_preset_api
+8: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+8: Test timeout computed to be: 10000000
+6: T-UPGRADE: exact golden, independently checked transformations, finite audio
+29/45 Test  #6: preset_upgrade ...................   Passed    0.56 sec
+test 7
+      Start  7: fixture_reproducibility
+
+7: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/preset/acceptance.py" "reproducibility" "/home/user/dub-compat-poc/build-ubsan/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "--generator" "/home/user/dub-compat-poc/tools/fixtures/make_fixtures.py"
+7: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+7: Test timeout computed to be: 180
+7: generated 24 valid, 82 malformed and tier-4 fixture
+7: fixture reproducibility: all bytes and SHA256SUMS match
+30/45 Test  #7: fixture_reproducibility ..........   Passed    0.40 sec
+test 44
+      Start 44: fuzz_replay_preset_read
+
+44: Test command: /home/user/dub-compat-poc/build-ubsan/tests/fuzz_preset_read_replay "/home/user/dub-compat-poc/tests/fuzz/corpus/fuzz_preset_read" "/home/user/dub-compat-poc/tests/fuzz/regressions/fuzz_preset_read"
+44: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+44: Test timeout computed to be: 1800
+8: preset public API: 31 checks, 0 failures
+31/45 Test  #8: preset_api .......................   Passed    0.45 sec
+test 17
+      Start 17: engine_link_smoke
+
+17: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_link_smoke
+17: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+17: Test timeout computed to be: 10000000
+17: engine controls: 772, parameter table entries: 794
+17: rendered 128 silent samples, peak 0
+17: FP control register before 0x1fa0, after process 0x9fe1 (changed by upstream; host must restore it)
+17: engine link smoke: 3 checks, 0 failures
+32/45 Test #17: engine_link_smoke ................   Passed    0.17 sec
+test 23
+      Start 23: build_isolation
+
+23: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tools/scripts/check_build_isolation.py" "/home/user/dub-compat-poc/build-ubsan"
+23: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+23: Test timeout computed to be: 10000000
+44: replay: 980 inputs, no crash
+44: fuzz_preset_read: accepted 175
+33/45 Test #44: fuzz_replay_preset_read ..........   Passed    0.23 sec
+test 45
+      Start 45: fuzz_replay_base64_lfo
+
+45: Test command: /home/user/dub-compat-poc/build-ubsan/tests/fuzz_base64_lfo_replay "/home/user/dub-compat-poc/tests/fuzz/corpus/fuzz_base64_lfo" "/home/user/dub-compat-poc/tests/fuzz/regressions/fuzz_base64_lfo"
+45: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+45: Test timeout computed to be: 1800
+45: replay: 1206 inputs, no crash
+45: fuzz_base64_lfo: base64 accepted 74, LFOs accepted 164, non-finite LFO buffers 0
+34/45 Test #45: fuzz_replay_base64_lfo ...........   Passed    0.14 sec
+test 20
+      Start 20: verify_upstream
+
+20: Test command: /home/user/dub-compat-poc/tools/scripts/verify_upstream.sh
+20: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+20: Test timeout computed to be: 10000000
+20: == A. manifest, allowlist, headers
+20: [1] pristine: 199 manifest rows checked (188 closure files, 32526 closure lines)
+20: [2] allowlist: pristine 199 files, working tree 197 files
+20: [3] exclusions: checked
+20: [4] license headers: checked
+20: [5] LICENSE copy: checked
+20: [6] patch headers: checked
+20: RESULT: PASS
+20: == B. pristine + patches reproduces the working tree
+23: [1] include paths: 47 compile commands, 24 directories scanned (including 7 built-in), no JUCE
+23: [2] header deps: 47 objects, 714 distinct headers; JuceHeader.h resolved to: compat/shim/JuceHeader.h
+23: [3] -ffast-math: 12 compile commands (upstream and engine wrappers only), 0 link commands
+23: [4] shim include path used by 21 sources: compat/shim/vcompat_shim.cpp, src/core/engine/builder.cpp, src/core/engine/catalog.cpp, src/core/engine/default_document.cpp, src/core/engine/dump.cpp, src/core/engine/engine_host.cpp, src/core/engine/json_bridge.cpp, src/core/engine/preset_writer.cpp, src/core/engine/render_check.cpp, src/core/engine/upgrade.cpp, tests/fuzz/fuzz_base64_lfo.cpp, tests/fuzz/fuzz_preset.cpp, tests/fuzz/fuzz_preset_read.cpp, tests/fuzz/replay_main.cpp, tests/unit/test_engine_link_smoke.cpp, tests/unit/test_fft_patch.cpp, tests/unit/test_preset_engine_boundary.cpp, tests/unit/test_preset_primitives.cpp, tests/unit/test_shim.cpp, third_party/vital/src/unity_build/common.cpp, third_party/vital/src/unity_build/synthesis.cpp
+23: [5] safe/engine separation: 14 safe objects checked
+23: RESULT: PASS
+35/45 Test #23: build_isolation ..................   Passed    0.21 sec
+test 14
+      Start 14: shim_no_file_access
+
+14: Test command: /home/user/dub-compat-poc/tests/build/check_shim_file_access.sh "/home/user/dub-compat-poc/build-ubsan/tests/test_shim"
+14: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+14: Test timeout computed to be: 10000000
+20: applied 0001-trim-load-save.patch
+20: applied 0002-atomic-seed.patch
+20: applied 0003-random-phase-conversion.patch
+20: applied 0004-fft-thread-safe-kiss.patch
+20: applied 0005-unity-common-without-application.patch
+20: applied 0006-optional-modulation-buffer.patch
+20: applied 0007-prepare-decimator-stages.patch
+14: file-probe done: tuning name 'vcompat-shim-probe-15926-does-not-exist'
+14: file-related system calls made by the probe process: 14
+14: RESULT: PASS (probe path never touched)
+36/45 Test #14: shim_no_file_access ..............   Passed    0.03 sec
+test 10
+      Start 10: preset_primitives
+
+10: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_preset_primitives
+10: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+10: Test timeout computed to be: 10000000
+20: working tree reproduced exactly; 11 file(s) differ from pristine (all via patches)
+20: RESULT: PASS
+37/45 Test #20: verify_upstream ..................   Passed    0.10 sec
+test 13
+      Start 13: shim_unit
+
+13: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_shim
+13: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+13: Test timeout computed to be: 10000000
+10: preset primitives: 5221 checks, 0 failures
+38/45 Test #10: preset_primitives ................   Passed    0.02 sec
+test 19
+      Start 19: no_shim_leak
+
+19: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_no_shim_leak
+19: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+19: Test timeout computed to be: 10000000
+39/45 Test #19: no_shim_leak .....................   Passed    0.00 sec
+test 18
+      Start 18: core_no_shim_leak
+
+18: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_core_no_shim_leak
+18: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+18: Test timeout computed to be: 10000000
+40/45 Test #18: core_no_shim_leak ................   Passed    0.00 sec
+test 38
+      Start 38: render_formats
+
+38: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_render_formats
+38: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+38: Test timeout computed to be: 10000000
+38: renderer formats (WAV, MIDI file, analysis): 109 checks, 0 failures
+41/45 Test #38: render_formats ...................   Passed    0.00 sec
+test 24
+      Start 24: host_midi_mock
+
+24: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_midi_adapter
+24: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+24: Test timeout computed to be: 10000000
+13: T-SHIM: 103 checks, 0 failures
+42/45 Test #13: shim_unit ........................   Passed    0.01 sec
+test 11
+      Start 11: preset_engine_boundary
+
+11: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_preset_engine_boundary
+11: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+11: Test timeout computed to be: 10000000
+24: T-MIDI mock (adapter + chunk scheduler): 118 checks, 0 failures
+43/45 Test #24: host_midi_mock ...................   Passed    0.00 sec
+11: fast-math boundary: 64 checks, 0 failures
+44/45 Test #11: preset_engine_boundary ...........   Passed    0.00 sec
+test 37
+      Start 37: host_denorm
+
+37: Test command: /home/user/dub-compat-poc/build-ubsan/tests/test_engine_host "denorm" "/home/user/dub-compat-poc/tests/fixtures"
+37: Working Directory: /home/user/dub-compat-poc/build-ubsan/tests
+37: Test timeout computed to be: 900
+37: counting allocator: malloc
+37: T-DENORM: fx_chain tail, 30 s = 11250 blocks of 128 at 48000 Hz (CPU time per process() call)
+37: T-DENORM: first 2 s median 228.51 us; last 10 s median 238.71 us (1.045x), p90 412.34 us (1.804x), p99 557.83 us (2.441x), max 1040.33 us (4.553x); limit 1.5x = 342.77 us
+37: T-DENORM: first 2 s p90 257.51 us, p99 319.99 us, max 370.70 us; blocks above the limit: first 2 s 3 of 750 (0.4%), last 10 s 551 of 3750 (14.7%)
+37: T-DENORM: per-second median CPU time (us): 228 229 234 331 314 256 253 237 353 345 320 334 339 260 264 239 250 235 250 250 301 229 227 231 236 234 229 231 230 441
+37: T-DENORM: wall time: first 2 s median 228.85 us; last 10 s median 239.02 us, p99 592.92 us, max 2833.86 us
+37: T-DENORM: output RMS per second of the tail (dBFS): 0:-56.1 1:-103.4 2:-161.6 3:-209.2 4:-249.3 5:-286.9 6:-323.9 7:-360.8 8:-397.6 9:-434.4 10:-471.3 11:-508.1 12:-544.9 13:-581.7 14:-618.5 15:-655.3 16:-682.8 17:-683.4 18:-683.4 19:-683.5 20:-683.5 21:-683.5 22:-683.6 23:-683.6 24:-683.6 25:-683.6 26:-683.6 27:-683.6 28:-683.6 29:-683.6
+37: T-DENORM: FP register: changed by process() in 0 of 11250 blocks (host states 0x1F80 and 0x9FC0); FZ+DAZ missing inside process() in 0 blocks; observed in process 0x9FE0
+37: FAIL /home/user/dub-compat-poc/tests/host/test_engine_host.cpp:1266: lastP90 <= limit (90th percentile block time in the last 10 s <= 1.5 x median of the first 2 s)
+37: EngineHost denorm: 17 checks, 1 failures
+45/45 Test #37: host_denorm ......................***Failed    3.64 sec
+counting allocator: malloc
+T-DENORM: fx_chain tail, 30 s = 11250 blocks of 128 at 48000 Hz (CPU time per process() call)
+T-DENORM: first 2 s median 228.51 us; last 10 s median 238.71 us (1.045x), p90 412.34 us (1.804x), p99 557.83 us (2.441x), max 1040.33 us (4.553x); limit 1.5x = 342.77 us
+T-DENORM: first 2 s p90 257.51 us, p99 319.99 us, max 370.70 us; blocks above the limit: first 2 s 3 of 750 (0.4%), last 10 s 551 of 3750 (14.7%)
+T-DENORM: per-second median CPU time (us): 228 229 234 331 314 256 253 237 353 345 320 334 339 260 264 239 250 235 250 250 301 229 227 231 236 234 229 231 230 441
+T-DENORM: wall time: first 2 s median 228.85 us; last 10 s median 239.02 us, p99 592.92 us, max 2833.86 us
+T-DENORM: output RMS per second of the tail (dBFS): 0:-56.1 1:-103.4 2:-161.6 3:-209.2 4:-249.3 5:-286.9 6:-323.9 7:-360.8 8:-397.6 9:-434.4 10:-471.3 11:-508.1 12:-544.9 13:-581.7 14:-618.5 15:-655.3 16:-682.8 17:-683.4 18:-683.4 19:-683.5 20:-683.5 21:-683.5 22:-683.6 23:-683.6 24:-683.6 25:-683.6 26:-683.6 27:-683.6 28:-683.6 29:-683.6
+T-DENORM: FP register: changed by process() in 0 of 11250 blocks (host states 0x1F80 and 0x9FC0); FZ+DAZ missing inside process() in 0 blocks; observed in process 0x9FE0
+FAIL /home/user/dub-compat-poc/tests/host/test_engine_host.cpp:1266: lastP90 <= limit (90th percentile block time in the last 10 s <= 1.5 x median of the first 2 s)
+EngineHost denorm: 17 checks, 1 failures
+
+
+98% tests passed, 1 tests failed out of 45
+
+Label Time Summary:
+build          =   1.71 sec*proc (6 tests)
+fuzz           =  75.36 sec*proc (3 tests)
+integration    = 189.25 sec*proc (10 tests)
+p4             = 113.01 sec*proc (12 tests)
+p5             =  94.38 sec*proc (6 tests)
+p6             = 145.95 sec*proc (5 tests)
+preset         =  56.39 sec*proc (9 tests)
+stress         =  73.87 sec*proc (6 tests)
+timing         =   3.64 sec*proc (1 test)
+unit           =  70.65 sec*proc (6 tests)
+
+Total Test time (real) = 237.50 sec
+
+The following tests FAILED:
+	 37 - host_denorm (Failed)
+Errors while running CTest
+== ctest exit 8 after 246 s
