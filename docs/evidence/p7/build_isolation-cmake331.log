@@ -1,0 +1,8 @@
+# check_build_isolation.py on a tree configured with CMake 3.31.6 (PyPI), which records linker dependency files
+cmake version 3.31.6
+[1] include paths: 47 compile commands, 24 directories scanned (including 7 built-in), no JUCE
+[2] header deps: 47 objects, 713 distinct headers; JuceHeader.h resolved to: compat/shim/JuceHeader.h
+    link deps (linker dependency files): 18 link edges, 336 linked inputs, no JUCE
+[3] -ffast-math: 12 compile commands (upstream and engine wrappers only), 0 link commands
+[5] safe/engine separation: 14 safe objects checked
+RESULT: PASS

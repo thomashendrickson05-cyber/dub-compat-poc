@@ -1,5 +1,143 @@
 # Progress log (newest first)
 
+## 2026-12-21 — P7 implemented: JUCE 8.0.6 coexistence (T-JUCE8)
+
+Scope: P7 only. The owner conditionally accepted P6 (final commit `c3f7301`); the P6
+condition stays stated: T-DENORM passes only under the rule as recorded (median and p90 of
+the per-block minimum of three renders, changed twice after seeing results), strict
+compliance with the every-block wording is not claimed. The P5 `fuzz_preset` criterion is
+still **outstanding** (642,803 of 10,000,000 executions; not passed; `fuzz_preset_read` is
+not a substitute; procedure in `docs/FUZZ_PRESET_COMPLETION.md`). Checklist:
+`docs/P7_COMPLETION.md`. Design: `docs/DESIGN.md` §15 (deviations P7-1 to P7-5). Findings
+F29–F33: `docs/UB_REPORT.md`. Logs: `docs/evidence/p7/`. Environment: Ubuntu 24.04.5, GCC
+13.3.0, Clang 18.1.3, CMake 3.28.3, Ninja 1.11.1, 4 vCPU.
+
+### Baseline check
+
+`c3f730109eb6af5ba0617e70cbb1b55070c12dd0` was the remote head when P7 started; GitHub
+Actions on it: push run 50750688326 and pull-request run 50750695966, both `success` (6
+jobs each).
+
+### What was built
+
+- `-DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON` (default OFF): `cmake/Juce8.cmake` fetches JUCE
+  8.0.6 at `51a8a6d7aeae7326956d747737ccf1575e61e209` (`GIT_SUBMODULES ""`, pin checked at
+  configure) into the build directory.
+- `tests/juce8/`: `juce8_coexistence`, one executable with JUCE `juce_core`,
+  `juce_audio_basics`, `juce_audio_processors`, `juce_audio_utils` and both compatibility
+  libraries; a test-only `juce::AudioProcessor` drives `vcompat::EngineHost`; tests
+  `juce8_selftest`, `juce8_render`, `juce8_audit` (`tools/scripts/audit_juce8.py`).
+- T-SHIM vectors from real JUCE 8.0.6 (this executable) and JUCE 6.0.5 (REF-A tree,
+  `reference/juce605-vectors.cpp`) in `tests/juce_vectors/`; the shim's number parsing was
+  corrected to JUCE 6.0.5 (F29).
+- T-NET runtime half: `net_unshare` (`compat-render` under `unshare -rn`); `ldd` allowlist
+  in `scan_symbols.sh`.
+- CI job `juce8` (GCC Release, Clang Release, Clang ASan+UBSan).
+
+### Results (excerpts of `docs/evidence/p7/ctest-juce8-gcc-verbose.log`)
+
+    juce8_coexistence selftest: 59 checks, 0 failures
+    T-JUCE8 fx_chain block 128: 240000 frames at 48000 Hz, peak 0.1890, data SHA-256 d5efe976d86bce8f (compat-render) d5efe976d86bce8f (JUCE 8), bit-identical True
+        juce8_coexistence render: ... allocations in processBlock after warm-up 0 (malloc), FP nesting ok, ... dropped 0
+    T-JUCE8 fx_chain block 300 / block 1 / 44.1 kHz block 300: bit-identical True
+    T-JUCE8 <each of the 24 valid fixtures>: bit-identical True
+    T-JUCE8 fx_chain and mod_matrix, T-MIDI file (juce::MidiFile), blocks 300 and 128: bit-identical True
+    -> 32 of 32 comparisons bit-identical (also 32 of 32 under Clang ASan+UBSan)
+    [2] link line flags: -DNDEBUG -O3 -Wl,--fatal-warnings -ldl -lpthread -lrt -o
+        no -ffast-math, no suppression flags, linker warnings are fatal; no crtfastmath constructor
+    [3a] normal link: exit 0, linker output 0 bytes
+    [3b] whole-archive probe (every compatibility object linked next to JUCE): exit 0, linker output 0 bytes
+    [3c] negative control (redefined vcompat::EngineHost::setControl(int, double)): exit 1, 'multiple definition' reported: True
+    [4a] nm -C over src/core/libvcompat_core.a, libvcompat_upstream.a: 0 juce:: symbols
+    [4b] externally visible definitions: compatibility libraries 2570, JUCE objects 20266 (16 objects);
+         shared: 0 outside the standard library, 15 standard-library template instantiations
+    [4c] allocator replacements defined by the compatibility libraries: 0
+    [4d] visibility: 2833 hidden definitions, 37 default (all standard-library templates: True);
+         dynamic exports of juce8_coexistence: 29 symbols, 0 from the compatibility code
+    [4e] informative: 20 upstream classes in the global namespace (F32)
+    [5] scan_symbols.sh: juce:: 0, networking references 0, 'vital.audio' strings 0, ldd allowlist ok
+    RESULT: PASS
+
+Clang ASan+UBSan tree (`ctest-juce8-asan-ubsan-verbose.log`): selftest 59/0, 32/32
+bit-identical, audit PASS with 3318/27578 definitions, 30 shared standard-library
+instantiations and runtime artefacts, 3812 hidden and 82 default (all standard library), 0
+compatibility symbols among the executable's dynamic exports.
+
+T-SHIM against real JUCE (`shim_unit`):
+
+    T-SHIM JUCE 6.0.5 vectors: 3232 cases, 0 differ from the shim
+    T-SHIM JUCE 8.0.6 vectors: 3232 cases, 3226 equal to the shim, 6 JUCE 6.0.5 vs 8.0.6 differences (shim follows 6.0.5), 0 other differences
+    T-SHIM: 9805 checks, 0 failures
+
+Before the fix the same test against the P6 shim (`c3f7301`) reported "3232 cases, 11
+differ" from JUCE 6.0.5 (`test_shim-old-shim-c3f7301-vs-juce-vectors.log`; F29). After the
+fix: REF-A null test re-run on the `kiss_upstream` tree, 8/8 bit-identical
+(`refa_null_midi-kissup.log`) — the P4 REF-A scope only, not sound parity.
+
+Hand checks (`manual-checks.log`): the main GCC tree's `compat-render` (no JUCE option) and
+`juce8_coexistence` give the same fx_chain data SHA-256 `d5efe976…` with identical
+`builder.cpp` compile flags; `nm` finds `set_fast_math` in a test program linked with
+`-ffast-math` (GCC and Clang) and not without, so the audit's crtfastmath check can see it.
+
+### Problems met and how they were handled
+
+- **JUCE 8 made `FloatVectorOperations::getFpStatusRegister` private:** the test reads
+  MXCSR directly (P7-3).
+- **The shim disagreed with real JUCE in 11 number-parsing cases** (F29): fixed by porting
+  JUCE 6.0.5; an old unit assertion (`"+5"` → 0) was wrong and now expects 5.
+- **Chord renders differed in 28 of 32 comparisons at first:** `compat-render` reads "Bb3"
+  as MIDI 46 by upstream's note-name convention, the JUCE side played 58; both now use MIDI
+  numbers (F33). Not an engine difference.
+- **`fixture_reproducibility` failed in the JUCE tree:** the vector files were in
+  `tests/fixtures/`; moved to `tests/juce_vectors/` (log
+  `ctest-gcc-juce8-tree-before-fixture-dir-fix.log`).
+- **Audit false positives** (runtime artefacts, standard-library names, `nm` file-name
+  lines, `libresolv` from sanitizer runtimes): fixed in the tools (F33; log
+  `ctest-juce8-asan-ubsan-before-audit-fixes.log`).
+- **CI on checkpoint `9248771` failed** in all three T-JUCE8 jobs at "Full suite in the JUCE
+  tree": `build_isolation` reported 16 JUCE module object files as "headers". CMake 3.31 on
+  the runner records linker dependency files, which `ninja -t deps` lists like compile
+  edges; CMake 3.28 here does not. Fixed in `fff95df`: link edges are read as link inputs
+  and checked for JUCE objects (stricter than before). Verified locally with CMake 3.31.6:
+  `18 link edges, 336 linked inputs, no JUCE` (`build_isolation-cmake331.log`). The T-JUCE8
+  tests themselves (`ctest -L juce8 -V`) had passed in those failed jobs.
+
+### Full suites on the final P7 code (46 tests; 49 in a JUCE tree)
+
+Code of `9248771` plus the `check_build_isolation.py` fix (the only later code change; the
+first two suites ran before it, and the fixed check was then run on every tree: PASS).
+`ctest -j3 --output-on-failure`; logs `docs/evidence/p7/ctest-<tree>.log`, summary
+`suite-summary.txt`:
+
+    build             (GCC 13.3 Release)               100% tests passed, 0 tests failed out of 46   146.15 s
+    build-clang       (Clang 18.1 Release)             100% tests passed, 0 tests failed out of 46   157.49 s
+    build-ubsan       (undefined;float-cast-overflow)  100% tests passed, 0 tests failed out of 46   264.42 s
+    build-asan        (address;undefined)              100% tests passed, 0 tests failed out of 46   466.40 s
+    build-tsan        (thread)                         100% tests passed, 0 tests failed out of 46  1013.73 s  (host_alloc skipped by design)
+    build-juce8       (GCC 13.3 Release, JUCE 8.0.6)   100% tests passed, 0 tests failed out of 49   139.76 s
+    build-juce8-asan  (Clang 18.1 ASan+UBSan, JUCE)    100% tests passed, 0 tests failed out of 49   524.68 s
+
+Sanitizer report lines in the four sanitizer logs: 0. `net_unshare` ran (not skipped) in
+every tree. Build-log warnings of the JUCE trees in CI: GCC 0, Clang 27 (all in upstream
+Vital code, as since P2).
+
+T-DENORM (P6 rule, `host_denorm-gcc-clang.log`), per-block minimum of three renders, last
+10 s vs first-2-s median:
+
+    GCC    median 0.963x  p90 1.012x  p99 1.105x  max 1.307x   blocks above 1.5x: 0 of 3750
+    Clang  median 1.003x  p90 1.052x  p99 1.137x  max 1.554x   blocks above 1.5x: 1 of 3750
+    register changed by process(): 0 of 33750 blocks; FZ+DAZ missing: 0
+
+Passes under the rule as recorded; the literal every-block reading would fail for Clang
+here (one block), as stated in the P6 condition.
+
+### CI
+
+    9248771  push 50898223250  PR 50898232427  failure: the three T-JUCE8 jobs, step "Full suite in the JUCE tree" (build_isolation, F33); the other 6 jobs success
+    fff95df  push 50900288623  PR 50900300693  success, all 9 jobs in each run
+
+The final commit's runs are recorded below this line when they have finished.
+
 ## 2026-12-21 — P6 implemented: deterministic playback, seed control, round-trip export
 
 Scope: P6 only. The owner conditionally accepted P5 (final commit `140134f`) with the

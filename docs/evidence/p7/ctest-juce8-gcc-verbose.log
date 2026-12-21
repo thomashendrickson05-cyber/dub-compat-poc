@@ -1,0 +1,156 @@
+Internal ctest changing into directory: /home/user/dub-compat-poc/build-juce8
+UpdateCTestConfiguration  from :/home/user/dub-compat-poc/build-juce8/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/user/dub-compat-poc/build-juce8/DartConfiguration.tcl
+Test project /home/user/dub-compat-poc/build-juce8
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 47
+    Start 47: juce8_selftest
+
+47: Test command: /home/user/dub-compat-poc/build-juce8/tests/juce8/juce8_coexistence_artefacts/Release/juce8_coexistence "selftest" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/tests/juce_vectors/juce806_shim_vectors.tsv"
+47: Working Directory: /home/user/dub-compat-poc/build-juce8/tests/juce8
+47: Test timeout computed to be: 1800
+47: vcompat + JUCE 8.0.6: unqualified names compile (built, queued, event size 3, JUCE message size 3)
+47: JUCE version: JUCE v8.0.6
+47: FloatVectorOperations: MXCSR original 0x1FA0, disabled 0x9FE0, enabled 0x1FA0
+47: T-SHIM reference vectors: 165528 bytes committed, 165528 bytes from JUCE now
+47: processor: fx_chain 120000 frames in 938 blocks, peak 0.1890, finite yes, tier 1, 8 JUCE MIDI events
+47: processor: FP register outside 0x1FB8, inside processBlock 0x9FF8, after EngineHost::process 0x9FF8, after processBlock 0x1FB8; nesting ok in every block
+47: processor: allocation counting malloc; allocations in processBlock during warm-up 0, after warm-up 0 (frees 0)
+47: processor: host thread already FTZ|DAZ: nesting ok, output identical yes
+47: two processor instances, deterministic, interleaved: outputs identical yes
+47: juce8_coexistence selftest: 59 checks, 0 failures
+1/3 Test #47: juce8_selftest ...................   Passed    1.60 sec
+test 48
+    Start 48: juce8_render
+
+48: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/juce8/juce8_tests.py" "/home/user/dub-compat-poc/build-juce8/compat-render" "/home/user/dub-compat-poc/build-juce8/tests/juce8/juce8_coexistence_artefacts/Release/juce8_coexistence" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/build-juce8/tests/juce8/juce8_render"
+48: Working Directory: /home/user/dub-compat-poc/build-juce8/tests/juce8
+48: Test timeout computed to be: 1800
+48: T-JUCE8 fx_chain block 128: 240000 frames at 48000 Hz, peak 0.1890, data SHA-256 d5efe976d86bce8f (compat-render) d5efe976d86bce8f (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 240000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 fx_chain block 300: 240000 frames at 48000 Hz, peak 0.1997, data SHA-256 d93fd050266cc963 (compat-render) d93fd050266cc963 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 240000 frames, block 300, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 fx_chain block 1: 240000 frames at 48000 Hz, peak 0.1957, data SHA-256 7b1c05a4eeb9f3af (compat-render) 7b1c05a4eeb9f3af (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 240000 frames, block 1, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 fx_chain 44.1 kHz block 300: 220500 frames at 44100 Hz, peak 0.1625, data SHA-256 93c3e90fd8b1ea14 (compat-render) 93c3e90fd8b1ea14 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 220500 frames, block 300, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 init: 72000 frames at 48000 Hz, peak 0.9970, data SHA-256 4c7cef5e441c9fbd (compat-render) 4c7cef5e441c9fbd (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 osc_basic: 72000 frames at 48000 Hz, peak 0.9589, data SHA-256 c3057b4e63ca8afe (compat-render) c3057b4e63ca8afe (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 osc_three_unison: 72000 frames at 48000 Hz, peak 2.1000, data SHA-256 2c622a4387dd5dd5 (compat-render) 2c622a4387dd5dd5 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 wavetable_custom: 72000 frames at 48000 Hz, peak 0.5991, data SHA-256 93b1d6c1bd7a6660 (compat-render) 93b1d6c1bd7a6660 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 wavetable_filesource: 72000 frames at 48000 Hz, peak 0.9433, data SHA-256 4c2bc8522c48f4ef (compat-render) 4c2bc8522c48f4ef (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 sample_osc: 72000 frames at 48000 Hz, peak 1.7102, data SHA-256 dfe6f50764e8650b (compat-render) dfe6f50764e8650b (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 filters_each: 72000 frames at 48000 Hz, peak 0.5799, data SHA-256 724f1d800ec1ac5a (compat-render) 724f1d800ec1ac5a (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 filter_model_0: 72000 frames at 48000 Hz, peak 0.5627, data SHA-256 f3ebf5c090081ff1 (compat-render) f3ebf5c090081ff1 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 filter_model_1: 72000 frames at 48000 Hz, peak 0.6948, data SHA-256 d939e00813acad78 (compat-render) d939e00813acad78 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 filter_model_2: 72000 frames at 48000 Hz, peak 0.8341, data SHA-256 6f96f822c60f1489 (compat-render) 6f96f822c60f1489 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 filter_model_3: 72000 frames at 48000 Hz, peak 1.1906, data SHA-256 9f9e0eca95cb04cb (compat-render) 9f9e0eca95cb04cb (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 filter_model_4: 72000 frames at 48000 Hz, peak 0.1321, data SHA-256 4e11cf9e338b8337 (compat-render) 4e11cf9e338b8337 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 filter_model_5: 72000 frames at 48000 Hz, peak 1.2673, data SHA-256 a95db0cfede9a2d8 (compat-render) a95db0cfede9a2d8 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 filter_model_6: 72000 frames at 48000 Hz, peak 0.9376, data SHA-256 45b7a9619dbc2e96 (compat-render) 45b7a9619dbc2e96 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 mod_matrix: 72000 frames at 48000 Hz, peak 2.1000, data SHA-256 4cb830ac210799c9 (compat-render) 4cb830ac210799c9 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 fx_chain: 72000 frames at 48000 Hz, peak 0.1890, data SHA-256 bbeb7adb49a4b65c (compat-render) bbeb7adb49a4b65c (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 oversampling_4x: 72000 frames at 48000 Hz, peak 1.0443, data SHA-256 6b3d705bbb8a788d (compat-render) 6b3d705bbb8a788d (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 random_phase: 72000 frames at 48000 Hz, peak 1.1708, data SHA-256 ef92a83bfbc02a61 (compat-render) ef92a83bfbc02a61 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 version_0_x: 72000 frames at 48000 Hz, peak 1.0990, data SHA-256 540da9afafa86530 (compat-render) 540da9afafa86530 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 version_1_5: 72000 frames at 48000 Hz, peak 0.9970, data SHA-256 4c7cef5e441c9fbd (compat-render) 4c7cef5e441c9fbd (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 2), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 version_1_6: 72000 frames at 48000 Hz, peak 0.9970, data SHA-256 4c7cef5e441c9fbd (compat-render) 4c7cef5e441c9fbd (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 2), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 tier_3: 72000 frames at 48000 Hz, peak 0.9970, data SHA-256 4c7cef5e441c9fbd (compat-render) 4c7cef5e441c9fbd (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 3), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 normalize: 72000 frames at 48000 Hz, peak 0.4669, data SHA-256 406bb05e35ba844f (compat-render) 406bb05e35ba844f (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 wavetable_modifiers: 72000 frames at 48000 Hz, peak 1.0926, data SHA-256 5755ae9cdf9b32fb (compat-render) 5755ae9cdf9b32fb (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 72000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-MIDI SMF: 30 events, written by tests/render/render_tests.py helpers
+48: T-JUCE8 fx_chain MIDI file block 300: 125000 frames at 48000 Hz, peak 0.2197, data SHA-256 81fc0770e02973ee (compat-render) 81fc0770e02973ee (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 125000 frames, block 300, 30 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 fx_chain MIDI file block 128: 125000 frames at 48000 Hz, peak 0.2161, data SHA-256 68975a46bb3a7eab (compat-render) 68975a46bb3a7eab (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 125000 frames, block 128, 30 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 mod_matrix MIDI file block 300: 125000 frames at 48000 Hz, peak 2.1000, data SHA-256 441e7a7162b3fed0 (compat-render) 441e7a7162b3fed0 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 125000 frames, block 300, 30 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 mod_matrix MIDI file block 128: 125000 frames at 48000 Hz, peak 2.1000, data SHA-256 e8adaae38e4c8693 (compat-render) e8adaae38e4c8693 (JUCE 8), bit-identical True
+48:     juce8_coexistence render: 125000 frames, block 128, 30 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+48: T-JUCE8 render comparison: 32 of 32 renders bit-identical to compat-render
+48: all T-JUCE8 render checks passed
+2/3 Test #48: juce8_render .....................   Passed   31.72 sec
+test 49
+    Start 49: juce8_audit
+
+49: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tools/scripts/audit_juce8.py" "/home/user/dub-compat-poc/build-juce8" "/home/user/dub-compat-poc/build-juce8/tests/juce8/juce8_coexistence_artefacts/Release/juce8_coexistence"
+49: Working Directory: /home/user/dub-compat-poc/build-juce8/tests/juce8
+49: Test timeout computed to be: 1800
+49: JUCE sources: /tmp/claude-0/s/116244843300/scratchpad/juce8src/JUCE
+49: linker: GNU ld (GNU Binutils for Ubuntu) 2.42
+49: [1] compile commands: 26 compatibility objects (no JUCE include directory or definition, hidden visibility), 3 T-JUCE8 sources (no compat/shim or upstream include directory), 16 JUCE module sources; all C++ sources C++17
+49: [2] link line flags: -DNDEBUG -O3 -Wl,--fatal-warnings -ldl -lpthread -lrt -o
+49:     no -ffast-math, no suppression flags, linker warnings are fatal; no crtfastmath constructor in juce8_coexistence or compat-render
+49: [3a] normal link: exit 0, linker output 0 bytes
+49: [3b] whole-archive probe (every compatibility object linked next to JUCE): exit 0, linker output 0 bytes
+49: [3c] negative control (redefined vcompat::EngineHost::setControl(int, double)): exit 1, 'multiple definition' reported: True
+49: [4a] nm -C over src/core/libvcompat_core.a, libvcompat_upstream.a: 0 juce:: symbols
+49: [4b] externally visible definitions: compatibility libraries 2570, JUCE objects 20266 (16 objects); shared: 0 outside the standard library, 15 standard-library template instantiations
+49:        standard library or runtime (one copy kept by the linker): DW.ref.__gxx_personality_v0
+49:        standard library or runtime (one copy kept by the linker): std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release()
+49:        standard library or runtime (one copy kept by the linker): std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>::_M_release_last_use_cold()
+49:        standard library or runtime (one copy kept by the linker): std::thread::_M_thread_deps_never_run()
+49:        standard library or runtime (one copy kept by the linker): std::vector<float, std::allocator<float> >::~vector()
+49:        standard library or runtime (one copy kept by the linker): std::vector<float, std::allocator<float> >::~vector()
+49:        standard library or runtime (one copy kept by the linker): void std::vector<unsigned long, std::allocator<unsigned long> >::_M_realloc_insert<unsigned long const&>(__gnu_cxx::__normal_iterator<unsigned long*, 
+49:        standard library or runtime (one copy kept by the linker): std::vector<unsigned long, std::allocator<unsigned long> >::~vector()
+49:        standard library or runtime (one copy kept by the linker): std::vector<unsigned long, std::allocator<unsigned long> >::~vector()
+49:        standard library or runtime (one copy kept by the linker): typeinfo for std::_Mutex_base<(__gnu_cxx::_Lock_policy)2>
+49:        standard library or runtime (one copy kept by the linker): typeinfo for std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>
+49:        standard library or runtime (one copy kept by the linker): typeinfo name for std::_Mutex_base<(__gnu_cxx::_Lock_policy)2>
+49:        standard library or runtime (one copy kept by the linker): typeinfo name for std::_Sp_counted_base<(__gnu_cxx::_Lock_policy)2>
+49:        standard library or runtime (one copy kept by the linker): typeinfo name for std::_Sp_make_shared_tag
+49:        standard library or runtime (one copy kept by the linker): std::_Sp_make_shared_tag::_S_ti()::__tag
+49:      self-test: planted vital::CombFilter::setupFilter(vital::SynthFilter::FilterState const&) detected: True
+49: [4c] allocator replacements defined by the compatibility libraries: 0
+49: [4d] visibility: 2833 hidden definitions, 37 default (all standard-library templates: True); dynamic exports of juce8_coexistence: 29 symbols, 0 from the compatibility code
+49: [4e] informative: 20 upstream classes in the global namespace with linkable symbols (no clash with JUCE 8.0.6, see [4b]; a clash hazard only against same-named classes in DUB MACHINE's own code): FileSource, FrequencyFilterModifier, LineGenerator, LoadSave, PhaseModifier, PitchDetector, ShepardToneSource, SlewLimitModifier, Tuning, WaveFoldModifier, WaveLineSource, WaveSource, WaveSourceKeyframe, WaveWarpModifier, WaveWindowModifier, WavetableComponent, WavetableComponentFactory, WavetableCreator, WavetableGroup, WavetableKeyframe
+49: [5] scan_symbols.sh:
+49:     symbols in /home/user/dub-compat-poc/build-juce8/libvcompat_upstream.a /home/user/dub-compat-poc/build-juce8/src/core/libvcompat_core.a /home/user/dub-compat-poc/build-juce8/vcompat-preset /home/user/dub-compat-poc/build-juce8/compat-render: 16265
+49:       in namespace juce:: (demangled):   0
+49:       mentioning 'juce' (mangled):        0
+49:       in private namespace vcompat_shim:: 220
+49:       undefined networking references:    0
+49:       'vital.audio' strings:              0
+49:       ldd compat-render: ld-linux-x86-64.so.2 libc.so.6 libgcc_s.so.1 libm.so.6 libmvec.so.1 libstdc++.so.6 linux-vdso.so.1 
+49:       ldd vcompat-preset: ld-linux-x86-64.so.2 libc.so.6 libgcc_s.so.1 libm.so.6 libmvec.so.1 libstdc++.so.6 linux-vdso.so.1 
+49:     RESULT: PASS
+49: RESULT: PASS
+3/3 Test #49: juce8_audit ......................   Passed    1.82 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Label Time Summary:
+juce8    =  35.14 sec*proc (3 tests)
+p7       =  35.14 sec*proc (3 tests)
+
+Total Test time (real) =  35.15 sec

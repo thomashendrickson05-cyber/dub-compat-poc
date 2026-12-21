@@ -1,33 +1,86 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P7 in progress (approved P7 only)
+## Active state — P7 implemented, awaiting the owner's review (approved P7 only)
 
-**Read this section first.** It is replaced by the full P7 state when P7 is finished.
+**Read this section first.**
 
 - 2026-12-21: the owner **conditionally accepted P6** (final commit
   `c3f730109eb6af5ba0617e70cbb1b55070c12dd0`, GitHub Actions push run 50750688326 and pull
   request run 50750695966, all 12 jobs green) and authorized **P7 only**: JUCE 8.0.6
   coexistence (T-JUCE8 on Linux: build, run and symbol audit; dependency and symbol
-  isolation; fit with DUB MACHINE's architecture). P8 and later are not approved. Never
-  merge, never force-push, never run macOS workflows, never touch DUB MACHINE.
-- **P6 condition:** T-DENORM passes only under the rule as recorded (median and 90th
-  percentile of the per-block minimum of three renders, changed twice after seeing results);
-  never claim strict compliance with the every-block wording.
+  isolation; fit with DUB MACHINE's architecture). **P8 and later are not approved.** Never
+  merge, never force-push, never run macOS workflows, never touch DUB MACHINE, no GUI, no
+  networking, no private or third-party presets.
+- **P6 condition (keep stated):** T-DENORM passes only under the rule as recorded (median
+  and 90th percentile of the per-block minimum of three renders, changed twice after seeing
+  results); never claim strict compliance with the every-block wording. Local GCC, Clang and
+  UBSan runs would fail that literal reading.
 - **Outstanding P5 item:** `fuzz_preset` has 642,803 of the required 10,000,000 executions;
   never mark it passed, never substitute `fuzz_preset_read`; procedure in
-  `docs/FUZZ_PRESET_COMPLETION.md`.
-- P7 work so far (checkpoint commits on the branch; nothing below is accepted yet):
-  - `-DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON` (Ninja) fetches JUCE 8.0.6 at `51a8a6d`
-    (`cmake/Juce8.cmake`) and builds `tests/juce8/` (`juce8_coexistence`: a test-only
-    `juce::AudioProcessor` driving `vcompat::EngineHost`); tests `juce8_selftest`,
-    `juce8_render` (`tests/juce8/juce8_tests.py`, bit-identical to compat-render),
-    `juce8_audit` (`tools/scripts/audit_juce8.py`).
-  - T-SHIM reference vectors from real JUCE 6.0.5 and 8.0.6 (`tests/juce_vectors/`,
-    generator `tests/juce8/shim_vectors.cpp`, 6.0.5 build `reference/juce605-vectors.cpp`);
-    the shim's `String::getIntValue`/`getDoubleValue` were corrected to match JUCE 6.0.5.
-  - T-NET runtime half: `tests/build/check_no_network.sh` (`net_unshare`); `scan_symbols.sh`
-    now also checks `ldd`.
-  - CI job `juce8` in `.github/workflows/linux.yml` (GCC, Clang, Clang ASan+UBSan).
+  `docs/FUZZ_PRESET_COMPLETION.md`; keep `tests/fuzz/corpus/fuzz_preset/` and
+  `docs/evidence/p5/` intact.
+- P7 status and evidence: `docs/P7_COMPLETION.md`, the newest `PROGRESS.md` entry,
+  `docs/DESIGN.md` §15 (deviations P7-1 to P7-5), `docs/UB_REPORT.md` F29–F33, logs in
+  `docs/evidence/p7/`. The final commit and its CI runs are in `PROGRESS.md` ("CI").
+- REF-A: re-run after the shim fix, still 8/8 bit-identical for one scripted MIDI sequence
+  and one chord on two presets, Linux (`docs/evidence/p7/refa_null_midi-kissup.log`). This
+  is **not** comprehensive sound parity (P8, unmeasured).
+
+### What P7 delivered
+
+| Part | Where | Evidence |
+|---|---|---|
+| Option `-DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON` (default OFF, needs tests and Ninja): FetchContent JUCE 8.0.6 at `51a8a6d7aeae7326956d747737ccf1575e61e209`, `GIT_SUBMODULES ""`, pin verified at configure | `cmake/Juce8.cmake`, `CMakeLists.txt` | CI prints the fetched HEAD |
+| `juce8_coexistence`: one console app linking `juce_core`, `juce_audio_basics`, `juce_audio_processors`, `juce_audio_utils` and both compatibility libraries; a test-only `juce::AudioProcessor` (`CompatProcessor`) hosting `vcompat::EngineHost` the way a JUCE 8 plug-in would; `-Wl,--fatal-warnings` | `tests/juce8/CMakeLists.txt`, `coexistence.cpp`, `coexistence_names.cpp` | `juce8_selftest` (59 checks), `juce8_render` (32/32 bit-identical with `compat-render`) |
+| Link and symbol audit: compile flags, link line, re-link, whole-archive probe with negative control, `juce::` count, overlap with JUCE (std-only, F31), allocator symbols, visibility and dynamic exports, global-namespace classes (F32), `scan_symbols.sh` | `tools/scripts/audit_juce8.py` | `juce8_audit` |
+| T-SHIM reference vectors from real JUCE 8.0.6 (T-JUCE8 executable) and JUCE 6.0.5 (REF-A tree); the shim must equal 6.0.5 and may differ from 8.0.6 only where the JUCE versions differ | `tests/juce8/shim_vectors.cpp`, `reference/juce605-vectors.cpp`, `tests/juce_vectors/*.tsv`, `tests/unit/test_shim.cpp` | `shim_unit` (3,232 cases; 0 differences from 6.0.5; 6 listed 8.0.6 differences, F30) |
+| Shim number parsing corrected to JUCE 6.0.5 (`getIntValue` = `atoi` semantics via `strtol`; `getDoubleValue` = port of `CharacterFunctions::readDoubleValue`, ISC) | `compat/shim/vcompat_shim.cpp` | F29; old shim's 11 differences in `docs/evidence/p7/test_shim-old-shim-c3f7301-vs-juce-vectors.log` |
+| T-NET runtime half: `compat-render` under `unshare -rn`; `ldd` allowlist in `scan_symbols.sh` | `tests/build/check_no_network.sh` (`net_unshare`), `tools/scripts/scan_symbols.sh` | `net_unshare`, `symbol_scan` |
+| `check_build_isolation.py` ignores the JUCE test's own objects in checks 1 and 2 (the audit covers them) and reads linker dependency files (CMake 3.31) as link inputs, checking them for JUCE objects | `tools/scripts/check_build_isolation.py` | `build_isolation` (F33) |
+| CI job `juce8` (GCC Release, Clang Release, Clang RelWithDebInfo ASan+UBSan): `ctest -L juce8 -V`, then the full suite in the JUCE tree; the T-NET step lifts Ubuntu 24.04's AppArmor user-namespace restriction | `.github/workflows/linux.yml` | CI runs in `PROGRESS.md` |
+
+Decisions to keep (reasons in DESIGN §15): static libraries with everything hidden, no
+export macro (P7-1); `juce8_render` compares with the same tree's `compat-render` (P7-2);
+MXCSR read directly because JUCE 8 made its FP-register accessors private (P7-3); the shim
+follows JUCE 6.0.5, judged against both JUCE versions (P7-4); never edit the vector files
+by hand, regenerate them with the commands in their headers (`reference/README.md` for
+6.0.5); JUCE is test-only and never linked into a compatibility target.
+
+### How to verify P7 from scratch
+
+```bash
+cmake -S . -B build-juce8 -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON
+cmake --build build-juce8
+ctest --test-dir build-juce8 -L juce8 -V
+ctest --test-dir build-juce8 -LE juce8 -j4
+```
+
+The JUCE build needs the X11, Xrandr, Xinerama, Xcursor, Xext, Xcomposite, freetype, fontconfig and
+ALSA development packages on Linux (the list is in the `juce8` CI job), because
+`juce_audio_utils` pulls in JUCE's GUI modules. To reuse a local JUCE checkout at the pin:
+`-DFETCHCONTENT_SOURCE_DIR_JUCE=/path/to/JUCE` (configure still checks the commit).
+
+### Known limitations carried forward
+
+- Linux x86-64 only. macOS, Apple Clang, ARM64 (P9) and Windows not run.
+- TSan was not run in the JUCE tree (the engine host's threads are covered by TSan in the
+  main tree).
+- DUB MACHINE's own symbols were not checked (F32 lists 20 upstream classes in the global
+  namespace that could clash with a DUB MACHINE class of the same name).
+- REF-A covers the P4 scope only; comprehensive sound parity is P8.
+- GCC renders still depend on the processor model (F22; root cause open).
+- P5 `fuzz_preset` count outstanding; P6 T-DENORM condition as stated above.
+
+**Next steps:**
+1. Wait for the owner's review of P7.
+2. If asked, finish the `fuzz_preset` count with `docs/FUZZ_PRESET_COMPLETION.md`.
+3. Do not start P8 or any later milestone without approval.
+
+### Test counts (P7)
+
+46 tests in a normal build: the 45 of P6 plus `net_unshare` (CTest "skipped" where
+unprivileged user namespaces are not allowed). A JUCE tree adds `juce8_selftest`,
+`juce8_render` and `juce8_audit` (49).
 
 ## Previous state — P6 implemented (conditionally accepted 2026-12-21)
 

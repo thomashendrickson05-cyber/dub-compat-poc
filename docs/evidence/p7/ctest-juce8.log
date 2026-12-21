@@ -1,0 +1,118 @@
+Internal ctest changing into directory: /home/user/dub-compat-poc/build-juce8
+Test project /home/user/dub-compat-poc/build-juce8
+      Start 43: render_det
+      Start 31: host_alloc
+      Start 44: fuzz_replay_preset
+ 1/49 Test #31: host_alloc .......................   Passed   43.69 sec
+      Start 16: fft_patch_kiss_upstream
+ 2/49 Test #44: fuzz_replay_preset ...............   Passed   47.90 sec
+      Start 48: juce8_render
+ 3/49 Test #43: render_det .......................   Passed   71.32 sec
+      Start 15: fft_patch_kiss_fixed
+ 4/49 Test #16: fft_patch_kiss_upstream ..........   Passed   34.98 sec
+      Start 36: host_multidet
+ 5/49 Test #48: juce8_render .....................   Passed   31.60 sec
+      Start 32: host_rapid_100
+ 6/49 Test #32: host_rapid_100 ...................   Passed   11.59 sec
+      Start  5: preset_load
+ 7/49 Test #36: host_multidet ....................   Passed   17.12 sec
+      Start 37: host_multidet_small
+ 8/49 Test #15: fft_patch_kiss_fixed .............   Passed   30.39 sec
+      Start 40: render_fixtures
+ 9/49 Test #37: host_multidet_small ..............   Passed   11.72 sec
+      Start 34: host_multi_all
+10/49 Test  #5: preset_load ......................   Passed   17.00 sec
+      Start 35: host_loaders
+11/49 Test #40: render_fixtures ..................   Passed   12.05 sec
+      Start  9: preset_roundtrip
+12/49 Test #35: host_loaders .....................   Passed    6.40 sec
+      Start 41: render_cli
+13/49 Test #34: host_multi_all ...................   Passed    7.59 sec
+      Start  4: preset_render
+14/49 Test #41: render_cli .......................   Passed    5.85 sec
+      Start 33: host_multi
+15/49 Test  #4: preset_render ....................   Passed    6.59 sec
+      Start 27: host_timing
+16/49 Test  #9: preset_roundtrip .................   Passed    8.40 sec
+      Start  1: preset_validate
+17/49 Test #33: host_multi .......................   Passed    3.31 sec
+      Start 12: preset_boundaries
+18/49 Test  #1: preset_validate ..................   Passed    3.99 sec
+      Start  2: preset_tier
+19/49 Test #12: preset_boundaries ................   Passed    3.73 sec
+      Start 49: juce8_audit
+20/49 Test #27: host_timing ......................   Passed    6.27 sec
+      Start 42: render_midi
+21/49 Test  #2: preset_tier ......................   Passed    3.12 sec
+      Start 21: verify_upstream_negative
+22/49 Test #49: juce8_audit ......................   Passed    2.11 sec
+      Start 29: host_retire
+23/49 Test #42: render_midi ......................   Passed    1.80 sec
+      Start 30: host_saturation
+24/49 Test #21: verify_upstream_negative .........   Passed    0.54 sec
+      Start  3: preset_linked
+25/49 Test  #3: preset_linked ....................   Passed    0.70 sec
+      Start 28: host_crossfade
+26/49 Test #30: host_saturation ..................   Passed    0.84 sec
+      Start 23: net_unshare
+27/49 Test #29: host_retire ......................   Passed    1.28 sec
+      Start 26: host_lifecycle
+28/49 Test #23: net_unshare ......................   Passed    0.47 sec
+      Start 22: symbol_scan
+29/49 Test #28: host_crossfade ...................   Passed    0.64 sec
+      Start  6: preset_upgrade
+30/49 Test #26: host_lifecycle ...................   Passed    0.59 sec
+      Start 24: build_isolation
+31/49 Test #22: symbol_scan ......................   Passed    0.45 sec
+      Start  8: preset_api
+32/49 Test  #6: preset_upgrade ...................   Passed    0.50 sec
+      Start 47: juce8_selftest
+33/49 Test #24: build_isolation ..................   Passed    0.32 sec
+      Start 20: verify_upstream
+34/49 Test #20: verify_upstream ..................   Passed    0.15 sec
+      Start 45: fuzz_replay_preset_read
+35/49 Test  #8: preset_api .......................   Passed    0.38 sec
+      Start  7: fixture_reproducibility
+36/49 Test #45: fuzz_replay_preset_read ..........   Passed    0.21 sec
+      Start 46: fuzz_replay_base64_lfo
+37/49 Test #46: fuzz_replay_base64_lfo ...........   Passed    0.14 sec
+      Start 17: engine_link_smoke
+38/49 Test #17: engine_link_smoke ................   Passed    0.15 sec
+      Start 14: shim_no_file_access
+39/49 Test #14: shim_no_file_access ..............   Passed    0.02 sec
+      Start 10: preset_primitives
+40/49 Test #10: preset_primitives ................   Passed    0.03 sec
+      Start 13: shim_unit
+41/49 Test #13: shim_unit ........................   Passed    0.03 sec
+      Start 11: preset_engine_boundary
+42/49 Test #11: preset_engine_boundary ...........   Passed    0.00 sec
+      Start 39: render_formats
+43/49 Test #39: render_formats ...................   Passed    0.00 sec
+      Start 19: no_shim_leak
+44/49 Test #19: no_shim_leak .....................   Passed    0.00 sec
+      Start 25: host_midi_mock
+45/49 Test #25: host_midi_mock ...................   Passed    0.00 sec
+      Start 18: core_no_shim_leak
+46/49 Test #18: core_no_shim_leak ................   Passed    0.00 sec
+47/49 Test  #7: fixture_reproducibility ..........   Passed    0.53 sec
+48/49 Test #47: juce8_selftest ...................   Passed    1.58 sec
+      Start 38: host_denorm
+49/49 Test #38: host_denorm ......................   Passed    6.52 sec
+
+100% tests passed, 0 tests failed out of 49
+
+Label Time Summary:
+build          =   1.62 sec*proc (6 tests)
+fuzz           =  48.25 sec*proc (3 tests)
+integration    = 144.33 sec*proc (10 tests)
+juce8          =  35.29 sec*proc (3 tests)
+p4             =  84.60 sec*proc (12 tests)
+p5             =  65.54 sec*proc (6 tests)
+p6             = 115.08 sec*proc (5 tests)
+p7             =  35.77 sec*proc (4 tests)
+preset         =  44.56 sec*proc (9 tests)
+stress         =  57.73 sec*proc (6 tests)
+timing         =   6.52 sec*proc (1 test)
+unit           =  65.43 sec*proc (6 tests)
+
+Total Test time (real) = 139.76 sec

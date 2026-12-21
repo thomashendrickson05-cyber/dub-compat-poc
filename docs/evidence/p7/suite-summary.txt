@@ -1,0 +1,8 @@
+build build=0 ctest=0 seconds=151 100% tests passed, 0 tests failed out of 46
+build-clang build=0 ctest=0 seconds=163 100% tests passed, 0 tests failed out of 46
+build-ubsan build=0 ctest=0 seconds=272 100% tests passed, 0 tests failed out of 46
+build-asan build=0 ctest=0 seconds=475 100% tests passed, 0 tests failed out of 46
+build-tsan build=0 ctest=0 seconds=1021 100% tests passed, 0 tests failed out of 46
+build-juce8 build=0 ctest=0 seconds=140 100% tests passed, 0 tests failed out of 49
+build-juce8-asan build=0 ctest=0 seconds=525 100% tests passed, 0 tests failed out of 49
+done
