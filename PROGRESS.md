@@ -135,8 +135,11 @@ here (one block), as stated in the P6 condition.
 
     9248771  push 50898223250  PR 50898232427  failure: the three T-JUCE8 jobs, step "Full suite in the JUCE tree" (build_isolation, F33); the other 6 jobs success
     fff95df  push 50900288623  PR 50900300693  success, all 9 jobs in each run
+    3a2d661  push 50908023423  PR 50908034163  success, all 9 jobs in each run
 
-The final commit's runs are recorded below this line when they have finished.
+`3a2d661` is the last commit with code, test or evidence changes of P7 (its own changes:
+checklist, evidence logs, PROGRESS and HANDOFF). The commit after it only adds the `3a2d661`
+line above; its CI runs are listed in the final P7 report.
 
 ## 2026-12-21 — P6 implemented: deterministic playback, seed control, round-trip export
 
