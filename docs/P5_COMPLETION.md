@@ -7,6 +7,11 @@ rows of the test catalog, risks R3/R4 and gates G2/G3) to its implementation and
 evidence. The full specification is private and is not in this repository; only the
 pass rules needed to judge each row are paraphrased.
 
+**Owner decision (2026-12-21):** P5 is **conditionally accepted** (final commit `140134f`,
+CI green) and P6 is authorized. The `fuzz_preset` 10,000,000-execution criterion below stays
+**outstanding**; it is not marked passed, and the loader-only `fuzz_preset_read` count is not
+a substitute. How to finish it on a dedicated machine: `docs/FUZZ_PRESET_COMPLETION.md`.
+
 Status words:
 - **pass**: a test ran and met the stated rule (output linked);
 - **not met**: stated plainly, with the measured value and what remains;

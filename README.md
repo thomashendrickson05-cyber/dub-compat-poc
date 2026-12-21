@@ -19,8 +19,9 @@ integrated into DUB MACHINE yet.
 | P2 | Compile that engine **without JUCE**, using a small private stand-in | Done: builds and links with GCC 13 and Clang 18 on Linux; 10/10 tests pass |
 | P3 | Preset loading, validation, version upgrade | **Done** (loader/CLI, 24 original valid + 82 malformed fixtures; clean local GCC/Clang 22/22, ASan/UBSan 8/8; see `PROGRESS.md` and PR checks) |
 | P4 | Engine host, MIDI adapter, offline WAV renderer and required host-safety tests | **Done** (accepted by the owner at `1fa77c0`). T-MIDI, T-ALLOC, T-RETIRE, T-RAPID pass; REF-A: 8 random-free fixtures bit-identical for one scripted MIDI sequence on Linux. See `docs/P4_COMPLETION.md`. |
-| P5 | Sanitizers (upstream code included), multi-instance stress, fuzzing | **Implemented; awaiting the owner's review.** See `docs/P5_COMPLETION.md` for each criterion, including the one not met (fuzz_preset execution count). |
-| P6 and later | Determinism, round trip, reference parity, platforms, integration | **Not approved; not started** |
+| P5 | Sanitizers (upstream code included), multi-instance stress, fuzzing | **Conditionally accepted** by the owner (final commit `140134f`). **One criterion is still outstanding:** `fuzz_preset` ran 642,803 of the required 10,000,000 executions; it must be finished on a dedicated machine (`docs/FUZZ_PRESET_COMPLETION.md`). See `docs/P5_COMPLETION.md`. |
+| P6 | Deterministic playback, random seed control, preset round-trip export | **Implemented; awaiting the owner's review.** T-DET, T-ROUNDTRIP, T-MULTI (deterministic clause) and T-DENORM (x86) pass on Linux x86-64 (T-DENORM under a rule changed twice after seeing results, both changes recorded; the round-trip engine dumps differ only in the declared version for four older-version fixtures). See `docs/P6_COMPLETION.md`. |
+| P7 and later | Reference parity, platforms, integration | **Not approved; not started** |
 
 What exists now: the engine compiles without JUCE (P2); presets are loaded, validated and
 upgraded safely (P3); and P4 adds a real-time **engine host** (loads presets on a
@@ -34,8 +35,8 @@ sequence, by this engine and by upstream Vital's own code (a test-only reference
 `reference/`), on Linux with the upstream FFT setting: the eight outputs were
 **identical to the last bit**. That is evidence for those eight presets and that MIDI
 sequence, **not comprehensive sound parity** with Vital, which is milestone P8 and has
-not been measured. Presets that use randomness cannot be compared yet (P6). Nothing has
-been compared on macOS, and no third-party presets have been tested.
+not been measured. Nothing has been compared on macOS, and no third-party presets have
+been tested.
 
 P5 added safety evidence:
 - the whole test suite under AddressSanitizer and UndefinedBehaviorSanitizer, with Vital's
@@ -44,6 +45,21 @@ P5 added safety evidence:
 - fuzzing of the preset loader.
 
 See `docs/P5_COMPLETION.md` and `PROGRESS.md` for the real output.
+
+P6 makes renders repeatable and presets exportable:
+- **Deterministic mode** (`--deterministic`): random elements (random oscillator phase,
+  random LFOs) start from a fixed seed, so the same preset and the same notes give
+  bit-identical audio, in a fresh process or after other presets were loaded, and with four
+  engine hosts loading presets at the same time. Without it, behaviour is Vital's own: random
+  elements differ between loads.
+- **Round-trip export** (`--export`): writes the loaded engine's state as a `.vital` file;
+  exporting that file again gives the same bytes, and keys this engine does not know are
+  kept. Sample data is written exactly (Vital's own save rounds it slightly).
+- **Denormal check**: a 30-second fading effects tail does not slow the engine down, and the
+  host's floating-point settings are restored after every block.
+
+Deterministic mode does not make random presets sound like Vital's own renders of them;
+that comparison is milestone P8.
 
 ## Build and test (Linux)
 
@@ -66,7 +82,9 @@ Sanitizers (Clang; Vital's code is instrumented too): `-DVCOMPAT_SANITIZE="addre
 `-DVCOMPAT_SANITIZE=thread` (T-TSAN). Use `-DCMAKE_BUILD_TYPE=RelWithDebInfo` and a separate
 directory for each. Stress runs:
 `build-tsan/tests/test_engine_host rapid tests/fixtures 1000 small` (T-RAPID 1,000) and
-`build-tsan/tests/test_engine_host multi tests/fixtures 4 25 small all` (four hosts).
+`build-tsan/tests/test_engine_host multi tests/fixtures 4 25 small all` (four hosts) and
+`build-tsan/tests/test_engine_host multidet tests/fixtures 2 4 small` (four hosts, deterministic
+clause).
 
 Fuzzing (Clang, libFuzzer):
 
@@ -92,8 +110,17 @@ Options: `--rate` (default 48000), `--block` (128), `--bpm` (120), `--length` (3
 `--allow-silence`, `--max-peak-dbfs` (+12). The output is a 32-bit float stereo WAV
 exactly as the engine produced it: never normalized or limited. Exit codes: 0 ok,
 2 preset rejected, 3 non-finite audio, 4 error, 5 unexpected silence, 6 too loud.
-`--deterministic`, `--seed-base` and `--export` are reserved for milestone P6 and are
-refused (exit 4), never ignored.
+P6 options:
+- `--deterministic [--seed-base N]`: fixed random seeds (default base 0), so repeated renders
+  are bit-identical; `--repeat N` renders N times in the same process and fails (exit 4)
+  unless all N are bit-identical. The report lists the SHA-256 of each render's audio data.
+- `--export OUT.vital`: writes the engine's state as a preset (no audio is rendered; the
+  render options are refused with it).
+
+```bash
+build/compat-render --preset tests/fixtures/random_phase.vital --out a.wav --deterministic --repeat 2
+build/compat-render --preset tests/fixtures/roundtrip/unknown_keys.vital --export copy.vital
+```
 
 Note names follow upstream Vital's convention, in which the octave number changes at A:
 C3 = 48 and C4 = 60 as usual, but A3 = 45 (the A below C3). MIDI numbers avoid any doubt.
@@ -142,9 +169,10 @@ Options: `-DVCOMPAT_FFT=auto|vdsp|kiss_fixed|kiss_upstream`,
 the documented Linux toolchains. Both KISS implementations remain preserved and
 regression-tested. Other platforms/FFT audio comparisons remain unverified.
 
-The owner accepted P3 and authorized P4 only. P4 is implemented and awaits review;
-P5 and later are not approved and not started. The original specification was supplied
-privately and is not in this public repository.
+The owner accepted P4, conditionally accepted P5 (with the `fuzz_preset` count outstanding)
+and authorized P6 only. P6 is implemented and awaits review; P7 and later are not approved
+and not started. The original specification was supplied privately and is not in this
+public repository.
 
 ## What is in here
 
@@ -160,6 +188,8 @@ privately and is not in this public repository.
 | `reference/` | Test-only reference renderer (REF-A); never shipped |
 | `tests/fuzz/` | T-FUZZ targets, replay driver, seed generator, dictionary, corpus and crash reproducers |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist |
+| `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding P5 `fuzz_preset` 10M count |
+| `docs/P6_COMPLETION.md` | P6 requirement-to-evidence checklist |
 | `tools/scripts/` | Scripts that fetch, patch and verify the upstream files and check the build |
 | `tests/` | The tests (none of them are shipped) |
 | `docs/` | Design notes, deviations from the plan, findings, raw logs |

@@ -130,7 +130,7 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Current P5 state and next steps, accepted P3/P4 baselines, historical handoff and restrictions |
+| `HANDOFF.md` | Current P6 state and next steps, the outstanding P5 fuzz item, accepted P3/P4 and conditionally accepted P5 baselines, historical handoff and restrictions |
 | `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist (sanitizers, T-MULTI, fuzzing) |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding 10M `fuzz_preset` count on a dedicated machine |

@@ -1,8 +1,76 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P5 implemented, awaiting the owner's review (approved P5 only)
+## Active state — P6 implemented, awaiting the owner's review (approved P6 only)
 
 **Read this section first.**
+
+- 2026-12-21: the owner **conditionally accepted P5** (final commit
+  `140134f7edf2f0320436d431c135ef7c7278f507`, all 12 GitHub Actions jobs green) and
+  authorized **P6 only**: deterministic playback, random seed control and preset round-trip
+  export (T-DET, T-ROUNDTRIP, T-MULTI including its deterministic clause, T-DENORM on x86).
+  P7 and later are not approved. Work on `claude/festive-feynman-hlu4ua`; keep draft PR #1;
+  never merge, never force-push, never run macOS workflows, never touch DUB MACHINE, no GUI,
+  no networking, no private or third-party presets.
+- **Outstanding P5 item (condition of the acceptance):** T-FUZZ `fuzz_preset` has 642,803 of
+  the required 10,000,000 executions. Never mark it passed; never substitute the loader-only
+  `fuzz_preset_read` count. The complete procedure for a dedicated machine (hardware
+  estimate, exact build and run commands, resume, crash handling, documents to update) is
+  `docs/FUZZ_PRESET_COMPLETION.md`. The committed corpus `tests/fuzz/corpus/fuzz_preset/`
+  and the evidence in `docs/evidence/p5/` must stay intact.
+- P6 status and evidence: `docs/P6_COMPLETION.md`, the newest `PROGRESS.md` entry,
+  `docs/DESIGN.md` §14, `docs/UB_REPORT.md` F25–F28 and the F11/F15 follow-ups, logs in
+  `docs/evidence/p6/`.
+- Last code commit of P6: `51cb46e3ac4b87dbe81d00c72519c979657486cc` (all five local
+  builds 45/45; GitHub Actions in `docs/P6_COMPLETION.md`). The commit after it changes
+  only documentation and evidence logs; check its CI with
+  `gh api repos/<owner>/<repo>/actions/runs?head_sha=...`.
+- REF-A: still 8/8 bit-identical for one scripted MIDI sequence on Linux (`kiss_upstream`,
+  random-free fixtures). This is **not** comprehensive sound parity (P8, unmeasured).
+  Deterministic mode does not make random presets match upstream renders (DESIGN §14).
+
+### What P6 delivered
+
+| Part | Where | Evidence |
+|---|---|---|
+| Seed control: `resetSeedCounterForTesting`, `BuildOptions`/`EngineHost::Options` `deterministicSeeds` + `seedBase` (set under the builder lock right before construction; `RandomValues` pre-warmed) | `include/vcompat/preset.h`, `include/vcompat/engine_host.h`, `src/core/engine/builder.cpp` | `preset_roundtrip` (seed API), `render_det`, `host_multidet*` |
+| Round-trip export: `exportPreset` (mirror of `LoadSave::stateToJson`, merged into the source document, exact PCM, actual sample data) | `src/core/engine/preset_writer.cpp`, `src/core/export_merge.*` | `preset_roundtrip` (T-ROUNDTRIP), `render_cli` |
+| `compat-render --deterministic --seed-base --repeat --export` | `tools/compat-render/main.cpp` | `render_cli`, `render_det` |
+| T-DET | `tests/render/render_tests.py` mode `det` | `render_det` |
+| T-MULTI deterministic clause | `tests/host/test_engine_host.cpp` mode `multidet` | `host_multidet`, `host_multidet_small` (also under TSan) |
+| T-DENORM (x86) | `tests/host/test_engine_host.cpp` mode `denorm` | `host_denorm` |
+| Unknown-keys fixture | `tools/fixtures/make_fixtures.py` → `tests/fixtures/roundtrip/unknown_keys.vital` | `fixture_reproducibility` |
+
+Decisions to keep (reasons in DESIGN §14): exact PCM inverse instead of upstream's
+truncating save (F25); the sample's own data instead of the guard-offset serialization
+(F11); a source `line_mapping` is always written; exports are labelled 1.0.6 and keep
+retail-only keys verbatim; `--deterministic --seed-base 0` deliberately differs from a fresh
+process without the flag (pre-warmed `RandomValues`); T-DENORM measures thread CPU time and
+requires the median and p90 of the last 10 s (p99 was the first rule; changed after the
+first runs because of timer-interrupt blocks, F26), applied to the per-block minimum of
+three bit-identical renders (one render was the first method; changed after the local
+UBSan suite on `0458498` failed with machine interference, log kept in
+`docs/evidence/p6/`). The maximum per-block ratio is reported, not required: on this VM it
+exceeds 1.5 x in some builds; on the GitHub runners it stayed below 1.11 x (see
+`docs/P6_COMPLETION.md`).
+
+Two bugs in the new test code were found by the CI sanitizer jobs and fixed: a
+use-after-free in `test_roundtrip` (ASan, F27, fixed in `4f1cc0b`) and a data race from
+worker threads calling `CHECK()` in `multidet` (TSan, F28, seen on `eb7e363` and `4f1cc0b`,
+fixed in `0458498`). Keep `CHECK()` on the main
+thread in multi-threaded tests (the counter is a plain global).
+
+**Next steps:**
+1. Wait for the owner's review of P6.
+2. If asked, finish the `fuzz_preset` count with `docs/FUZZ_PRESET_COMPLETION.md`.
+3. Do not start P7 or any later milestone without approval.
+
+### Test counts (P6)
+
+45 tests in a normal build: the 40 of P5 plus `preset_roundtrip`, `render_det`,
+`host_multidet`, `host_multidet_small` and `host_denorm`. `host_denorm` is RUN_SERIAL and
+returns 77 (CTest "skipped") on non-x86 machines.
+
+## Previous state — P5 (conditionally accepted 2026-12-21; `fuzz_preset` count outstanding)
 
 - Owner accepted P4 at `1fa77c011fe8c969f4687272b7cc576f257edcb2` (GitHub Actions
   green) on 2026-12-21 and authorized **P5 only**: sanitizers and fuzzing (T-ASAN,
@@ -38,11 +106,9 @@ specification requires (0 crashes). Finishing it needs about 28 hours on 4 cores
 `docs/P5_COMPLETION.md` "What remains". Do not describe T-FUZZ as passed for that target
 until a real run reaches the count.
 
-**Next steps:**
-1. Wait for the owner's review of P5.
-2. If asked, complete the `fuzz_preset` execution count on dedicated hardware.
-3. Do not start P6 (determinism, T-DET, T-ROUNDTRIP, T-DENORM, the T-MULTI deterministic
-   clause) without approval.
+**Next steps (historical, superseded by the P6 section above):** the owner reviewed P5,
+accepted it conditionally and approved P6; the `fuzz_preset` count remains to be finished
+(`docs/FUZZ_PRESET_COMPLETION.md`).
 
 **If a GitHub runner fails `preset_load` (GCC):**
 - read the `RUNTIME_COMPARISON` line in the job log;
@@ -91,7 +157,8 @@ reported as "not measured". REF-A: `reference/README.md`.
   identical (`docs/evidence/p4/ci-runtime-comparison-8573C.json`). If it recurs: read the
   `RUNTIME_COMPARISON` line in the gcc job log; add the model only if `old_equals_new` is
   true and the state equals an existing reviewed golden. Never edit goldens or add tolerance.
-- Random-phase / random-modulation presets differ between processes (seed counter): P6.
+- Random-phase / random-modulation presets differ between processes (seed counter):
+  resolved in P6 by `--deterministic` (default behaviour stays upstream's).
 - No macOS / vDSP / ARM64 / Windows run (macOS workflows are forbidden without approval).
 - REF-A covers only random-free fixtures and the T-MIDI script; full parity is P8.
 - CC121/CC123 release all channels, as upstream does (bug-compatible, DESIGN 12).
@@ -669,7 +736,11 @@ tests take about 25-30 s each.
 - Unverified assumptions about retail 1.5/1.6 (section 5.2, SLOPPY-derived).
 - The original handoff's `poc/<milestone>-<slug>` branch naming was not used (tooling).
 
-## 10. Remaining milestones (names from the owner's handoff; none beyond P3 approved)
+## 10. Remaining milestones (historical P3-era section; current approval: P6 only)
+
+Status as of 2026-12-21: P0–P4 accepted, P5 conditionally accepted (`fuzz_preset` count
+outstanding), P6 implemented and awaiting review, P7 and later not approved. The text
+below is the original P3-era overview and is kept for history.
 
 P3 loader/validator/upgrader (in progress) → P4 engine host and `compat-render`
 (offline renderer, MIDI adapter) → P5 real-time safety / engine swap → P6 determinism

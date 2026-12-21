@@ -607,3 +607,136 @@ How they are built and run:
   `tests/fuzz/regressions/` as ordinary regression tests.
 - Seeds and the dictionary come from the project's own fixtures (`tests/fuzz/make_seeds.py`).
   The full fixtures are passed as a second, read-only seed directory.
+
+## 14. P6: deterministic playback, seed control and round-trip export
+
+Approved by the owner on 2026-12-21 together with the conditional acceptance of P5 (the
+`fuzz_preset` 10M execution count stays outstanding; `docs/FUZZ_PRESET_COMPLETION.md`).
+Requirement-to-evidence checklist: `docs/P6_COMPLETION.md`.
+
+### Seed control (handoff 4.8 / R8)
+
+Upstream seeds every `RandomGenerator` from one process-wide counter
+(`utils::RandomGenerator::next_seed_`, atomic since patch 0002), incremented by every
+constructor and copy constructor. Users: FileSource, TriggerRandom, RandomLfo,
+SynthOscillator, SampleSource and the default `Sample` noise. The SoundEngine constructor
+creates every voice (`setPolyphony(kMaxPolyphony)`), so no generator is constructed while
+processing; all of an engine's seeds are taken during its construction.
+
+- `vcompat::resetSeedCounterForTesting(int seedBase)` sets the counter under the process-wide
+  builder lock (`constructionMutex`). `seedCounterForTesting()` reads it.
+- `BuildOptions::deterministicSeeds` / `seedBase` (and the same fields in
+  `EngineHost::Options`): `makeFreshEngine` sets `next_seed_ = seedBase` inside the builder lock
+  immediately before constructing the engine, as R8 specifies. Concurrent builds cannot
+  interleave with it.
+- Pre-warming: `RandomValues::instance()` (a function-local static in `synth_oscillator.h`,
+  fixed seed 4) takes one counter value in its constructor, the first time a SynthOscillator is
+  constructed in a process. Without care, the first deterministic build of a process would get
+  a gap in its seed sequence that later builds do not. The reset therefore calls
+  `RandomValues::instance()` before storing `seedBase`.
+- Consequence: `--deterministic --seed-base 0` is **not** the same seed sequence as a fresh
+  process without `--deterministic` (which has the gap after the first SynthOscillator). Both
+  are reproducible. For REF-A (upstream in a fresh process) use fresh processes without
+  `--deterministic`, as the P4 REF-A comparison did.
+- Without `deterministicSeeds`, behaviour is upstream's: seeds continue across builds, so the
+  second build of a random-using preset in one process sounds different (shown by the T-DET
+  negative control).
+
+What is *not* covered by seed control: anything that depends on host transport time
+(`correctToTime` receives the host's frame position), block layout, MIDI timing and control
+changes. Identical inputs at identical host frames are required for identical output; T-MULTI's
+deterministic clause reproduces the frame at which each engine became live.
+
+### Round-trip export
+
+`vcompat::exportPreset(BuiltEngine&, const PresetDocument&, ImportReport&)`
+(`src/core/engine/preset_writer.cpp`, GPL-3.0-or-later, adapted from
+`LoadSave::stateToJson`, load_save.cpp 94–151) produces the engine's state in upstream's save
+format and merges it into the source document as read (`src/core/export_merge.cpp`,
+AGPL-3.0-only, safe code without fast-math):
+
+- every engine control; the 64 modulation slots; the 8 LFO shapes; each wavetable from
+  `WavetableCreator::stateToJson`; the sample; `synth_version` "1.0.6"; preset name, author,
+  comments, style and macro names (upstream keeps these in `SynthBase`; this port keeps them in
+  `BuiltEngine` metadata, defaults as `SynthBase`);
+- objects merge recursively: an original key the engine does not write is kept verbatim
+  (`export.kept_unknown_key`, Info), except the two keys upstream's save writes only
+  sometimes at that path (`line_mapping` of a modulation slot, `samples_stereo` of the sample):
+  if the engine's state lacks them they are not copied (`export.dropped_omitted_key`), because
+  copying them would contradict the engine's state (e.g. stereo data for a sample the engine
+  holds as mono). A source `line_mapping` is always written from the engine (deviation 3
+  below), so for it the rule is only a fallback. Surplus original array entries are dropped
+  (`export.dropped_entries`); an `export.summary` is always added;
+- a source `synth_version` other than 1.0.6 is relabelled (`export.version_relabelled`: Warning
+  when the source is newer, Info when older). Retail-only keys of newer files are kept verbatim;
+  whether a newer reader treats them correctly inside a 1.0.6-labelled file is untested;
+- the output is canonical JSON (`json::writeCanonical`, shortest round-trip floats), so
+  export(export(x)) == export(x) byte for byte.
+
+Deviations from upstream's `stateToJson`, each needed for T-ROUNDTRIP and documented as F25/F11
+in `docs/UB_REPORT.md`:
+
+1. **Exact PCM.** Upstream's `floatToPcmData` truncates toward zero with scale 32767 while the
+   decoder multiplies by 1/32767, so a save/load cycle can lose one LSB per value and maps
+   -32768 to -32767 (F25). The export uses the exact inverse of the decoder (round to nearest,
+   clamp to [-32768, 32767]); every 16-bit value round-trips (tested for all 65,536). Values
+   that were not loaded from PCM (the engine's default sample noise when a preset has no
+   sample) cannot be represented exactly: `export.pcm_rounded` (Info) is reported, and the
+   sample hashes of the re-imported engine differ from the original (checked; nothing else does).
+2. **Actual sample data.** Upstream serializes from the buffer start, i.e. four guard values,
+   and drops the last four samples (F11). The export writes the sample's own data (buffer
+   offset `kBufferSamples`).
+3. **Linear modulation mappings.** Upstream writes `line_mapping` only when it is not linear.
+   A linear mapping present in the source is written (from the engine) so the document does not
+   lose it.
+4. FileSource audio keeps upstream's saved length (`max_position + 2 * window + extra`), with
+   exact PCM.
+
+The export runs on a `BuiltEngine` that is not live in a host (it reads engine objects without
+synchronization); `compat-render --export` builds its own engine. The handoff placed the
+exporter under `src/export/`; it lives in `src/core/engine/preset_writer.cpp` (engine code,
+built with the engine wrappers' flags) and `src/core/export_merge.cpp` (safe code), because the
+first needs engine headers and the second must not see fast-math.
+
+### `compat-render` options added
+
+`--deterministic`, `--seed-base N` (requires `--deterministic`; 0–2147483647),
+`--repeat N` (1–16: N renders in one process, each with a fresh `EngineHost`; exit 4 unless all
+WAV data chunks are bit-identical; the first is written) and `--export FILE.vital` (build,
+export, exit; render options are refused with it). The report gains a `determinism` section
+(SHA-256 of each repetition's WAV data chunk and its allocations after warm-up) and an `export`
+section. The P4 refusals ("reserved for milestone P6") are gone.
+
+### Tests
+
+| Test | What it checks |
+|---|---|
+| `preset_roundtrip` (T-ROUNDTRIP) | every valid fixture plus `roundtrip/unknown_keys.vital`: load → export A → reload A → export B; A == B byte for byte (canonical), engine dumps of original and A equal (except `metadata.synth_version` for relabelled versions), 12 unknown keys preserved verbatim; merge rules; PCM inverse; seed API |
+| `render_det` (T-DET) | every valid fixture rendered twice in fresh processes and twice in one process with `--deterministic`; SHA-256 of the WAV data chunk computed in Python; negative controls |
+| `host_multidet`, `host_multidet_small` (T-MULTI deterministic clause) | four hosts, real-time paced audio threads, random loads, non-deterministic builds on other threads; each host's final engine equals a single-instance render bit for bit; seed base 1 differs; without deterministic seeds the renders differ |
+| `host_denorm` (T-DENORM, x86) | 30 s effects tail decaying below −650 dBFS; per-block thread CPU time; MXCSR next to `process()` for two host states; FZ and DAZ inside `process()` |
+| `render_cli` | the new options, their failure paths and CLI export round trip |
+
+T-DENORM details. CPU time per `process()` call (`CLOCK_THREAD_CPUTIME_ID`) is measured,
+because wall time includes preemption by other processes. The 30 s tail is rendered three
+times, each by a fresh host with deterministic seeds; the three outputs must be
+bit-identical, so the same signal is measured three times. The per-block time used for the
+rule is the minimum over the three renders of the same block: a denormal slowdown depends on
+the signal and would show at the same blocks in every render, while machine interference
+lands at different times in each render. The required statistics are the median and the
+90th percentile of the last 10 s of that series, each ≤ 1.5 × the median of its first 2 s.
+Each render's own ratios, the p99, the maximum and the literal every-block count are printed.
+
+Two changes were made after seeing results (old value, new value, reason):
+1. p99 → p90. The first runs showed one block in about 35 hit by the kernel's 4 ms timer
+   interrupt (CONFIG_HZ=250), charged to the thread; the 99th percentile sat on those blocks
+   in both windows (first 2 s: p99 = 1.69 × its own median).
+2. single render → per-block minimum of three renders. The UBSan suite on `0458498` failed
+   (p90 = 1.804 ×) with per-second medians from 228 to 441 µs inside one render, including at
+   3–4 s, where the output is still at −209 dBFS, far above the denormal range; the same build
+   had passed on `4f1cc0b`. The failing log is kept
+   (`docs/evidence/p6/ctest_build-ubsan-0458498-denorm-failure.log`).
+
+No negative control (denormals not flushed) is possible, because upstream
+`SoundEngine::process` itself calls `disableDenormalisedNumberSupport()`
+(`sound_engine.cpp:250`).

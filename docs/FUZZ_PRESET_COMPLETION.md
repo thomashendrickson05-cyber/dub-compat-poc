@@ -35,8 +35,11 @@ development VM the target averaged about 93 executions per second (about 23 per 
 | 32 cores | ~740 exec/s | ~3.8 h |
 | 64 cores | ~1,500 exec/s | ~1.9 h |
 
-These are estimates from the measured per-core rate, not measurements. Peak memory was
-about 1–2 GB per worker in the P5 runs; allow at least 2 GB of RAM per `-fork` worker.
+These are estimates from the measured per-core rate, not measurements. Memory: the P5
+logs do not record it; the P5 report noted about 409 MB for one fuzz worker, observed
+during the run. `-rss_limit_mb=4096` lets a worker grow to 4 GB before libFuzzer reports an
+out-of-memory input, so plan conservatively for 2–4 GB of RAM per `-fork` worker (an
+allowance, not a measurement).
 
 ## Do not change the target to make it faster
 

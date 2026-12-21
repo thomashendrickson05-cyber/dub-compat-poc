@@ -385,7 +385,89 @@ Status and evidence per criterion: `docs/P5_COMPLETION.md`; raw logs: `docs/evid
   or out-of-memory events. It does not substitute for the `fuzz_preset` count.
 - **No crash was found**, so `tests/fuzz/regressions/` holds no reproducers yet.
 
-## Index: every finding and its status (end of P5)
+## F25. Upstream PCM save path is lossy (observation, P6)
+
+`utils::floatToPcmData` (utils.cpp:68, used by `Sample::stateToJson` and FileSource saving)
+assigns `clamp(value * kPcmScale, -kPcmScale, kPcmScale)` (kPcmScale = 32767) to an `int16_t`,
+so the float-to-integer conversion truncates toward zero, while `pcmToFloatData` (utils.cpp:82)
+decodes `pcm * (1.0f / kPcmScale)`. A float produced by the decoder
+does not always map back to the same integer under truncation, so each upstream save/load
+cycle can move a value by one LSB, and -32768 (valid in a file) becomes -32767. Together
+with F11 this made upstream-style export fail T-ROUNDTRIP (first P6 run: 51 failures:
+sample and FileSource hashes, A != B).
+
+Resolution (P6, our export only; upstream unchanged): `pcm16FromFloats` uses the exact
+inverse of the decoder (round to nearest of `double(f) * 32767`, clamp to [-32768, 32767]).
+`test_roundtrip` checks the inverse on all 65,536 int16 values. A value that did not come
+from PCM (the default sample noise of a preset without a sample) is reported as
+`export.pcm_rounded` (Info).
+
+## F11 follow-up (P6): decision
+
+The export writes the sample's own data (offset `kBufferSamples`, `originalLength()` frames)
+instead of upstream's guard-offset serialization. Loading the export gives the same channel
+data as the original (T-ROUNDTRIP, engine dumps with sample hashes). Upstream's own save
+behaviour is unchanged.
+
+## F15 resolution (P6): seed control
+
+`BuildOptions::deterministicSeeds` / `EngineHost::Options::deterministicSeeds`, `compat-render
+--deterministic --seed-base N` and `vcompat::resetSeedCounterForTesting` set the seed counter
+under the builder lock immediately before construction, after pre-warming `RandomValues`
+(which otherwise takes one seed in the middle of the first build of a process). Results:
+
+- T-DET: every valid fixture is bit-identical twice in fresh processes and twice in one
+  process with `--deterministic`; 21 of 24 fixtures depend on the seed base.
+- T-MULTI deterministic clause: renders of four concurrently loading hosts equal
+  single-instance renders bit for bit, while other threads build non-deterministically.
+- Without `--deterministic`, behaviour stays upstream's (seeds continue across builds); the
+  T-DET and T-MULTI negative controls show the difference.
+
+Not resolved by this: REF-A for random-using presets. Upstream in a fresh process has the
+`RandomValues` gap; `--deterministic` removes it. A fresh-process render without
+`--deterministic` reproduces upstream's sequence only if both programs construct the same
+generators in the same order (unverified beyond the P4 REF-A scope, P8).
+
+## F26. T-DENORM: timer interrupts in per-block timing (measurement note, P6)
+
+Per-block CPU time on the development VM (kernel CONFIG_HZ=250) shows one block in about 35
+taking ~50 µs longer: the 4 ms timer interrupt is charged to the running thread. The spikes
+are equally frequent in the first 2 s (still audible tail) and the last 10 s (far below
+-650 dBFS); per-second medians are flat (104–113 µs). This is why the T-DENORM rule uses the
+median and 90th percentile, not the 99th (`docs/DESIGN.md` §14).
+
+Second observation: slower periods lasting seconds. In the UBSan suite on `0458498`,
+per-second medians inside one render varied from 228 to 441 µs, including at 3–4 s where
+the output was still at -209 dBFS, and T-DENORM failed (p90 1.804 ×); the same build passed
+on `4f1cc0b`. Such periods come from the machine (other virtual machines, frequency), not
+from the signal. T-DENORM therefore renders the tail three times (bit-identical outputs)
+and uses the per-block minimum; single-render ratios are still printed. Neither observation
+is a defect of the engine. Upstream's tail settles at a constant residual of about -678 to
+-684 dBFS (a normal float, not a denormal) after ~16 s in the T-DENORM configuration.
+
+## F27. Use-after-free in the new round-trip test (ours, fixed)
+
+The `asan-ubsan` CI job on checkpoint `e77c3a1` failed `preset_roundtrip`:
+`heap-use-after-free` in `test_roundtrip.cpp:135`. The relabelling check took a pointer
+into a temporary (`parse(original).find("synth_version")`) destroyed at the end of the full
+expression. The GCC and Clang release builds had passed by chance. Fixed in `4f1cc0b` (the
+parsed documents are kept alive); test code only, no library code involved. The local
+ASan run of the fixed test: `test_roundtrip: 275 checks, 0 failures`.
+
+## F28. Data race in the new multidet test harness (ours, fixed)
+
+The `tsan` CI job failed `host_multidet` and `host_multidet_small` on checkpoint `eb7e363`
+(the commit that added the test; push run 50739737219, pull-request run 50739742848) and
+again on `4f1cc0b` (runs 50740505544, 50740512303), with the same report at
+`test_engine_host.cpp:971`: the two non-deterministic builder threads called `CHECK()`, which
+increments the test framework's plain global counter (`vtest::checks()::count`),
+concurrently with the main thread. Fixed in `0458498` (failures counted in an atomic,
+checked on the main thread after `join()`). Test code only; no host or engine code was
+involved, and the TSan report named no other location. Local TSan run after the fix:
+`host_multidet_small` 0 warnings, 8/8 instances equal
+(`docs/evidence/p6/tsan-multidet_small-after-fix.log`).
+
+## Index: every finding and its status (end of P6)
 
 | ID | Finding | Kind | Status |
 |---|---|---|---|
@@ -399,11 +481,11 @@ Status and evidence per criterion: `docs/P5_COMPLETION.md`; raw logs: `docs/evid
 | F8 | Reads of possibly-undecoded memory after Base64 | Upstream hazard | Prevented by exact decoded-size validation (P3); fuzzed (fuzz_base64_lfo) |
 | F9 | Legacy conversion and wavetable hazards | Upstream hazards | Prevented by validation (P3); fuzzed (fuzz_preset) |
 | F10 | Null modulation-buffer pointer arithmetic | UB (upstream) | Fixed, patch 0006 |
-| F11 | Sample serializer offset | Upstream behaviour | Documented; serializer not used by the loader |
+| F11 | Sample serializer offset | Upstream behaviour | Documented; P6 export writes actual sample data (F11 follow-up) |
 | F12 | Channel-specific all-notes-off forwarding | Upstream behaviour | Kept bug-compatible, pinned by a test (P4) |
 | F13 | Callback allocation/lifetime risks | Real-time | Measured: 0 audio-thread allocations (P4, P5 T-MULTI) |
 | F14 | Upstream KISS branch needs `<complex>` (REF-A) | Build observation | Worked around in REF-A only |
-| F15 | Random output depends on process history | Determinism | Open, scheduled for P6 |
+| F15 | Random output depends on process history | Determinism | Resolved by seed control (P6): T-DET, T-MULTI deterministic clause; REF-A for random presets still P8 |
 | F16 | Output clamp at ±2.1 | Upstream behaviour | Documented |
 | F17 | P4 sanitizer results | Results | Clean; extended by P5 |
 | F18 | UBSan instrumentation changes fast-math wavetable results | Build-profile difference | Exact reviewed profile; not UB (valgrind-clean, `-fno-fast-math` identical) |
@@ -412,4 +494,8 @@ Status and evidence per criterion: `docs/P5_COMPLETION.md`; raw logs: `docs/evid
 | F21 | GCC `-Wmismatched-new-delete` false positive | Build (ours) | Scoped suppression with reason |
 | F22 | CPU-specific GCC 13 wavetable math | Build-profile difference | Exact CPU profile extended; root cause open (P9) |
 | F23 | T-TSAN results and negative control | Results | Clean |
-| F24 | T-FUZZ results | Results | No crash; fuzz_preset execution count below the required 10M (open) |
+| F24 | T-FUZZ results | Results | No crash; fuzz_preset execution count below the required 10M (open; `docs/FUZZ_PRESET_COMPLETION.md`) |
+| F25 | Upstream PCM save path truncates | Upstream behaviour | Export uses the exact inverse (P6); upstream unchanged |
+| F26 | Timer interrupts and slow periods in per-block timing | Measurement note | T-DENORM uses median and p90 of the per-block minimum of three renders (P6) |
+| F27 | Use-after-free in `test_roundtrip` | Memory bug (ours, test) | Fixed in `4f1cc0b`; found by CI ASan |
+| F28 | Data race in the multidet test harness | Data race (ours, test) | Fixed in `0458498`; found by CI TSan |
