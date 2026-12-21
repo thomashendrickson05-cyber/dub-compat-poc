@@ -1,8 +1,21 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P7 implemented, awaiting the owner's review (approved P7 only)
+## Active state — P8 in progress (approved P8 only)
 
-**Read this section first.**
+**Read this section first.** It is replaced by the full P8 state when P8 is finished.
+
+- 2026-12-22: the owner **accepted P7 within its documented scope** (final commit
+  `bd80cd37feb269cb2b7aad4ebb75f1b49009f265`, GitHub Actions push run 50912158161 and pull
+  request run 50912167479, all 9 jobs green in each) and authorized **P8 only**: reference
+  parity (specification section 4.13, T-PARITY, the T-DSP rows, the second half of T-LOAD,
+  REF-A and REF-B in a manual `parity.yml`). **P9 and later are not approved.** Never merge,
+  never force-push, never run macOS workflows, never touch DUB MACHINE, no private or
+  third-party presets.
+- Carried forward unchanged: the P5 `fuzz_preset` count (642,803 of 10,000,000; outstanding),
+  the P6 T-DENORM condition, and the unverified DUB MACHINE namespace clashes (F32).
+
+## Previous state — P7 implemented (accepted within its documented scope 2026-12-22)
+
 
 - 2026-12-21: the owner **conditionally accepted P6** (final commit
   `c3f730109eb6af5ba0617e70cbb1b55070c12dd0`, GitHub Actions push run 50750688326 and pull

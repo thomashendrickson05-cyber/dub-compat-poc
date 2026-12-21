@@ -284,7 +284,193 @@ def generate(cli, output):
         comp = {"type": kind, **fields, "keyframes": [{"position": 0, "phase": 0, "mix": 1, "shape": .5, "cutoff": 4, key: value}]}
         bad("unsafe_" + key, "wavetable.field_range", wp + "/keyframes/0/" + key,
             lambda d, comp=comp: d["settings"]["wavetables"][0]["groups"][0].update(components=[comp]), base)
-    manifest = {"valid": valid, "malformed": malformed, "tier4": "version_2_0.vital", "roundtrip": roundtrip}
+    # P8 T-PARITY / T-DSP: original fixtures that cover each engine area separately, kept
+    # under parity/ and listed under "parity" (not "valid", so the P3-P7 goldens and suites
+    # are unchanged). Fixed oscillator phases (random_phase 0) unless randomness is the
+    # feature under test; seeds are controlled by --deterministic in the comparisons.
+    parity = []
+    pbase = copy.deepcopy(base)
+    pbase["settings"].update({f"osc_{i}_random_phase": 0.0 for i in range(1, 4)})
+
+    def par(name, group, controls=None, source=None, dsp=None):
+        d = copy.deepcopy(source if source is not None else pbase)
+        d["synth_version"] = "1.0.6"
+        d["settings"].update(controls or {})
+        d["preset_name"] = name
+        file = f"parity/{name}.vital"
+        fixtures[file] = canonical(d)
+        entry = {"file": file, "tier": 1, "group": group}
+        if dsp: entry["dsp"] = dsp
+        parity.append(entry)
+        return d
+
+    def connections(pairs):
+        mods = [{"source": src, "destination": dst} for src, dst, _ in pairs]
+        amounts = {f"modulation_{i + 1}_amount": amount for i, (_, _, amount) in enumerate(pairs)}
+        return {"modulations": mods, **amounts}
+
+    # Oscillator: every spectral morph, every phase-distortion (warp) type, every unison stack.
+    for t in range(1, 12):
+        par(f"osc_morph_{t}", "osc", {"osc_1_spectral_morph_type": float(t), "osc_1_spectral_morph_amount": .6})
+    for t in range(1, 13):
+        extra = {"osc_2_on": 1.0, "osc_2_level": .5, "osc_2_transpose": 7.0, "osc_3_on": 1.0, "osc_3_level": .4,
+                 "osc_3_transpose": -12.0} if t in (7, 8, 10, 11) else {}
+        if t in (9, 12): extra = {"sample_on": 1.0, "sample_level": .5}
+        par(f"osc_warp_{t}", "osc", {"osc_1_distortion_type": float(t), "osc_1_distortion_amount": .6, **extra})
+    for style in range(1, 11):
+        par(f"osc_stack_{style}", "osc", {"osc_1_unison_voices": 4.0, "osc_1_stack_style": float(style)})
+    par("osc_unison_16", "osc", {"osc_1_unison_voices": 16.0, "osc_1_unison_detune": 6.0, "osc_1_spectral_unison": 0.0,
+                                 "osc_1_unison_blend": .4, "osc_1_stereo_spread": .8, "osc_1_detune_power": -2.0})
+    par("osc_pitch_level", "osc", {"osc_1_transpose": -12.0, "osc_1_tune": .37, "osc_1_pan": -.5, "osc_1_level": .5,
+                                   "osc_1_phase": .1}, dsp=["pitch"])
+    par("osc_fixed_pitch", "osc", {"osc_1_midi_track": 0.0, "osc_1_transpose": 5.0})
+    for dest in (1, 2, 3, 4):
+        par(f"osc_destination_{dest}", "osc", {"osc_1_destination": float(dest), "filter_1_on": 1.0, "filter_2_on": 1.0,
+                                               "filter_2_model": 2.0, "filter_1_cutoff": 70.0, "filter_2_cutoff": 80.0,
+                                               "delay_on": 1.0})
+    par("osc_three_mix", "osc", {"osc_2_on": 1.0, "osc_2_transpose": 7.0, "osc_2_tune": .05, "osc_2_spectral_morph_type": 2.0,
+                                 "osc_3_on": 1.0, "osc_3_transpose": -12.0, "osc_3_distortion_type": 4.0, "osc_3_level": .5})
+    # Wavetables: frame position, spread and interpolation over the original sine-to-saw table.
+    par("wt_frame", "wavetable", {"osc_1_wave_frame": 128.0}, custom)
+    par("wt_frame_spread", "wavetable", {"osc_1_unison_voices": 4.0, "osc_1_frame_spread": 40.0, "osc_1_wave_frame": 60.0}, custom)
+    par("wt_smooth_interpolation", "wavetable", {"osc_1_smooth_interpolation": 1.0, "osc_1_wave_frame": 100.0}, custom)
+    sweep = {"env_2_attack": 1.316, "env_2_attack_power": 0.0, "env_2_sustain": 1.0, "osc_1_random_phase": 0.0,
+             **connections([("env_2", "osc_1_wave_frame", 1.0)])}
+    par("wt_position_sweep", "wavetable", sweep, custom, dsp=["wavetable_centroid"])
+    par("wt_filesource_sweep", "wavetable", sweep, filesource, dsp=["wavetable_centroid"])
+    d = copy.deepcopy(filesource)
+    for style_key, value in [("phase_style", 1), ("fade_style", 1)]:
+        d["settings"]["wavetables"][0]["groups"][0]["components"][0][style_key] = value
+    d["settings"]["osc_1_random_phase"] = 0.0
+    par("wt_filesource_styles", "wavetable", {"osc_1_wave_frame": 200.0}, d)
+    # Filters: every model and style (synth filter 1), and a cutoff sweep per model.
+    styles = {0: 5, 1: 5, 2: 5, 3: 5, 4: 2, 5: 3, 6: 6, 7: 2}
+    for model, count in styles.items():
+        for style in range(count):
+            par(f"filter_m{model}_s{style}", "filter", {"filter_1_on": 1.0, "filter_1_model": float(model),
+                                                        "filter_1_style": float(style), "filter_1_cutoff": 72.0,
+                                                        "filter_1_resonance": .6, "filter_1_drive": 6.0, "filter_1_blend": .7,
+                                                        "filter_1_keytrack": .3, "filter_1_formant_x": .3,
+                                                        "filter_1_formant_y": .7, "filter_1_formant_transpose": 3.0,
+                                                        "filter_1_formant_spread": .2})
+    for model in range(8):
+        par(f"filter_sweep_m{model}", "filter", {"filter_1_on": 1.0, "filter_1_model": float(model), "filter_1_cutoff": 64.0,
+                                                 "filter_1_resonance": .4, "lfo_1_sync": 0.0, "lfo_1_frequency": 0.0,
+                                                 **connections([("lfo_1", "filter_1_cutoff", .5)])}, dsp=["filter_sweep"])
+    par("filter_serial", "filter", {"filter_1_on": 1.0, "filter_2_on": 1.0, "filter_2_filter_input": 1.0, "filter_1_model": 1.0,
+                                    "filter_2_model": 2.0, "filter_2_style": 1.0, "filter_1_cutoff": 90.0, "filter_2_cutoff": 70.0})
+    # Modulation: rate, macros, every source family, mapping options and envelopes.
+    par("mod_lfo_rate", "mod", {"lfo_1_sync": 0.0, "lfo_1_frequency": 1.0, **connections([("lfo_1", "osc_1_level", .5)])},
+        dsp=["lfo_rate"])
+    for value in (0, 1):
+        par(f"mod_macro_{value}", "mod", {"filter_1_on": 1.0, "filter_1_cutoff": 40.0, "macro_control_1": float(value),
+                                          **connections([("macro_control_1", "filter_1_cutoff", .6)])}, dsp=["macro"])
+    sources = [f"env_{i}" for i in range(2, 7)] + [f"lfo_{i}" for i in range(1, 9)] + [f"random_{i}" for i in range(1, 5)] + \
+              [f"macro_control_{i}" for i in range(1, 5)] + ["velocity", "note", "note_in_octave", "aftertouch", "slide", "lift",
+                                                            "mod_wheel", "pitch_wheel", "random", "stereo"]
+    targets = ["osc_1_level", "osc_1_pan", "osc_1_tune", "osc_1_wave_frame", "osc_1_spectral_morph_amount",
+               "osc_1_distortion_amount", "osc_2_level", "filter_1_cutoff", "filter_1_resonance", "filter_1_drive",
+               "filter_2_cutoff", "delay_dry_wet", "reverb_dry_wet", "chorus_dry_wet", "osc_2_tune", "osc_1_unison_detune"]
+    pairs = [(src, targets[i % len(targets)], round(.1 + .05 * (i % 5), 2)) for i, src in enumerate(sources)]
+    controls = {"osc_1_spectral_morph_type": 1.0, "osc_1_distortion_type": 4.0, "osc_2_on": 1.0, "osc_2_level": .3,
+                "filter_1_on": 1.0, "filter_2_on": 1.0, "delay_on": 1.0, "reverb_on": 1.0, "chorus_on": 1.0,
+                "macro_control_1": .3, "macro_control_2": .6, "macro_control_3": .9, "macro_control_4": .1,
+                **{f"lfo_{i}_sync_type": float(i % 6) for i in range(1, 7)}, "lfo_7_sync": 4.0, "lfo_8_sync": 2.0,
+                **{f"random_{i}_style": float(i - 1) for i in range(1, 5)}, "random_2_stereo": 1.0,
+                **{f"env_{i}_attack": .2 * i for i in range(2, 7)}, **connections(pairs)}
+    d = par("mod_sources", "mod", controls)
+    lfo_shapes = [[0, 1, 1, 0], [0, 0, .5, 0, .5, 1, 1, 1], [0, 1, .25, 0, .5, .5, .75, .2, 1, 1]]
+    for i, points in enumerate(lfo_shapes):
+        d["settings"]["lfos"][i + 1] = {**line(points), "smooth": i == 2, "powers": [float(i - 1)] * (len(points) // 2)}
+    fixtures["parity/mod_sources.vital"] = canonical(d)
+    mapping = connections([("lfo_1", "filter_1_cutoff", .5), ("env_2", "osc_1_level", -.4), ("lfo_2", "osc_1_pan", .7),
+                           ("lfo_3", "modulation_1_amount", .5), ("env_3", "osc_1_tune", .3)])
+    mapping["modulations"][0]["line_mapping"] = line([0.0, 1.0, .3, .2, 1.0, .6])
+    mapping.update({"modulation_1_bipolar": 1.0, "modulation_1_power": 3.0, "modulation_2_power": -4.0,
+                    "modulation_3_stereo": 1.0, "modulation_5_bypass": 1.0, "filter_1_on": 1.0})
+    par("mod_mapping", "mod", mapping)
+    par("mod_envelopes", "mod", {"env_1_delay": .3, "env_1_hold": .4, "env_1_attack": .5, "env_1_attack_power": 3.0,
+                                 "env_1_decay": .9, "env_1_decay_power": -4.0, "env_1_sustain": .4, "env_1_release": .9,
+                                 "env_1_release_power": 2.0, "env_2_delay": .2, "env_2_hold": .3, "filter_1_on": 1.0,
+                                 **connections([("env_2", "filter_1_cutoff", .5)])})
+    # Effects, each alone with non-default settings; then the full chain in another order.
+    par("fx_dry", "fx", {}, dsp=["fx_dry"])
+    par("fx_chorus", "fx", {"chorus_on": 1.0, "chorus_feedback": .6, "chorus_dry_wet": .6, "chorus_sync": 0.0,
+                            "chorus_frequency": -2.0, "chorus_voices": 3.0})
+    for bands in range(4):
+        par(f"fx_compressor_b{bands}", "fx", {"compressor_on": 1.0, "compressor_enabled_bands": float(bands),
+                                              "compressor_attack": .3, "compressor_release": .6})
+    for style in range(4):
+        par(f"fx_delay_s{style}", "fx", {"delay_on": 1.0, "delay_style": float(style), "delay_feedback": .6,
+                                         "delay_dry_wet": .5, "delay_tempo": 7.0}, dsp=["fx_tail"])
+    for kind in range(6):
+        par(f"fx_distortion_t{kind}", "fx", {"distortion_on": 1.0, "distortion_type": float(kind), "distortion_drive": 12.0,
+                                             "distortion_filter_order": float(kind % 3), "distortion_mix": .8})
+    par("fx_eq", "fx", {"eq_on": 1.0, "eq_low_mode": 1.0, "eq_low_cutoff": 50.0, "eq_band_gain": 9.0, "eq_band_cutoff": 75.0,
+                        "eq_high_mode": 1.0, "eq_high_cutoff": 110.0, "eq_high_gain": -6.0})
+    for model in range(8):
+        par(f"fx_filter_m{model}", "fx", {"filter_fx_on": 1.0, "filter_fx_model": float(model), "filter_fx_cutoff": 70.0,
+                                          "filter_fx_resonance": .6})
+    par("fx_flanger", "fx", {"flanger_on": 1.0, "flanger_feedback": .7, "flanger_sync": 0.0, "flanger_frequency": -1.0})
+    par("fx_phaser", "fx", {"phaser_on": 1.0, "phaser_feedback": .7, "phaser_sync": 0.0, "phaser_frequency": -1.0})
+    par("fx_reverb", "fx", {"reverb_on": 1.0, "reverb_size": .8, "reverb_decay_time": 1.0, "reverb_dry_wet": .5}, dsp=["fx_tail"])
+    all_fx = {f"{effect}_on": 1.0 for effect in ["chorus", "compressor", "delay", "distortion", "eq", "filter_fx", "flanger", "phaser", "reverb"]}
+    par("fx_chain_reordered", "fx", {**all_fx, "effect_chain_order": 362879.0}, dsp=["fx_order"])
+    # Samples: a generated 44.1 kHz stereo tone at its own pitch (resampled to 48 kHz by the
+    # engine), and a key-tracked, bouncing loop.
+    tone_l, tone_r = [], []
+    for i in range(44100):
+        t = i / 44100
+        env = math.exp(-2.5 * t)
+        tone_l.append(int(16000 * env * (math.sin(2 * math.pi * 220 * t) + .5 * math.sin(2 * math.pi * 660 * t))))
+        tone_r.append(int(16000 * env * (math.sin(2 * math.pi * 220 * t + .3) + .3 * math.sin(2 * math.pi * 440 * t))))
+    tone = {"name": "Generated tone", "length": 44100, "sample_rate": 44100, "samples": pcm(tone_l), "samples_stereo": pcm(tone_r)}
+    sample_controls = {"osc_1_on": 0.0, "sample_on": 1.0, "sample": tone, "env_1_attack": 0.0, "env_1_sustain": 1.0}
+    par("sample_tone", "sample", {**sample_controls, "sample_loop": 0.0, "sample_keytrack": 0.0}, dsp=["sample_correlation"])
+    par("sample_keytrack", "sample", {**sample_controls, "sample_keytrack": 1.0, "sample_transpose": 12.0, "sample_bounce": 1.0,
+                                      "sample_loop": 1.0, "sample_destination": 0.0, "filter_1_on": 1.0})
+    # Oversampling off and 8x (4x is the valid fixture oversampling_4x); 2x is the default.
+    par("os_1x", "os", {"oversampling": 0.0})
+    par("os_8x", "os", {"oversampling": 3.0}, dsp=["oversampling_cpu"])
+    # Voice handling with a four-note chord: mono legato glide, voice stealing, velocity.
+    par("voice_mono_legato", "voice", {"polyphony": 1.0, "legato": 1.0, "portamento_time": -2.0, "portamento_slope": 2.0})
+    par("voice_steal", "voice", {"polyphony": 2.0, "voice_priority": 2.0})
+    par("voice_velocity", "voice", {"velocity_track": 1.0, "voice_tune": .2, "voice_transpose": -5.0, "voice_amplitude": .7,
+                                    "stereo_mode": 1.0})
+    # Complex original presets combining the areas above.
+    par("complex_dub_chord", "complex", {"osc_1_unison_voices": 3.0, "osc_1_unison_detune": 2.0, "osc_2_on": 1.0,
+                                         "osc_2_transpose": 12.0, "osc_2_level": .3, "osc_2_spectral_morph_type": 7.0,
+                                         "filter_1_on": 1.0, "filter_1_style": 1.0, "filter_1_cutoff": 55.0,
+                                         "filter_1_resonance": .5, "env_2_attack": .1, "env_2_decay": .7, "env_2_sustain": .2,
+                                         "delay_on": 1.0, "delay_style": 2.0, "delay_sync": 2.0, "delay_tempo": 9.0,
+                                         "delay_feedback": .6, "delay_dry_wet": .35, "reverb_on": 1.0, "reverb_size": .7,
+                                         "reverb_dry_wet": .3, "chorus_on": 1.0, "chorus_dry_wet": .3, "eq_on": 1.0,
+                                         "eq_low_mode": 1.0, "lfo_2_sync": 0.0, "lfo_2_frequency": -2.0,
+                                         **connections([("env_2", "filter_1_cutoff", .35), ("lfo_2", "filter_1_cutoff", .1)])})
+    par("complex_pad", "complex", {**{f"osc_{i}_{k}": v for i in range(1, 4) for k, v in
+                                      [("on", 1.0), ("unison_voices", 8.0), ("level", .4)]},
+                                   "osc_1_spectral_morph_type": 2.0, "osc_2_stack_style": 3.0, "osc_2_transpose": 7.0,
+                                   "osc_3_frame_spread": 20.0, "osc_3_transpose": -12.0, "filter_1_on": 1.0,
+                                   "filter_1_model": 2.0, "filter_1_cutoff": 80.0, "env_1_attack": 1.0, "env_1_release": 1.2,
+                                   "reverb_on": 1.0, "reverb_decay_time": 2.0, "reverb_dry_wet": .5, "phaser_on": 1.0,
+                                   "phaser_dry_wet": .4, **connections([("random_1", "osc_1_pan", .3), ("lfo_1", "osc_2_wave_frame", .2)])})
+    par("complex_fm_bass", "complex", {"osc_1_distortion_type": 7.0, "osc_1_distortion_amount": .5, "osc_2_on": 1.0,
+                                       "osc_2_level": 0.0, "osc_2_transpose": 12.0, "osc_1_transpose": -12.0, "polyphony": 1.0,
+                                       "legato": 1.0, "distortion_on": 1.0, "distortion_type": 1.0, "distortion_drive": 6.0,
+                                       "compressor_on": 1.0, "filter_1_on": 1.0, "filter_1_model": 1.0, "filter_1_cutoff": 60.0,
+                                       **connections([("env_2", "osc_1_distortion_amount", .4), ("env_3", "filter_1_cutoff", .3)])})
+    d = copy.deepcopy(custom)
+    d["settings"]["wavetables"][1] = copy.deepcopy(filesource["settings"]["wavetables"][0])
+    d["settings"]["osc_1_random_phase"] = 0.0
+    par("complex_wavetable_lead", "complex", {"osc_2_on": 1.0, "osc_2_random_phase": 0.0, "osc_2_level": .5,
+                                              "osc_1_distortion_type": 4.0, "osc_1_distortion_amount": .3, "flanger_on": 1.0,
+                                              "flanger_dry_wet": .3, "delay_on": 1.0, "delay_dry_wet": .25,
+                                              "macro_control_2": .7,
+                                              **connections([("macro_control_2", "osc_1_wave_frame", .8),
+                                                             ("lfo_1", "osc_2_wave_frame", .5),
+                                                             ("velocity", "filter_fx_cutoff", .3)])}, d)
+
+    manifest = {"valid": valid, "malformed": malformed, "tier4": "version_2_0.vital", "roundtrip": roundtrip, "parity": parity}
     fixtures["manifest.json"] = canonical(manifest)
     for name, data in fixtures.items():
         path = output / name
@@ -292,7 +478,7 @@ def generate(cli, output):
         path.write_bytes(data)
     sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in sorted(fixtures.items()))
     (output / "SHA256SUMS").write_text(sums)
-    print(f"generated {len(valid)} valid, {len(malformed)} malformed and tier-4 fixture")
+    print(f"generated {len(valid)} valid, {len(malformed)} malformed, tier-4 and {len(parity)} parity fixtures")
 
 
 if __name__ == "__main__":

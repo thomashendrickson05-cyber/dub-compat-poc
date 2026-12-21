@@ -1,0 +1,9 @@
+# Exact pins for the P8 parity harness (tools/parity/compare.py, run_parity.py).
+# Install into a separate virtual environment: python3 -m venv VENV && VENV/bin/pip install -r requirements.txt
+numpy==2.5.5
+scipy==1.18.1
+soundfile==0.14.0
+# Transitive dependencies, pinned as installed for the recorded runs (Python 3.13):
+cffi==2.1.1
+pycparser==3.12
+typing_extensions==4.16.0

@@ -19,8 +19,19 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   `docs/P6_COMPLETION.md`). Later on 2026-12-21 the owner **conditionally accepted P6**
   (final commit `c3f7301`, CI green) and explicitly approved **P7 only**: JUCE 8.0.6
   coexistence (T-JUCE8 on Linux: build, run and symbol audit; dependency and symbol
-  isolation; fit with DUB MACHINE's architecture; see `docs/P7_COMPLETION.md`). P0–P6 are
-  preserved milestones. P8 and later are not approved. Never merge the pull request.
+  isolation; fit with DUB MACHINE's architecture; see `docs/P7_COMPLETION.md`). On
+  2026-12-22 the owner **accepted P7 within its documented scope** (final commit
+  `bd80cd3`, CI green) and explicitly approved **P8 only**: reference parity (REF-A and
+  REF-B test-only builds, `parity.yml` on manual dispatch, T-PARITY with
+  `docs/PARITY_REPORT.md`, T-LOAD against REF-A's state dump, the T-DSP rows; see
+  `docs/P8_COMPLETION.md`). P0–P7 are preserved milestones. P9 and later are not approved.
+  Never merge the pull request.
+- **P7 limitation, keep stated:** DUB MACHINE's own symbols were never checked; 20 upstream
+  classes in the global namespace could clash with same-named DUB MACHINE classes (F32).
+- **P8 rule:** parity thresholds come from the specification (section 4.13). Never loosen
+  one to make a comparison pass; any calibration change is recorded with the old value,
+  the new value, the reason and whether it was made after seeing results. A failed
+  comparison stays failed and is explained with evidence.
 - **P6 condition, keep stated:** T-DENORM passes only under the rule as recorded (median
   and 90th percentile of the per-block minimum of three renders, changed twice after
   seeing results); never claim strict compliance with the original every-block wording.
@@ -95,6 +106,9 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 - Keep `juce_dsp` out of REF-A (FFT parity with `-DVCOMPAT_FFT=kiss_upstream`).
 - Do not describe a reference comparison as performed unless `refa_null.py` (or the P8
   harness) actually ran; record its output.
+- REF-B (`sloppy-render` from sloppy-synth `4ad82b2`, unmodified) is test-only like REF-A:
+  fetched and built outside this repository, never committed, never linked into or shipped
+  with any engine target. Its output is compared with spectral metrics only.
 
 ## JUCE 8.0.6 coexistence test (T-JUCE8, P7)
 
