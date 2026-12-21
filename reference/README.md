@@ -66,3 +66,17 @@ process-wide random seed counter, which differs between the two programs (the
 compatibility engine builds more engines in one process). Seed control is milestone P6
 (deterministic rendering). The P4 null test therefore uses the random-free fixtures
 `osc_basic` and `osc_three_unison`; see `tests/reference/refa_null.py`.
+
+## JUCE 6.0.5 reference vectors (P7)
+
+The same external tree also builds `juce605-vectors` (`reference/juce605-vectors.cpp` plus
+`tests/juce8/shim_vectors.cpp`, JUCE 6.0.5 `juce_core` only). It writes the T-SHIM
+reference vectors computed by the JUCE version bundled with upstream Vital 1.0.6, the version
+the JUCE stand-in (`compat/shim`) imitates. The committed result is
+`tests/juce_vectors/juce605_shim_vectors.tsv`; `test_shim` compares the stand-in with it and
+with the JUCE 8.0.6 vectors made by the T-JUCE8 executable. Test-only, like `ref-render`.
+
+```bash
+cmake --build /path/outside/repo/build-refa --target juce605-vectors
+/path/outside/repo/build-refa/juce605-vectors tests/juce_vectors/juce605_shim_vectors.tsv
+```

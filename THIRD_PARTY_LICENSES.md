@@ -11,7 +11,8 @@
 | REF-A test-only reference (P4) | `reference/` (driver and JUCE configuration only); compiles upstream Vital and its bundled JUCE 6.0.5 from an **external** checkout | GPL-3.0-or-later (driver); upstream licences for the external sources | `reference/README.md` | Test-only; never shipped, never linked into an engine target |
 | sloppy-synth `4ad82b2` (nfsp-ta) | headless JUCE configuration adapted into `reference/juce_config/` | GPL-3.0-or-later | upstream repository | Adapted for REF-A only |
 | SUBstation (OpenMusicStuff) | not in this repository | MIT | upstream repository | Consulted only; no code copied |
-| JUCE 8.0.6 | not in this repository | AGPLv3 / commercial | upstream repository | Not used yet (planned for P7 coexistence tests) |
+| JUCE 8.0.6 (Raw Material Software Limited) | **not in this repository**: fetched at build time into the build directory by `cmake/Juce8.cmake` (commit `51a8a6d`) only with `-DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON` | AGPLv3 option (JUCE 8 modules, `juce_core` included, are AGPLv3 / commercial) | JUCE's `LICENSE.md` in the fetched tree | **Test-only (P7):** linked only into `tests/juce8/juce8_coexistence`; never into an engine library or shipped tool; not distributed. No JUCE 8 code was copied into this repository; `tests/juce_vectors/juce806_shim_vectors.tsv` holds outputs of JUCE 8.0.6 functions for project-chosen inputs. |
+| JUCE 6.0.5 used as a test oracle (P7) | `reference/juce605-vectors.cpp` compiles `tests/juce8/shim_vectors.cpp` against the external REF-A checkout's JUCE 6.0.5 `juce_core` | ISC (`juce_core` 6.0.5) | external checkout | Test-only; `tests/juce_vectors/juce605_shim_vectors.tsv` holds its outputs for project-chosen inputs |
 
 ## How the licences fit together
 
@@ -24,7 +25,12 @@
   closely). ISC permits use, modification and redistribution under other terms provided
   the copyright and permission notice is kept in all copies; it is reproduced verbatim in
   `compat/shim/vcompat_shim.cpp` and `compat/shim/NOTICE-JUCE-ISC.txt`, and both shim
-  files are marked `AGPL-3.0-only AND ISC`.
+  files are marked `AGPL-3.0-only AND ISC`. In P7 `String::getDoubleValue` was replaced by a
+  closer port of JUCE 6.0.5's ISC `CharacterFunctions::readDoubleValue`, under the same notice.
+- JUCE 8.0.6 (P7) is used under its AGPLv3 option by one test executable that is never
+  distributed; the project's own test code is AGPL-3.0-only, so the combination is AGPLv3.
+  The JUCE 8 sources were read to compare behaviour with JUCE 6.0.5; nothing from them was
+  copied.
 
 ## Trademarks and names
 

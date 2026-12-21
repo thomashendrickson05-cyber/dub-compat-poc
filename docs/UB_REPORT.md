@@ -467,7 +467,108 @@ involved, and the TSan report named no other location. Local TSan run after the 
 `host_multidet_small` 0 warnings, 8/8 instances equal
 (`docs/evidence/p6/tsan-multidet_small-after-fix.log`).
 
-## Index: every finding and its status (end of P6)
+# P7 findings (JUCE 8.0.6 coexistence, 2026-12-21)
+
+## F29. The shim's number parsing differed from real JUCE (ours, fixed)
+
+The JUCE reference vectors added in P7 (`tests/juce_vectors/`, computed by real JUCE 6.0.5
+and 8.0.6) showed that two shim members were approximations, not exact copies:
+
+- `String::getIntValue` was a hand-written loop that rejected a leading `+` ("+5" gave 0).
+  JUCE 6.0.5 and 8.0.6 call `atoi` (`CharPointer_UTF8::getIntValue32`), which gives 5. The
+  P2 unit test had asserted the wrong value (`== 0`, "JUCE does not accept '+'").
+- `String::getDoubleValue` parsed with `std::istringstream`. JUCE 6.0.5's
+  `CharacterFunctions::readDoubleValue` (non-MinGW branch) copies at most 18 significant
+  digits into a buffer, drops leading integer zeros (so "-0" becomes "-" and gives +0.0),
+  returns NaN for an exponent magnitude above 308 and +infinity for "-inf", and calls
+  `strtod_l` in the C locale.
+
+The shim of `c3f7301`, run against the committed vectors
+(`docs/evidence/p7/test_shim-old-shim-c3f7301-vs-juce-vectors.log`): **11 of 3,232 cases
+differ from JUCE 6.0.5** ("+5"; "-0", "-00", "-0e5"; "-inf"; "1e309", "-1e309"; "1e-320",
+"4.9e-324", "1e-400"; "0.000000000000000000001234"), 9 from JUCE 8.0.6. Fixed in P7:
+`getIntValue` is `(int) strtol(text, nullptr, 10)` (what glibc and Apple's libc define
+`atoi` as, without `atoi`'s undefined behaviour on overflow), and `getDoubleValue` is a port
+of JUCE 6.0.5's `readDoubleValue` (ISC notice already in the file; the exponent accumulator
+saturates instead of overflowing `int`). After the fix: 0 of 3,232 cases differ from
+JUCE 6.0.5.
+
+Impact on sound: none found and none expected. Upstream reaches these two functions only
+from `tuning.cpp`'s text parsers (Scala, `.kbm`, `.tun` files; never called, and the
+shim's `File` reads nothing) and from `LoadSave::compareVersionStrings`, which the P3
+loader only reaches with versions of the form `MAJOR.MINOR.PATCH`, at most four digits each
+(`src/core/version.h`), where the old and new code agree. With the corrected shim, the full
+GCC and Clang suites (46 tests each, `render_fixtures`, `render_det` and `preset_roundtrip`
+included) pass unchanged, and the
+REF-A null test was run again on the `kiss_upstream` tree: 8/8 cases bit-identical, as in
+P4 (`docs/evidence/p7/refa_null_midi-kissup.log`). That is still only the P4 REF-A scope
+(one scripted MIDI sequence and one chord, two presets, Linux), not sound parity.
+
+## F30. JUCE 6.0.5 and JUCE 8.0.6 parse some numbers differently (observation)
+
+On the same 3,232 inputs the two JUCE versions differ in 6 cases, all in
+`String::getDoubleValue`/`getFloatValue`: "-inf" (6.0.5: +infinity, 8.0.6: -infinity),
+"1e309" and "-1e309" (6.0.5: NaN, 8.0.6: ±infinity), "1e-320", "4.9e-324" and "1e-400"
+(6.0.5: NaN, 8.0.6: 0). Every other case, Base64 included, is identical. The shim follows
+JUCE 6.0.5, the version Vital 1.0.6 was built with; `test_shim` lists the six cases on every
+run and fails on any other difference. For DUB MACHINE this means: a JUCE 8 plug-in that
+parsed the same text with its own `juce::String` could get a different value in these edge
+cases; the engine itself never parses such text (F29).
+
+## F31. Standard-library code shared between the engine and JUCE (integration note)
+
+In one executable, a C++ template instantiated by both the engine libraries and JUCE (for
+example `std::vector<float>::~vector`) exists twice as a weak symbol, and the linker keeps
+one copy for both. The engine's objects are compiled with `-ffast-math` and JUCE's are not,
+so a shared template doing floating-point arithmetic could make the engine run JUCE's copy
+(or the reverse) and change results slightly. `audit_juce8.py` lists every shared
+instantiation and fails on any that looks like floating-point work: GCC 13 Release shares 15
+(destructors, reference counting, integer-vector growth, typeinfo), Clang 18 ASan+UBSan 30
+(also `std::vector<float>` construction and growth, which copy values but do no
+arithmetic). None does floating-point arithmetic, and the renders are bit-identical to
+`compat-render`. The list depends on compiler, standard library and flags, so it must be
+re-checked in DUB MACHINE's own build (Apple clang, libc++; P9 or integration).
+
+## F32. Upstream classes in the global namespace (integration note)
+
+20 upstream classes have linkable symbols in the global namespace (`FileSource`,
+`LineGenerator`, `LoadSave`, `PitchDetector`, `Tuning`, `WaveSource`, `WavetableCreator`,
+... the full list is printed by `audit_juce8.py` [4e]). None clashes with JUCE 8.0.6 (no
+shared symbol, [4b]). If DUB MACHINE's own code defined a class with the same name and a
+vtable or inline member, the linker could merge them silently (an ODR violation that no
+linker reports). DUB MACHINE's source was not read (not accessible from this session), so
+this is unverified for DUB MACHINE. Options when integrating: check DUB MACHINE's symbols
+with the same intersection check, or seal the engine (one relocatable object with hidden
+symbols made local), which needs the public API marked with default visibility first.
+
+## F33. Problems in the new P7 test tools (ours, fixed)
+
+- `scan_symbols.sh` counted `nm`'s file-name lines, so a build directory named
+  `build-juce8` produced "mentioning 'juce': 4". It now skips those lines.
+- `audit_juce8.py` first treated compiler and sanitizer runtime artefacts
+  (`DW.ref.__gxx_personality_v0`, `__clang_call_terminate`, `___asan_globals_registered`)
+  and some standard-library names as clashes; it now classifies standard-library entities
+  by their mangled names. The new `ldd` check rejected `libresolv`, which Clang's static
+  sanitizer runtimes link; it is accepted only when the binary contains such a runtime
+  (checked on the ASan, UBSan and TSan builds; release builds depend on the C/C++ runtime
+  only).
+- `juce8_tests.py` first gave compat-render the chord "C3,Eb3,G3,Bb3", which upstream's
+  note-name convention reads as 48 51 55 **46**, while the JUCE executable played 58; 28 of
+  32 comparisons differed until both used MIDI numbers. Not an engine difference.
+- The vector files were first placed in `tests/fixtures/`, which `fixture_reproducibility`
+  requires to contain only generated fixtures; they moved to `tests/juce_vectors/`.
+- **Found by CI after the checkpoint (`9248771`):** `build_isolation` failed in both
+  T-JUCE8 CI jobs with 16 "object depends on a JUCE header" lines, each naming a JUCE
+  module object file, not a header. CMake 3.31 on the runner records the linker's own
+  dependency file (`--dependency-file`, GNU ld 2.35+), so `ninja -t deps` also lists link
+  edges, whose dependencies are the linked objects; the check read the JUCE test
+  executable's linked objects as headers. CMake 3.28 here records no link edges, so the
+  local run passed (confirmed with CMake 3.31.6 from PyPI on a two-file project). The
+  check now tells compile edges from link edges: headers are checked for compile edges, and
+  every linked input of a link edge outside `tests/juce8` is checked for JUCE objects,
+  which makes the check stricter than before, not weaker.
+
+## Index: every finding and its status (end of P7)
 
 | ID | Finding | Kind | Status |
 |---|---|---|---|
@@ -475,7 +576,7 @@ involved, and the TSan report named no other location. Local TSan run after the 
 | F2 | `RandomGenerator::next_seed_` data race | Data race (upstream) | Fixed, patch 0002; TSan-clean in T-MULTI/T-RAPID |
 | F3 | KISS FFT singleton scratch shared by threads | Data race (upstream) | Fixed for KISS, patch 0004; negative control in F23; vDSP unmeasured (P9) |
 | F4 | `-ffast-math` removes finite checks | Build hazard | Resolved in P3 (safe loader without fast-math; linked-executable test) |
-| F5 | Engine leaves FTZ/DAZ set | Observation | Resolved by the host (P3/P4 FP save/restore, tested) |
+| F5 | Engine leaves FTZ/DAZ set | Observation | Resolved by the host (P3/P4 FP save/restore, tested); P7: nests correctly inside a JUCE 8 `processBlock` under `juce::ScopedNoDenormals` |
 | F6 | `INT_MAX`/`UINT_MAX` as float constants | Observation (defined) | Documented; no change |
 | F7 | Stack VLA in KISS FFT | Observation | Documented; 2048-point frame size fixed |
 | F8 | Reads of possibly-undecoded memory after Base64 | Upstream hazard | Prevented by exact decoded-size validation (P3); fuzzed (fuzz_base64_lfo) |
@@ -499,3 +600,8 @@ involved, and the TSan report named no other location. Local TSan run after the 
 | F26 | Timer interrupts and slow periods in per-block timing | Measurement note | T-DENORM uses median and p90 of the per-block minimum of three renders (P6) |
 | F27 | Use-after-free in `test_roundtrip` | Memory bug (ours, test) | Fixed in `4f1cc0b`; found by CI ASan |
 | F28 | Data race in the multidet test harness | Data race (ours, test) | Fixed in `0458498`; found by CI TSan |
+| F29 | Shim `getIntValue`/`getDoubleValue` differed from real JUCE (11 of 3,232 cases) | Shim bug (ours) | Fixed in P7; 0 differences from JUCE 6.0.5; no effect on sound |
+| F30 | JUCE 6.0.5 and 8.0.6 parse 6 numeric edge cases differently | Observation | Shim follows 6.0.5; listed by every `test_shim` run |
+| F31 | Weak standard-library instantiations shared with JUCE | Integration note | None does floating-point work on Linux GCC/Clang; re-check in DUB MACHINE's build |
+| F32 | 20 upstream classes in the global namespace | Integration note | No clash with JUCE 8.0.6; unverified against DUB MACHINE's own code |
+| F33 | False positives and a note mismatch in the new P7 test tools; link edges read as headers (CI, CMake 3.31) | Test tools (ours) | Fixed (the last one after the checkpoint, found by CI) |

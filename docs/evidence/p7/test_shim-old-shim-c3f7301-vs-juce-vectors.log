@@ -1,0 +1,26 @@
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:159: String("+5").getIntValue() == 5
+# T-SHIM reference vectors computed by JUCE v6.0.5.
+# T-SHIM reference vectors computed by JUCE v8.0.6.
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector int (+5): shim '0', JUCE 6.0.5 '5')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (-0): shim '80000000 8000000000000000', JUCE 6.0.5 '00000000 0000000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (-00): shim '80000000 8000000000000000', JUCE 6.0.5 '00000000 0000000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (-0e5): shim '80000000 8000000000000000', JUCE 6.0.5 '00000000 0000000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (-inf): shim 'ff800000 fff0000000000000', JUCE 6.0.5 '7f800000 7ff0000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (1e309): shim '00000000 0000000000000000', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (-1e309): shim '00000000 0000000000000000', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (1e-320): shim '00000000 00000000000007e8', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (4.9e-324): shim '00000000 0000000000000001', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (1e-400): shim '00000000 0000000000000000', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:432: c.ok (JUCE 6.0.5 vector float (0.000000000000000000001234): shim '1cba7a10 3b974f42022b9fe9', JUCE 6.0.5 '00000000 0000000000000000')
+T-SHIM JUCE 6.0.5 vectors: 3232 cases, 11 differ from the shim; b64dec=48 b64enc=90 charat=149 filebase=6 fileext=6 float=57(10 differ) fromfirst=504 fromlast=504 int=19(1 differ) lower=21 mos=1 only=42 remove=21 substr1=105 substr2=525 tokens=42 tokens3=63 trim=21 upfirst=504 uplast=504
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector int (+5): shim '0', JUCE 8.0.6 '5', JUCE 6.0.5 '5')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector float (-0): shim '80000000 8000000000000000', JUCE 8.0.6 '00000000 0000000000000000', JUCE 6.0.5 '00000000 0000000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector float (-00): shim '80000000 8000000000000000', JUCE 8.0.6 '00000000 0000000000000000', JUCE 6.0.5 '00000000 0000000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector float (-0e5): shim '80000000 8000000000000000', JUCE 8.0.6 '00000000 0000000000000000', JUCE 6.0.5 '00000000 0000000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector float (1e309): shim '00000000 0000000000000000', JUCE 8.0.6 '7f800000 7ff0000000000000', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector float (-1e309): shim '00000000 0000000000000000', JUCE 8.0.6 'ff800000 fff0000000000000', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector float (1e-320): shim '00000000 00000000000007e8', JUCE 8.0.6 '00000000 0000000000000000', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector float (4.9e-324): shim '00000000 0000000000000001', JUCE 8.0.6 '00000000 0000000000000000', JUCE 6.0.5 '7fc00000 7ff8000000000000')
+FAIL /tmp/claude-0/s/116244843300/scratchpad/oldshim/tests/unit/test_shim.cpp:462: false (JUCE 8.0.6 vector float (0.000000000000000000001234): shim '1cba7a10 3b974f42022b9fe9', JUCE 8.0.6 '00000000 0000000000000000', JUCE 6.0.5 '00000000 0000000000000000')
+T-SHIM JUCE 8.0.6 vectors: 3232 cases, 3223 equal to the shim, 0 JUCE 6.0.5 vs 8.0.6 differences (shim follows 6.0.5), 9 other differences
+T-SHIM: 9814 checks, 21 failures

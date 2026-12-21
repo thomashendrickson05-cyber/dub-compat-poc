@@ -156,14 +156,16 @@ tools/scripts/verify_upstream.sh               # must pass
 | D13 | (unspecified) | Shim compiled without `-ffast-math`, with `-Werror` | Our parsing code must handle NaN/inf deterministically (see `docs/UB_REPORT.md` F4). |
 | D14 | `macos-arm64.yml` workflow in P0 | Not added | Owner said not to trigger macOS workflows; P0-P2 do not need one. Linux CI only. |
 | D15 | P2 = compile only | Also a link + run smoke test (`engine_link_smoke`) | Proves the closure is complete (no missing symbols), at almost no cost. |
-| D16 | T-SHIM vectors produced by a real JUCE executable | RFC 4648 vectors, an independent reference encoder, and edge cases derived from reading JUCE 6.0.5 source | Circular dependency: the JUCE-linked executable is T-JUCE8, milestone P7 (section 7). |
+| D16 | T-SHIM vectors produced by a real JUCE executable | RFC 4648 vectors, an independent reference encoder, and edge cases derived from reading JUCE 6.0.5 source | Circular dependency: the JUCE-linked executable is T-JUCE8, milestone P7 (section 7). **Resolved in P7**: real JUCE 6.0.5 and 8.0.6 vectors (section 15). |
 
 ## 7. Circular dependencies between milestones, and how they were resolved
 
 1. **T-SHIM needs JUCE-produced reference vectors, but the JUCE-linked tool is P7.**
    Resolved with standard vectors (RFC 4648), random round trips against an independent
    encoder written in the test, and edge cases taken from reading JUCE 6.0.5's source. A
-   byte-for-byte comparison against real JUCE remains for P7.
+   byte-for-byte comparison against real JUCE remains for P7. **Resolved in P7** (section
+   15): vectors computed by real JUCE 8.0.6 (the T-JUCE8 executable) and JUCE 6.0.5 (REF-A
+   tree) are committed in `tests/juce_vectors/` and checked by `shim_unit`.
 2. **P2 "builds with -Werror" vs. upstream code that has hundreds of `-Wall -Wextra`
    warnings and must not be edited for style.** Resolved: `-Werror` applies to our code
    (shim, tests); upstream warnings stay visible but are not gated (section 3). P3/P4's
@@ -227,7 +229,7 @@ Corrections or additions to the handoff:
   instruction).
 - ARM64 Linux: not built.
 - Windows / MSVC: not built.
-- Coexistence with real JUCE 8.0.6 in one binary (T-JUCE8, P7).
+- Coexistence with real JUCE 8.0.6 in one binary (T-JUCE8): done in P7 on Linux x86-64 only (section 15); macOS, ARM64 and Apple clang/libc++ not run (P9).
 - Thread-safety (TSan) and broad real-time UB audit remain P5. Applicable P3
   ASan/UBSan construction/render/rejection tests passed (PROGRESS.md).
 - Any audio comparison with upstream Vital: none yet (P3+). The P2 link smoke test renders silence; P3 tests additionally play notes and
@@ -740,3 +742,134 @@ Two changes were made after seeing results (old value, new value, reason):
 No negative control (denormals not flushed) is possible, because upstream
 `SoundEngine::process` itself calls `disableDenormalisedNumberSupport()`
 (`sound_engine.cpp:250`).
+
+## 15. P7: JUCE 8.0.6 coexistence (T-JUCE8)
+
+Approved by the owner on 2026-12-21 (P7 only): T-JUCE8 on Linux (build, run and symbol
+audit), dependency and symbol isolation, and fit with DUB MACHINE's architecture. The
+handoff's requirements are R6 (one executable with JUCE 8.0.6 `juce_core`,
+`juce_audio_basics`, `juce_audio_processors` and the PoC libraries; symbol audit; hidden
+visibility; `-ffast-math` compile-only; C++17) and the T-JUCE8 row of the test catalog.
+
+### Build
+
+- `-DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON` (default OFF, needs `VCOMPAT_BUILD_TESTS`; the
+  audit needs Ninja) includes `cmake/Juce8.cmake`: FetchContent of
+  `https://github.com/juce-framework/JUCE.git` at `51a8a6d7aeae7326956d747737ccf1575e61e209`
+  with `GIT_SUBMODULES ""`, as DUB MACHINE's `cmake/Juce.cmake` does according to the
+  handoff. Configure fails unless the fetched tree's `git HEAD` is that commit (also with
+  `-DFETCHCONTENT_SOURCE_DIR_JUCE` pointing at a local checkout). JUCE lands in the build
+  directory; nothing from it is committed.
+- `tests/juce8/` builds one console application, `juce8_coexistence`
+  (`juce_add_console_app`), from `coexistence.cpp`, `coexistence_names.cpp` and
+  `shim_vectors.cpp`, linking `juce::juce_core`, `juce_audio_basics`,
+  `juce_audio_processors` and `juce_audio_utils` (DUB MACHINE's plug-in target links
+  `juce_audio_utils`; `juce_audio_formats`, `juce_events`, `juce_gui_basics`,
+  `juce_gui_extra` and `juce_data_structures` come in as their dependencies) plus
+  `vcompat_core` and `vcompat_upstream`, with `JUCE_WEB_BROWSER=0` and `JUCE_USE_CURL=0` as in
+  DUB MACHINE, `juce::juce_recommended_config_flags`, `-Wall -Wextra -Werror` on our three
+  files and `-Wl,--fatal-warnings` on Linux.
+- The compatibility libraries are compiled exactly as in every other tree; the option adds
+  targets and changes nothing else. `compat-render` in the same tree links no JUCE and is
+  the comparison renderer.
+
+### How a JUCE 8 plug-in hosts the engine (the shape DUB MACHINE can follow)
+
+`CompatProcessor` in `coexistence.cpp` is a test-only `juce::AudioProcessor` with a stereo
+output bus:
+
+| JUCE call | Thread | What it does with the engine |
+|---|---|---|
+| constructor / `prepareToPlay(rate, block)` | message thread | `EngineHost::prepare(rate, block)`; preallocates a `std::vector<vcompat::MidiEvent>(4096)` |
+| `requestLoad(bytes)` (DUB: preset browser) | message thread | `EngineHost::requestLoad`; the build runs on the host's builder thread |
+| `processBlock(AudioBuffer&, MidiBuffer&)` | audio thread | `juce::ScopedNoDenormals`; copies each `MidiBuffer` event of 1–3 bytes into the preallocated array (sample offset unchanged; longer messages counted and skipped; events beyond 4096 counted as dropped and fail the test); `EngineHost::process(left, right, n, events, count)` |
+| timer / idle (DUB: message thread) | message thread | `EngineHost::serviceRetired()` destroys retired engines off the audio thread |
+
+Measured in this arrangement (`juce8_selftest`, `juce8_render`): no allocation or free in
+`processBlock` after a one-second warm-up (malloc counting; operator new counting under
+ASan); the x86 MXCSR is FTZ|DAZ inside `processBlock` (set by `ScopedNoDenormals`), unchanged
+by `EngineHost::process`, and restored by `ScopedNoDenormals` afterwards in every block; a
+host thread that already has FTZ|DAZ set gives identical output; two processor instances
+processed alternately give identical output; MIDI files read with `juce::MidiFile`
+(`createMatchingNoteOffs=false`, sample position `llround(seconds × rate)` as
+`compat-render`) give the same audio as `compat-render`'s own reader.
+
+`coexistence_names.cpp` includes the public `vcompat` headers before JUCE's and compiles
+with `using namespace juce; using namespace vcompat;`, using `MidiEvent`, `LoadStatus`,
+`ImportReport`, `toString` etc. unqualified next to `juce::String`, `MidiMessage`,
+`AudioBuffer` and `MemoryOutputStream`: no ambiguity.
+
+### Symbol isolation: what the audit establishes
+
+`tools/scripts/audit_juce8.py` (test `juce8_audit`; output in `docs/evidence/p7/`):
+
+1. Compile commands: 26 compatibility objects see no JUCE include directory or `JUCE_`
+   definition and use `-fvisibility=hidden -fvisibility-inlines-hidden`; the T-JUCE8 sources
+   see neither `compat/shim` nor upstream source directories; every C++ command is C++17.
+2. Link line: no `-ffast-math`, no duplicate-definition or warning suppression flag,
+   `-Wl,--fatal-warnings` present; no `crtfastmath` constructor (`set_fast_math`) in
+   `juce8_coexistence` or `compat-render` (the check was confirmed to find it in a test
+   program linked with `-ffast-math`, GCC and Clang).
+3. The exact Ninja link is re-run: linker output empty. A **whole-archive probe** links every
+   object of both compatibility archives next to the JUCE objects: links, empty output. With
+   one extra object redefining a strong `vcompat::` function the probe fails with "multiple
+   definition" (negative control). A plain static link alone would not prove the absence of
+   duplicates, because the linker only pulls archive members it needs.
+4. `nm -C` over both archives: zero `juce::` symbols. The externally visible definitions of
+   the archives and of the JUCE objects intersect only in standard-library instantiations
+   and runtime artefacts (F31); a planted `vital::` symbol is detected (self-test). The
+   archives define no `operator new`/`delete` or `malloc` family (DUB MACHINE's tests replace
+   global `operator new`). Every defined global symbol of the archives is hidden except the
+   standard-library instantiations, which libstdc++ declares with default visibility;
+   `juce8_coexistence` exports no compatibility symbol dynamically.
+5. `scan_symbols.sh` passes (now also `ldd`).
+
+**Deviation P7-1 ("export only the vcompat API").** R6 asks for hidden visibility
+"exporting only the vcompat API". The compatibility libraries are static archives. With
+`-fvisibility=hidden`, every symbol in them, the `vcompat` API included, is hidden: DUB
+MACHINE's code links against the API statically, and the final module (the AU bundle, or
+here the executable) exports none of the engine's symbols, which is the isolation the
+requirement is after (verified on Linux: 0 dynamic exports). No shared-library build of the
+engine exists, so no export macro was added; a shared build would need the API marked with
+default visibility (`VCOMPAT_API`), and so would a "sealed" single-object library (F32).
+
+**Deviation P7-2 (comparison renderer).** "Bit-identical to compat-render built without JUCE
+(same flags)": `juce8_render` uses `compat-render` from the same build tree, which links the
+very same compatibility objects and no JUCE (checked by `scan_symbols.sh`), so the flags are
+identical by construction. The main GCC tree's `compat-render` (configured without the JUCE
+option) was also compared by hand: the fx_chain chord render's audio data has the same
+SHA-256 (`d5efe976…`) as the JUCE executable's, and `builder.cpp` has the same compile
+flags in both trees (`docs/evidence/p7/manual-checks.log`).
+
+**Deviation P7-3 (`FloatVectorOperations`).** The catalog names
+`juce::FloatVectorOperations::disableDenormalisedNumberSupport`; it is used and checked (it
+sets and clears FTZ|DAZ). JUCE 8 made `getFpStatusRegister`/`setFpStatusRegister` private,
+so the test reads MXCSR directly (`_mm_getcsr`), independently of both JUCE and the shim.
+`FloatVectorOperations::add` is also checked.
+
+**Deviation P7-4 (T-SHIM vectors).** The catalog asks for JUCE-produced reference strings
+"generated once by the T-JUCE8 executable and committed". Done (`juce806_shim_vectors.tsv`,
+3,232 cases: Base64 both ways including malformed input, the `String`/`StringArray`/`File`
+members upstream uses, `MemoryOutputStream`). In addition, the same generator compiled
+against JUCE 6.0.5 (`reference/juce605-vectors.cpp`, REF-A tree) produced
+`juce605_shim_vectors.tsv`, because the shim imitates JUCE 6.0.5, not 8.0.6. Rule: the shim
+equals JUCE 6.0.5 on every case and may differ from JUCE 8.0.6 only where the two JUCE
+versions differ (6 cases, F30). This found F29. `juce8_selftest` regenerates the 8.0.6 file
+on every JUCE build and fails if it differs from the committed one. Inputs are ASCII (plus
+three UTF-8 Base64 cases): the shim counts bytes where JUCE counts code points (section 4).
+
+**Deviation P7-5 (T-NET runtime half added).** The catalog's T-NET also runs `compat-render`
+under `unshare -rn` on Linux; that part had not existed since P4. Added as `net_unshare`
+(`tests/build/check_no_network.sh`): inside the namespace only `lo` exists and a render
+succeeds. It reports "not run" (CTest skip, exit 77, never a pass) where unprivileged user
+namespaces are not allowed; CI lifts Ubuntu 24.04's AppArmor restriction for it.
+`scan_symbols.sh` gained the catalog's `ldd` check (Linux); `otool -L` on macOS is P9.
+
+### Not covered by P7
+
+- macOS, ARM64, Apple clang and libc++, AUv2: not built (no macOS workflow may run without
+  the owner's approval; P9). F31's shared-instantiation list must be re-checked there.
+- ThreadSanitizer with JUCE linked in: not run (the engine host's TSan coverage is the
+  normal `tsan` job; the test processor adds no thread of its own).
+- DUB MACHINE's own symbols (F32) and its `operator new` replacement linked together with the
+  engine: DUB MACHINE was neither read nor modified.

@@ -96,6 +96,24 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 - Do not describe a reference comparison as performed unless `refa_null.py` (or the P8
   harness) actually ran; record its output.
 
+## JUCE 8.0.6 coexistence test (T-JUCE8, P7)
+
+- JUCE 8.0.6 at `51a8a6d7aeae7326956d747737ccf1575e61e209` (DUB MACHINE's pin) is fetched by
+  `cmake/Juce8.cmake` (FetchContent, `GIT_SUBMODULES ""`) into the build directory, and only
+  when `-DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON` (default OFF; needs Ninja for the audit). Never
+  commit JUCE sources, never install them.
+- Only targets in `tests/juce8/` may use JUCE. Never link JUCE into `vcompat_core`,
+  `vcompat_upstream`, `compat-render`, `vcompat-preset` or any other target, and never give
+  a compatibility-library target a JUCE include directory or definition.
+  `tools/scripts/audit_juce8.py` (test `juce8_audit`) enforces this.
+- Never add `-Wl,--allow-multiple-definition`, `-z muldefs`, `--no-fatal-warnings` or
+  similar; linker warnings are fatal for `juce8_coexistence`.
+- The T-SHIM reference vectors in `tests/juce_vectors/` come from real JUCE only (the
+  command is in each file's header); never edit them by hand. The shim follows JUCE 6.0.5
+  (Vital 1.0.6's version); `test_shim` lists every JUCE 6.0.5 versus 8.0.6 difference and
+  fails on any other difference.
+- JUCE 8 is used under its AGPLv3 option, test-only, and is not distributed.
+
 ## Fuzzing (P5)
 
 - Fuzz targets live in `tests/fuzz/`. Every crash found is fixed and its input added to

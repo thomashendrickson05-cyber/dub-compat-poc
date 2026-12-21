@@ -114,30 +114,50 @@ if juce8_skipped:
     print(f"    skipped {juce8_skipped} compile commands of the test-only juce8_coexistence target (audit_juce8.py)")
 
 # 2. actual header dependencies (Ninja deps log)
+# `ninja -t deps` lists compile edges (object files, whose dependencies are headers) and,
+# with CMake 3.27+ and a linker that writes dependency files (GNU ld 2.35+; CMake 3.31 on
+# the CI runner does, CMake 3.28 here does not), link edges too, whose dependencies are the
+# linked objects and libraries. Headers are checked for compile edges; for link edges every
+# linked input is checked, so no target outside tests/juce8 may link a JUCE object either.
 deps = subprocess.run(["ninja", "-C", BUILD, "-t", "deps"], capture_output=True, text=True, check=True).stdout
+JUCE_PATH = re.compile(r"(/JUCE/|/juce_[^/]*/|/juce_[^/]*\.h$|/juce-src/)")
 objects, headers, juceheaders = 0, set(), set()
-in_juce8, juce8_objects = False, 0
+skip, is_link, juce8_objects, juce8_links, links, link_inputs = False, False, 0, 0, 0, 0
 for line in deps.splitlines():
     if line and not line.startswith(" "):
-        in_juce8 = JUCE8_OBJECTS in "/" + line
-        juce8_objects += in_juce8
-        objects += not in_juce8
+        output = line.split(": #deps", 1)[0]
+        is_link = not output.endswith((".o", ".obj"))
+        skip = JUCE8_OBJECTS in "/" + output or (is_link and "/tests/juce8/" in "/" + output)
+        if is_link:
+            juce8_links += skip
+            links += not skip
+        else:
+            juce8_objects += skip
+            objects += not skip
         continue
     h = line.strip()
-    if not h or in_juce8:
+    if not h or skip:
         continue
     p = os.path.realpath(os.path.join(BUILD, h))
+    if is_link:
+        link_inputs += 1
+        if JUCE_PATH.search(p) or JUCE8_OBJECTS in p:
+            fail(f"a target outside tests/juce8 links a JUCE object or library: {output} <- {p}")
+        continue
     headers.add(p)
     if os.path.basename(p) == "JuceHeader.h":
         juceheaders.add(p)
-    if re.search(r"(/JUCE/|/juce_[^/]*/|/juce_[^/]*\.h$)", p):
-        fail(f"object depends on a JUCE header: {p}")
+    if JUCE_PATH.search(p):
+        fail(f"object depends on a JUCE header: {output} <- {p}")
 for p in juceheaders:
     if p != os.path.realpath(SHIM):
         fail(f"a JuceHeader.h other than the shim was included: {p}")
 print(f"[2] header deps: {objects} objects, {len(headers)} distinct headers; JuceHeader.h resolved to: "
       + ", ".join(os.path.relpath(p, ROOT) for p in sorted(juceheaders))
       + (f"; skipped {juce8_objects} juce8_coexistence objects" if juce8_objects else ""))
+print(f"    link deps (linker dependency files): {links} link edges, {link_inputs} linked inputs, no JUCE"
+      + (f"; skipped {juce8_links} juce8_coexistence link edge(s)" if juce8_links else "")
+      + ("" if links or juce8_links else " (this CMake/linker records none)"))
 
 # 3. -ffast-math placement
 cmds = subprocess.run(["ninja", "-C", BUILD, "-t", "commands"], capture_output=True, text=True, check=True).stdout

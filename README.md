@@ -20,8 +20,9 @@ integrated into DUB MACHINE yet.
 | P3 | Preset loading, validation, version upgrade | **Done** (loader/CLI, 24 original valid + 82 malformed fixtures; clean local GCC/Clang 22/22, ASan/UBSan 8/8; see `PROGRESS.md` and PR checks) |
 | P4 | Engine host, MIDI adapter, offline WAV renderer and required host-safety tests | **Done** (accepted by the owner at `1fa77c0`). T-MIDI, T-ALLOC, T-RETIRE, T-RAPID pass; REF-A: 8 random-free fixtures bit-identical for one scripted MIDI sequence on Linux. See `docs/P4_COMPLETION.md`. |
 | P5 | Sanitizers (upstream code included), multi-instance stress, fuzzing | **Conditionally accepted** by the owner (final commit `140134f`). **One criterion is still outstanding:** `fuzz_preset` ran 642,803 of the required 10,000,000 executions; it must be finished on a dedicated machine (`docs/FUZZ_PRESET_COMPLETION.md`). See `docs/P5_COMPLETION.md`. |
-| P6 | Deterministic playback, random seed control, preset round-trip export | **Implemented; awaiting the owner's review.** T-DET, T-ROUNDTRIP, T-MULTI (deterministic clause) and T-DENORM (x86) pass on Linux x86-64 (T-DENORM under a rule changed twice after seeing results, both changes recorded; the round-trip engine dumps differ only in the declared version for four older-version fixtures). See `docs/P6_COMPLETION.md`. |
-| P7 and later | Reference parity, platforms, integration | **Not approved; not started** |
+| P6 | Deterministic playback, random seed control, preset round-trip export | **Conditionally accepted** by the owner (final commit `c3f7301`). T-DET, T-ROUNDTRIP, T-MULTI (deterministic clause) and T-DENORM (x86) pass on Linux x86-64. **Condition:** T-DENORM passes only under a rule changed twice after seeing results (both changes recorded); strict compliance with the original every-block wording is not claimed. See `docs/P6_COMPLETION.md`. |
+| P7 | JUCE 8.0.6 coexistence (the engine linked next to real JUCE 8, as DUB MACHINE uses it) | **Implemented; awaiting the owner's review.** T-JUCE8 passes on Linux x86-64: one executable links JUCE 8.0.6 and the engine with no duplicate-symbol warnings and no suppression flags, its renders are bit-identical to `compat-render`, and the engine libraries contain zero `juce::` symbols. Not tested on macOS or ARM64 (P9). See `docs/P7_COMPLETION.md`. |
+| P8 and later | Reference parity, platforms, integration | **Not approved; not started** |
 
 What exists now: the engine compiles without JUCE (P2); presets are loaded, validated and
 upgraded safely (P3); and P4 adds a real-time **engine host** (loads presets on a
@@ -97,6 +98,36 @@ build-fuzz/tests/fuzz_preset -fork=4 -dict=tests/fuzz/preset.dict -timeout=120 -
 
 Every normal build replays the committed corpus as tests (`fuzz_replay_*`).
 
+P7 checks that the engine can live inside a JUCE 8 plug-in like DUB MACHINE:
+- **One program, both libraries:** a test program links real JUCE 8.0.6 (the exact version
+  DUB MACHINE uses) together with the engine. It plays presets through a JUCE
+  `AudioProcessor`, the way a plug-in's audio callback would, and writes the WAV with JUCE.
+  The sound is **bit-identical** to `compat-render` (32 renders: every test preset, several
+  block sizes, two sample rates and a MIDI file read by JUCE).
+- **No name clashes:** the engine libraries contain no JUCE code. The linker reports no
+  duplicate names, even when every engine object is forced in, and the only code shared
+  with JUCE is the C++ standard library's own. Nothing is hidden with "allow duplicates"
+  linker options.
+- **Floating-point settings:** the plug-in's JUCE `ScopedNoDenormals` and the engine's own
+  floating-point guard nest correctly; the engine never changes the host's settings.
+- **No audio-thread allocation:** after a one-second warm-up the JUCE audio callback
+  allocated nothing.
+- **Compatibility layer checked against real JUCE:** the small JUCE stand-in used to
+  compile Vital's code was compared with real JUCE 6.0.5 (Vital's version) and JUCE 8.0.6
+  on 3,232 cases. This found and fixed two small text-to-number differences, which never
+  affected sound.
+- **No network:** `compat-render` also runs inside a sandbox with no network at all.
+
+How to run the JUCE 8 test (Linux; downloads JUCE 8.0.6 from GitHub into the build folder):
+
+```bash
+sudo apt-get install ninja-build libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev \
+  libxext-dev libxcomposite-dev libfreetype-dev libfontconfig1-dev libasound2-dev
+cmake -S . -B build-juce8 -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON
+cmake --build build-juce8
+ctest --test-dir build-juce8 -L juce8 --output-on-failure
+```
+
 ## Render a preset to a WAV file
 
 ```bash
@@ -170,8 +201,8 @@ the documented Linux toolchains. Both KISS implementations remain preserved and
 regression-tested. Other platforms/FFT audio comparisons remain unverified.
 
 The owner accepted P4, conditionally accepted P5 (with the `fuzz_preset` count outstanding)
-and authorized P6 only. P6 is implemented and awaits review; P7 and later are not approved
-and not started. The original specification was supplied privately and is not in this
+and P6 (with the T-DENORM condition), and authorized P7 only. P7 is implemented and awaits
+review; P8 and later are not approved and not started. The original specification was supplied privately and is not in this
 public repository.
 
 ## What is in here
@@ -190,6 +221,9 @@ public repository.
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding P5 `fuzz_preset` 10M count |
 | `docs/P6_COMPLETION.md` | P6 requirement-to-evidence checklist |
+| `docs/P7_COMPLETION.md` | P7 requirement-to-evidence checklist |
+| `tests/juce8/`, `cmake/Juce8.cmake` | The JUCE 8.0.6 coexistence test (T-JUCE8); JUCE itself is downloaded at build time, never stored here |
+| `tests/juce_vectors/` | Results computed by real JUCE 6.0.5 and 8.0.6, used to check the JUCE stand-in |
 | `tools/scripts/` | Scripts that fetch, patch and verify the upstream files and check the build |
 | `tests/` | The tests (none of them are shipped) |
 | `docs/` | Design notes, deviations from the plan, findings, raw logs |
