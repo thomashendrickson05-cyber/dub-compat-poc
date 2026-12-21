@@ -14,8 +14,23 @@
 namespace vcompat {
 BuiltEngine::BuiltEngine() : impl_(std::make_unique<Impl>()) {}
 BuiltEngine::~BuiltEngine() = default;
+// Must be called with constructionMutex() held. RandomValues::instance() is a lazily
+// created table (synth_oscillator.h) whose constructor makes one RandomGenerator (it then
+// reseeds it with a fixed seed, so its contents never vary). Creating it here, before the
+// counter is set, keeps it from consuming a seed in the middle of the first build of a
+// process, which would make that build differ from every later one.
+void resetSeedCounterLocked(int seedBase) {
+  vital::RandomValues::instance();
+  vital::utils::RandomGenerator::next_seed_.store(seedBase);
+}
+void resetSeedCounterForTesting(int seedBase) {
+  std::lock_guard<std::mutex> lock(constructionMutex());
+  resetSeedCounterLocked(seedBase);
+}
+int seedCounterForTesting() { return vital::utils::RandomGenerator::next_seed_.load(); }
 std::unique_ptr<BuiltEngine> makeFreshEngine(const BuildOptions& options) {
   if (!validBuildRate(options.sampleRate)) throw std::invalid_argument("sample rate must be an integer in [1000,384000]");
+  if (options.deterministicSeeds) resetSeedCounterLocked(options.seedBase);
   auto result = EngineAccess::create();
   auto& d = EngineAccess::get(*result);
   d.sampleRate = options.sampleRate;

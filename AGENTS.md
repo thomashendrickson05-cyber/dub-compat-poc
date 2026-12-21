@@ -12,15 +12,21 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   components.
 - Do **not** trigger macOS GitHub Actions workflows.
 - Do **not** begin a milestone without the owner's approval. The owner accepted P4
-  (final commit `1fa77c0`, CI green) on 2026-12-21 and explicitly approved **P5 only**
-  (sanitizers and fuzzing: T-ASAN, T-UBSAN with upstream code included, T-TSAN,
-  T-FUZZ; see `docs/P5_COMPLETION.md`). P0–P4 are preserved completed milestones.
-  P6 and later are not approved. Never merge the pull request.
+  (final commit `1fa77c0`) and, on 2026-12-21, **conditionally accepted P5** (final
+  commit `140134f`, CI green) and explicitly approved **P6 only** (deterministic
+  playback, random seed control, preset round-trip export: T-DET, T-ROUNDTRIP,
+  T-MULTI including its deterministic clause, T-DENORM on x86; see
+  `docs/P6_COMPLETION.md`). P0–P5 are preserved milestones. P7 and later are not
+  approved. Never merge the pull request.
+- **Outstanding P5 item, never to be marked passed without a real run:** T-FUZZ
+  `fuzz_preset` has 642,803 of the required 10,000,000 executions. The loader-only
+  `fuzz_preset_read` count must not be substituted for it. The procedure to finish it on
+  a dedicated machine is `docs/FUZZ_PRESET_COMPLETION.md`; keep its commands, the
+  committed corpus and the evidence intact.
 - P4 includes the host, MIDI adapter, offline renderer, and the publication,
   retirement, allocation and stress tests explicitly requested by the owner.
   Older documentation placing all engine-swap work under P5 is superseded for
-  this P4 scope. See `docs/P4_COMPLETION.md`. Do not start P6 (determinism,
-  round trip, T-DET/T-ROUNDTRIP/T-DENORM) without new approval. The 8/8 REF-A
+  this P4 scope. See `docs/P4_COMPLETION.md`. The 8/8 REF-A
   bit-identical results cover one scripted MIDI sequence on Linux only; they are
   not comprehensive sound parity (P8).
 - The original research specification (sections 4.9–4.11 and the 5.1 test
@@ -127,4 +133,6 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `HANDOFF.md` | Current P5 state and next steps, accepted P3/P4 baselines, historical handoff and restrictions |
 | `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist (sanitizers, T-MULTI, fuzzing) |
+| `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding 10M `fuzz_preset` count on a dedicated machine |
+| `docs/P6_COMPLETION.md` | P6 requirement-to-evidence checklist (determinism, seed control, round trip, denormals) |
 | `reference/README.md` | REF-A test-only reference renderer: provenance, build, scope limit |

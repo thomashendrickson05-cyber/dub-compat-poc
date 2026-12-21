@@ -126,6 +126,38 @@ def generate(cli, output):
     d["settings"]["wavetables"][1]["groups"][0]["components"][0]["type"] = "Shepard Tone Source"
     save("wavetable_modifiers", d)
 
+    # P6 T-ROUNDTRIP: keys this engine does not know, at every level, must survive export
+    # verbatim. Kept out of "valid" (no T-LOAD golden); listed under "roundtrip".
+    d = copy.deepcopy(custom)
+    d["preset_name"] = "unknown_keys"
+    d["x_test_top_level"] = {"note": "unknown top-level key", "values": [1, 2.5, None, True, {"k": "v"}]}
+    s = d["settings"]
+    s["x_test_setting_number"] = 0.25
+    s["x_test_setting_object"] = {"flag": False, "list": []}
+    s["modulations"] = [{"source": "lfo_1", "destination": "filter_1_cutoff",
+                         "line_mapping": line([0.0, 1.0, 0.5, 0.2, 1.0, 0.0]), "x_test_modulation": [1, 2, 3]},
+                        {"source": "env_2", "destination": "osc_1_level", "line_mapping": line()}]
+    s["modulations"][0]["line_mapping"]["x_test_line_mapping"] = "kept"
+    s["modulation_1_amount"], s["modulation_2_amount"] = 0.3, 0.2
+    s["lfos"][0]["x_test_lfo"] = "kept"
+    s["sample"]["x_test_sample"] = {"n": 1}
+    s["wavetables"][0]["x_test_wavetable"] = {"a": 1}
+    s["wavetables"][0]["groups"][0]["x_test_group"] = 7
+    s["wavetables"][0]["groups"][0]["components"][0]["x_test_component"] = None
+    s["wavetables"][0]["groups"][0]["components"][0]["keyframes"][0]["x_test_keyframe"] = 1.5
+    s["wavetables"][0]["groups"][1]["components"][0]["keyframes"][1]["line"]["x_test_nested_line"] = [0]
+    unknown_paths = ["/x_test_top_level", "/settings/x_test_setting_number", "/settings/x_test_setting_object",
+                     "/settings/modulations/0/x_test_modulation",
+                     "/settings/modulations/0/line_mapping/x_test_line_mapping", "/settings/lfos/0/x_test_lfo",
+                     "/settings/sample/x_test_sample", "/settings/wavetables/0/x_test_wavetable",
+                     "/settings/wavetables/0/groups/0/x_test_group",
+                     "/settings/wavetables/0/groups/0/components/0/x_test_component",
+                     "/settings/wavetables/0/groups/0/components/0/keyframes/0/x_test_keyframe",
+                     "/settings/wavetables/0/groups/1/components/0/keyframes/1/line/x_test_nested_line"]
+    fixtures["roundtrip/unknown_keys.vital"] = canonical(d)
+    roundtrip = [{"file": "roundtrip/unknown_keys.vital", "unknown_paths": unknown_paths,
+                  "same_value_paths": ["/settings/modulations/1/line_mapping"]}]
+
     tiny = {"synth_version": "1.0.6", "settings": {}}
     def bad(name, code, path, change=None, source=tiny, raw=None, stage=None):
         doc = copy.deepcopy(source)
@@ -252,7 +284,7 @@ def generate(cli, output):
         comp = {"type": kind, **fields, "keyframes": [{"position": 0, "phase": 0, "mix": 1, "shape": .5, "cutoff": 4, key: value}]}
         bad("unsafe_" + key, "wavetable.field_range", wp + "/keyframes/0/" + key,
             lambda d, comp=comp: d["settings"]["wavetables"][0]["groups"][0].update(components=[comp]), base)
-    manifest = {"valid": valid, "malformed": malformed, "tier4": "version_2_0.vital"}
+    manifest = {"valid": valid, "malformed": malformed, "tier4": "version_2_0.vital", "roundtrip": roundtrip}
     fixtures["manifest.json"] = canonical(manifest)
     for name, data in fixtures.items():
         path = output / name

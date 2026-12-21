@@ -2,7 +2,7 @@
 add_library(vcompat_core_safe OBJECT
   json_value.cpp codec.cpp import_report.cpp version.cpp validator.cpp classify.cpp
   normalizer.cpp preset_reader.cpp finite_check.cpp host_checks.cpp
-  midi_file.cpp wav_writer.cpp render_analysis.cpp)
+  midi_file.cpp wav_writer.cpp render_analysis.cpp export_merge.cpp)
 target_include_directories(vcompat_core_safe PRIVATE ${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(vcompat_core_safe PRIVATE -Wall -Wextra -Werror
   -fno-fast-math -fno-finite-math-only -fno-lto -fvisibility=hidden -fvisibility-inlines-hidden)
@@ -10,7 +10,8 @@ set_property(TARGET vcompat_core_safe PROPERTY INTERPROCEDURAL_OPTIMIZATION FALS
 
 add_library(vcompat_core_engine OBJECT
   engine/catalog.cpp engine/json_bridge.cpp engine/upgrade.cpp engine/builder.cpp
-  engine/dump.cpp engine/default_document.cpp engine/render_check.cpp engine/engine_host.cpp)
+  engine/dump.cpp engine/default_document.cpp engine/render_check.cpp engine/engine_host.cpp
+  engine/preset_writer.cpp)
 target_link_libraries(vcompat_core_engine PRIVATE vcompat_upstream_private_config)
 target_include_directories(vcompat_core_engine PRIVATE ${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})
 # The engine library itself retains normal include paths and visible warnings.

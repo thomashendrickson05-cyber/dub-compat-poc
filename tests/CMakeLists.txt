@@ -92,6 +92,14 @@ target_link_libraries(test_preset_api PRIVATE vcompat_core)
 target_compile_options(test_preset_api PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
 add_test(NAME preset_api COMMAND test_preset_api)
 
+# P6: T-ROUNDTRIP and seed control (no audio thread).
+add_executable(test_roundtrip unit/test_roundtrip.cpp)
+target_include_directories(test_roundtrip PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
+target_link_libraries(test_roundtrip PRIVATE vcompat_core)
+target_compile_options(test_roundtrip PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+add_test(NAME preset_roundtrip COMMAND test_roundtrip ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
+set_tests_properties(preset_roundtrip PROPERTIES LABELS "preset;p6" TIMEOUT 900)
+
 # Test code is ours and is held to -Werror. The upstream headers it includes are not
 # (their warnings are visible in the vcompat_upstream build log instead), so for test
 # targets ONLY the upstream directories are -isystem. compat/shim stays a normal -I:
@@ -216,6 +224,11 @@ foreach(_mode fixtures cli midi)
     $<TARGET_FILE:vcompat-preset> ${CMAKE_CURRENT_SOURCE_DIR}/fixtures ${CMAKE_CURRENT_BINARY_DIR}/render_${_mode})
   set_tests_properties(render_${_mode} PROPERTIES LABELS "integration;p4" TIMEOUT 900)
 endforeach()
+# T-DET (P6): fresh-process and in-process (--deterministic) renders are bit-identical.
+add_test(NAME render_det COMMAND ${Python3_EXECUTABLE} -I
+  ${CMAKE_CURRENT_SOURCE_DIR}/render/render_tests.py det $<TARGET_FILE:compat-render>
+  $<TARGET_FILE:vcompat-preset> ${CMAKE_CURRENT_SOURCE_DIR}/fixtures ${CMAKE_CURRENT_BINARY_DIR}/render_det)
+set_tests_properties(render_det PROPERTIES LABELS "integration;p6" TIMEOUT 3600)
 
 # REF-A null test (opt-in, test-only reference; see reference/README.md).
 set(VCOMPAT_REFA_RENDER "" CACHE FILEPATH "Path to the test-only REF-A ref-render executable")

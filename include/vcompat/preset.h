@@ -64,6 +64,15 @@ namespace vcompat {
 
   struct BuildOptions {
     double sampleRate = 48000.0;
+    // Deterministic seeds (P6, handoff R8): under the process-wide builder lock and
+    // immediately before the engine is constructed, upstream's process-wide
+    // RandomGenerator seed counter is set to seedBase. Every generator the build
+    // constructs then gets seedBase, seedBase + 1, ... in construction order, so an
+    // engine's random behaviour no longer depends on how many engines the process built
+    // before (or concurrently, on other threads). Off by default: then seeds continue
+    // from the process-wide counter, exactly as upstream (a fresh process starts at 0).
+    bool deterministicSeeds = false;
+    int seedBase = 0;
   };
 
   class BuiltEngine {
@@ -83,6 +92,26 @@ namespace vcompat {
   // builder lock.
   std::unique_ptr<BuiltEngine> buildEngine(const PresetDocument& document, ImportReport& report,
                                            const BuildOptions& options = BuildOptions());
+
+  // Sets upstream's process-wide seed counter (RandomGenerator::next_seed_) to seedBase
+  // under the builder lock, after initializing the one lazily created table that would
+  // otherwise consume a seed during the first build of a process (RandomValues, whose
+  // contents use a fixed seed). For tests only: another thread's build can run between
+  // this call and yours. Use BuildOptions::deterministicSeeds for race-free control.
+  void resetSeedCounterForTesting(int seedBase);
+  int seedCounterForTesting();
+
+  // Round-trip export (P6, T-ROUNDTRIP). Mirrors upstream LoadSave::stateToJson for the
+  // built engine's current state (every control, sample, 64 modulation slots, three
+  // wavetables, eight LFOs; synth_version "1.0.6"; preset name, author, comments, style
+  // and macro names from the source document) and writes it INTO the source document as
+  // read, so keys the engine does not know (unknown top-level and settings keys, and
+  // unknown keys inside nested objects) survive verbatim. Keys the engine knows but
+  // chose to omit (for example a linear modulation line_mapping) are not carried over.
+  // Returns canonical JSON, or an empty string with an Error in the report. Each kept
+  // unknown key, dropped entry and version relabelling is reported (stage "export").
+  // The engine must not be live in an EngineHost.
+  std::string exportPreset(BuiltEngine& engine, const PresetDocument& source, ImportReport& report);
 
   // Canonical JSON of the built engine's state (T-LOAD): every control value,
   // modulation slots, LFO shapes, wavetable data hashes, sample metadata and hash.

@@ -37,6 +37,7 @@
 #include "../common/counting_allocator.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cerrno>
 #include <chrono>
 #include <cmath>
@@ -49,6 +50,7 @@
 #include <string>
 #include <vector>
 
+#include "codec.h"
 #include "midi_file.h"
 #include "vcompat/engine_host.h"
 #include "vcompat/preset.h"
@@ -67,6 +69,9 @@ const char* kUsage =
     "                     [--length 3.0] [--tail 2.0] [--velocity 0.8] [--release-velocity 0.5]\n"
     "                     [--channel 1] [--fft kiss_fixed|kiss_upstream|vdsp] [--report FILE.json]\n"
     "                     [--allow-silence] [--max-peak-dbfs 12]\n"
+    "                     [--deterministic [--seed-base 0]] [--repeat 1]\n"
+    "       compat-render --preset FILE.vital --export OUT.vital\n"
+    "                     [--rate 48000] [--deterministic [--seed-base 0]] [--fft ...] [--report FILE.json]\n"
     "  Defaults match sloppy-render: notes C3, note-ons at sample 0 on channel 1 with\n"
     "  velocity 0.8, note-offs after --length seconds with velocity 0.5, then --tail.\n"
     "  --midi plays a standard MIDI file (format 0/1) and cannot be combined with\n"
@@ -74,7 +79,14 @@ const char* kUsage =
     "  Note names follow upstream Tuning::noteToMidiKey (as sloppy-render): C3 = 48,\n"
     "  C4 = 60, but A and B sit below C in the same octave (A3 = 45, B3 = 47).\n"
     "  MIDI numbers 0-127 are accepted and unambiguous.\n"
-    "  Reserved for milestone P6 (rejected with exit 4): --deterministic, --seed-base, --export.\n"
+    "  --deterministic sets upstream's random seed counter to --seed-base (default 0)\n"
+    "  immediately before the engine is built, so random phases and random LFOs do not\n"
+    "  depend on what the process built before. Without it, seeds continue from the\n"
+    "  process-wide counter as upstream does (a fresh process always starts at 0).\n"
+    "  --repeat N renders N times in this process, each with a fresh engine host, and\n"
+    "  fails (exit 4) unless all N renders are bit-identical; the first is written.\n"
+    "  --export writes the built engine's state as a .vital preset (round trip: unknown\n"
+    "  keys of the source are kept) and exits without rendering.\n"
     "  Exit: 0 ok, 2 import rejected, 3 non-finite output, 4 error, 5 unexpected silence,\n"
     "        6 peak above --max-peak-dbfs.\n";
 
@@ -85,6 +97,10 @@ struct Options {
          maxPeakDbfs = 12.0;
   int block = 128, channel = 1;
   bool allowSilence = false;
+  bool deterministic = false;
+  int seedBase = 0;
+  int repeat = 1;
+  std::string exportPath;
   std::map<std::string, bool> given;
 };
 
@@ -197,13 +213,21 @@ int parseArgs(int argc, char** argv, Options& o, std::string& error) {
     };
     std::string v;
     if (a == "--help" || a == "-h") { std::cout << kUsage; return -1; }
-    if (a == "--deterministic" || a == "--seed-base" || a == "--export") {
-      error = a + " is reserved for milestone P6 (deterministic seeds / round-trip export) and is not implemented";
-      return kExitError;
-    }
     if (!mark(a)) return kExitError;
     if (a == "--allow-silence") { o.allowSilence = true; continue; }
-    if (a == "--preset" || a == "--out" || a == "--midi" || a == "--report" || a == "--notes" || a == "--fft") {
+    if (a == "--deterministic") { o.deterministic = true; continue; }
+    if (a == "--seed-base") {
+      if (!value(v)) return kExitError;
+      if (v.empty() || v.size() > 10 || !std::all_of(v.begin(), v.end(), [](char c) { return std::isdigit(static_cast<unsigned char>(c)); }) ||
+          std::stoll(v) > 2147483647LL) {
+        error = "--seed-base must be an integer in [0, 2147483647]";
+        return kExitError;
+      }
+      o.seedBase = static_cast<int>(std::stoll(v));
+      continue;
+    }
+    if (a == "--preset" || a == "--out" || a == "--midi" || a == "--report" || a == "--notes" || a == "--fft" ||
+        a == "--export") {
       if (!value(v)) return kExitError;
       if (v.empty()) { error = a + " must not be empty"; return kExitError; }
       if (a == "--preset") o.preset = v;
@@ -211,6 +235,7 @@ int parseArgs(int argc, char** argv, Options& o, std::string& error) {
       else if (a == "--midi") o.midi = v;
       else if (a == "--report") o.report = v;
       else if (a == "--notes") o.notes = v;
+      else if (a == "--export") o.exportPath = v;
       else o.fft = v;
       continue;
     }
@@ -227,17 +252,26 @@ int parseArgs(int argc, char** argv, Options& o, std::string& error) {
       else o.maxPeakDbfs = d;
       continue;
     }
-    if (a == "--block" || a == "--channel") {
+    if (a == "--block" || a == "--channel" || a == "--repeat") {
       int n = 0;
       if (!value(v) || !parseInt(v, n)) { if (error.empty()) error = a + " needs an integer"; return kExitError; }
       if (a == "--block") o.block = n;
+      else if (a == "--repeat") o.repeat = n;
       else o.channel = n;
       continue;
     }
     error = "unknown argument: " + a;
     return kExitError;
   }
-  if (o.preset.empty() || o.out.empty()) { error = "--preset and --out are required"; return kExitError; }
+  if (o.given["--seed-base"] && !o.deterministic) { error = "--seed-base needs --deterministic"; return kExitError; }
+  if (!o.exportPath.empty()) {
+    for (const char* c : {"--out", "--notes", "--midi", "--block", "--bpm", "--length", "--tail", "--velocity",
+                          "--release-velocity", "--channel", "--allow-silence", "--max-peak-dbfs", "--repeat"})
+      if (o.given[c]) { error = std::string(c) + " cannot be combined with --export (export exits before rendering)"; return kExitError; }
+    if (o.preset.empty()) { error = "--preset is required"; return kExitError; }
+  }
+  else if (o.preset.empty() || o.out.empty()) { error = "--preset and --out are required"; return kExitError; }
+  if (o.repeat < 1 || o.repeat > 16) { error = "--repeat must be in [1, 16]"; return kExitError; }
   if (!o.midi.empty())
     for (const char* c : {"--notes", "--length", "--velocity", "--release-velocity", "--channel"})
       if (o.given[c]) { error = std::string(c) + " cannot be combined with --midi"; return kExitError; }
@@ -280,6 +314,13 @@ struct Result {
   vcompat_alloc::Snapshot allocAll, allocWarmup;
   vcompat::HostStats host;
   std::uint64_t wavBytes = 0;
+  // determinism (P6)
+  std::vector<std::string> repeatHashes;            // SHA-256 of each repetition's WAV data chunk
+  std::vector<std::uint64_t> repeatAllocsAfterWarmup;
+  bool repeatsIdentical = true;
+  // export (P6)
+  std::uint64_t exportBytes = 0;
+  std::string exportSha256;
 };
 
 std::string toDb(double v) { return v > 0 ? num(20.0 * std::log10(v)) : "null"; }
@@ -301,7 +342,18 @@ std::string reportJson(const Options& o, const Result& r) {
     << ", \"release_velocity\": " << (o.midi.empty() ? num(o.releaseVelocity) : "null")
     << ", \"channel\": " << (o.midi.empty() ? std::to_string(o.channel) : "null")
     << ", \"allow_silence\": " << (o.allowSilence ? "true" : "false")
-    << ", \"max_peak_dbfs\": " << num(o.maxPeakDbfs) << "},\n";
+    << ", \"max_peak_dbfs\": " << num(o.maxPeakDbfs)
+    << ", \"export\": " << (o.exportPath.empty() ? "null" : "\"" + jsonEscape(o.exportPath) + "\"") << "},\n";
+  j << "  \"determinism\": {\"deterministic_seeds\": " << (o.deterministic ? "true" : "false")
+    << ", \"seed_base\": " << (o.deterministic ? std::to_string(o.seedBase) : "null")
+    << ", \"repeat\": " << o.repeat << ", \"wav_data_sha256\": [";
+  for (size_t i = 0; i < r.repeatHashes.size(); ++i) j << (i ? ", " : "") << '"' << r.repeatHashes[i] << '"';
+  j << "], \"in_process_allocations_after_warmup\": [";
+  for (size_t i = 0; i < r.repeatAllocsAfterWarmup.size(); ++i) j << (i ? ", " : "") << r.repeatAllocsAfterWarmup[i];
+  j << "], \"identical\": " << (r.repeatHashes.size() < 2 ? "null" : (r.repeatsIdentical ? "true" : "false")) << "},\n";
+  if (!o.exportPath.empty())
+    j << "  \"export\": {\"bytes\": " << r.exportBytes << ", \"sha256\": "
+      << (r.exportSha256.empty() ? "null" : "\"" + r.exportSha256 + "\"") << "},\n";
   j << "  \"load_status\": \"" << r.loadStatus << "\",\n  \"build_seconds\": " << num(r.buildSeconds)
     << ",\n  \"import\": " << r.importJson << ",\n";
   j << "  \"render\": {\"frames\": " << r.frames << ", \"sample_rate\": " << num(o.rate)
@@ -427,69 +479,155 @@ int main(int argc, char** argv) {
   std::vector<std::uint8_t> presetBytes;
   vcompat::LoadLimits limits;
   if (!readFile(o.preset, limits.maxFileBytes, presetBytes, error)) return finish(o, r, kExitError, error);
-  vcompat::EngineHost::Options hostOptions;
-  hostOptions.limits = limits;
-  hostOptions.coalesceQueuedRequests = false;
-  vcompat::EngineHost host(hostOptions);
-  if (!host.prepare(o.rate, o.block)) return finish(o, r, kExitError, "EngineHost::prepare failed");
-  host.setBpm(o.bpm);
-  const std::uint64_t id = host.requestLoad(std::move(presetBytes));
-  if (!id || !host.waitForBuilds(600.0)) return finish(o, r, kExitError, "preset build did not complete");
-  auto outcomes = host.takeLoadOutcomes();
-  if (outcomes.size() != 1 || outcomes[0].requestId != id) return finish(o, r, kExitError, "unexpected load outcome");
-  const auto& outcome = outcomes[0];
-  r.loadStatus = vcompat::toString(outcome.status);
-  r.importJson = outcome.report.toJson();
-  r.buildSeconds = outcome.buildSeconds;
-  for (const auto& issue : outcome.report.issues)
-    if (issue.severity == vcompat::Severity::Warning)
-      r.warnings.push_back("import: " + issue.code + " at " + issue.jsonPath + ": " + issue.message);
-  if (outcome.status == vcompat::LoadStatus::Rejected) return finish(o, r, kExitRejected, "preset rejected (see import report)");
-  if (outcome.status != vcompat::LoadStatus::Built) return finish(o, r, kExitError, "preset build failed (see import report)");
-  if (outcome.report.tier >= 2)
-    r.warnings.push_back("fidelity tier " + std::to_string(outcome.report.tier) + ": " + outcome.report.tierReason);
 
-  // ---------------------------------------------------------------- render
+  auto recordImport = [&](vcompat::LoadStatus status, const vcompat::ImportReport& report, double seconds) {
+    r.loadStatus = vcompat::toString(status);
+    r.importJson = report.toJson();
+    r.buildSeconds = seconds;
+    for (const auto& issue : report.issues)
+      if (issue.severity == vcompat::Severity::Warning)
+        r.warnings.push_back("import: " + issue.code + " at " + issue.jsonPath + ": " + issue.message);
+    if (status == vcompat::LoadStatus::Built && report.tier >= 2)
+      r.warnings.push_back("fidelity tier " + std::to_string(report.tier) + ": " + report.tierReason);
+  };
+
+  // ---------------------------------------------------------------- export (P6 round trip; no rendering)
+  if (!o.exportPath.empty()) {
+    vcompat::ImportReport report;
+    const auto t0 = std::chrono::steady_clock::now();
+    auto document = vcompat::readPreset(presetBytes.data(), presetBytes.size(), report, limits);
+    std::unique_ptr<vcompat::BuiltEngine> engine;
+    if (document) {
+      vcompat::BuildOptions buildOptions;
+      buildOptions.sampleRate = o.rate;
+      buildOptions.deterministicSeeds = o.deterministic;
+      buildOptions.seedBase = o.seedBase;
+      engine = vcompat::buildEngine(*document, report, buildOptions);
+    }
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    if (!document) {
+      recordImport(vcompat::LoadStatus::Rejected, report, seconds);
+      return finish(o, r, kExitRejected, "preset rejected (see import report)");
+    }
+    if (!engine) {
+      recordImport(vcompat::LoadStatus::Failed, report, seconds);
+      return finish(o, r, kExitError, "preset build failed (see import report)");
+    }
+    const std::string text = vcompat::exportPreset(*engine, *document, report);
+    recordImport(vcompat::LoadStatus::Built, report, seconds);
+    for (const auto& issue : report.issues)
+      if (issue.severity == vcompat::Severity::Error) return finish(o, r, kExitError, "export failed: " + issue.message);
+    if (text.empty()) return finish(o, r, kExitError, "export produced no output");
+    std::ofstream out(o.exportPath, std::ios::binary);
+    if (!out || !out.write(text.data(), static_cast<std::streamsize>(text.size())))
+      return finish(o, r, kExitError, "cannot write " + o.exportPath);
+    r.exportBytes = text.size();
+    r.exportSha256 = vcompat::sha256Hex(text);
+    std::cout << "compat-render: exported " << text.size() << " bytes to " << o.exportPath << " (sha256 "
+              << r.exportSha256 << ")\n";
+    return finish(o, r, kExitOk);
+  }
+
+  // ---------------------------------------------------------------- render (each repetition: fresh host)
   std::vector<float> left(static_cast<size_t>(totalFrames)), right(static_cast<size_t>(totalFrames));
+  std::vector<float> repLeft, repRight;
   std::vector<vcompat::MidiEvent> blockEvents;
   blockEvents.reserve(schedule.size() + 1);
   std::stable_sort(schedule.begin(), schedule.end(), [](const Scheduled& a, const Scheduled& b) { return a.sample < b.sample; });
-  size_t next = 0;
   const std::int64_t warmupFrames = static_cast<std::int64_t>(o.rate);
-  bool warmupRecorded = false;
-  const auto start = std::chrono::steady_clock::now();
-  for (std::int64_t pos = 0; pos < totalFrames; pos += o.block) {
-    const int n = static_cast<int>(std::min<std::int64_t>(o.block, totalFrames - pos));
-    blockEvents.clear();
-    while (next < schedule.size() && schedule[next].sample < pos + n) {
-      vcompat::MidiEvent e = schedule[next].event;
-      e.sampleOffset = static_cast<int>(schedule[next].sample - pos);
-      blockEvents.push_back(e);
-      if ((e.data[0] & 0xf0) == 0x90 && e.data[2]) ++r.noteOnsDelivered;
-      ++next;
+  std::vector<std::uint8_t> wav;
+
+  for (int rep = 0; rep < o.repeat; ++rep) {
+    const bool first = rep == 0;
+    std::vector<float>& L = first ? left : repLeft;
+    std::vector<float>& R = first ? right : repRight;
+    if (!first) { L.assign(static_cast<size_t>(totalFrames), 0.0f); R.assign(static_cast<size_t>(totalFrames), 0.0f); }
+
+    vcompat::EngineHost::Options hostOptions;
+    hostOptions.limits = limits;
+    hostOptions.coalesceQueuedRequests = false;
+    hostOptions.deterministicSeeds = o.deterministic;
+    hostOptions.seedBase = o.seedBase;
+    vcompat::EngineHost host(hostOptions);
+    if (!host.prepare(o.rate, o.block)) return finish(o, r, kExitError, "EngineHost::prepare failed");
+    host.setBpm(o.bpm);
+    const std::uint64_t id = host.requestLoad(std::vector<std::uint8_t>(presetBytes));
+    if (!id || !host.waitForBuilds(600.0)) return finish(o, r, kExitError, "preset build did not complete");
+    auto outcomes = host.takeLoadOutcomes();
+    if (outcomes.size() != 1 || outcomes[0].requestId != id) return finish(o, r, kExitError, "unexpected load outcome");
+    const auto& outcome = outcomes[0];
+    if (first) {
+      recordImport(outcome.status, outcome.report, outcome.buildSeconds);
+      if (outcome.status == vcompat::LoadStatus::Rejected) return finish(o, r, kExitRejected, "preset rejected (see import report)");
+      if (outcome.status != vcompat::LoadStatus::Built) return finish(o, r, kExitError, "preset build failed (see import report)");
     }
-    r.eventsDelivered += blockEvents.size();
-    float* outs[2] = {left.data() + pos, right.data() + pos};
-    {
-      vcompat_alloc::AudioScope scope;
-      host.process(outs, n, blockEvents.data(), static_cast<int>(blockEvents.size()));
+    else if (outcome.status != vcompat::LoadStatus::Built) {
+      return finish(o, r, kExitError, "repetition " + std::to_string(rep + 1) + ": preset build failed");
     }
-    ++r.processCalls;
-    if (!warmupRecorded && pos + n >= warmupFrames) {
-      r.allocWarmup = vcompat_alloc::snapshot();
-      r.warmupCalls = r.processCalls;
-      warmupRecorded = true;
+
+    size_t next = 0;
+    bool warmupRecorded = false;
+    std::uint64_t calls = 0, noteOns = 0, delivered = 0;
+    const vcompat_alloc::Snapshot before = vcompat_alloc::snapshot();
+    vcompat_alloc::Snapshot atWarmup = before;
+    const auto start = std::chrono::steady_clock::now();
+    for (std::int64_t pos = 0; pos < totalFrames; pos += o.block) {
+      const int n = static_cast<int>(std::min<std::int64_t>(o.block, totalFrames - pos));
+      blockEvents.clear();
+      while (next < schedule.size() && schedule[next].sample < pos + n) {
+        vcompat::MidiEvent e = schedule[next].event;
+        e.sampleOffset = static_cast<int>(schedule[next].sample - pos);
+        blockEvents.push_back(e);
+        if ((e.data[0] & 0xf0) == 0x90 && e.data[2]) ++noteOns;
+        ++next;
+      }
+      delivered += blockEvents.size();
+      float* outs[2] = {L.data() + pos, R.data() + pos};
+      {
+        vcompat_alloc::AudioScope scope;
+        host.process(outs, n, blockEvents.data(), static_cast<int>(blockEvents.size()));
+      }
+      ++calls;
+      if (!warmupRecorded && pos + n >= warmupFrames) {
+        atWarmup = vcompat_alloc::snapshot();
+        if (first) r.warmupCalls = calls;
+        warmupRecorded = true;
+      }
     }
+    const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    const vcompat_alloc::Snapshot after = vcompat_alloc::snapshot();
+    if (!warmupRecorded) { atWarmup = after; if (first) r.warmupCalls = calls; }
+    host.serviceRetired();
+    r.repeatAllocsAfterWarmup.push_back(after.allocations - atWarmup.allocations);
+
+    if (first) {
+      r.wallSeconds = wall;
+      r.processCalls = calls;
+      r.noteOnsDelivered = noteOns;
+      r.eventsDelivered = delivered;
+      // In-process counters are cumulative for the whole process; repetition 1 starts with zero
+      // audio-scope counts, so these are exactly its own.
+      r.allocAll = after;
+      r.allocWarmup = atWarmup;
+      r.eventsAfterEnd = schedule.size() - next;
+      if (r.eventsAfterEnd)
+        r.warnings.push_back(std::to_string(r.eventsAfterEnd) + " scheduled MIDI event(s) fall at or after the end of the render and were not sent");
+      r.host = host.stats();
+      r.frames = totalFrames;
+    }
+
+    // Hash the WAV data chunk (the bytes T-DET compares) of this repetition.
+    const float* channels[2] = {L.data(), R.data()};
+    std::vector<std::uint8_t> encoded;
+    if (!vcompat::encodeWavFloat32(channels, 2, static_cast<size_t>(totalFrames), static_cast<int>(o.rate), encoded, error))
+      return finish(o, r, kExitError, "WAV encoding failed: " + error);
+    vcompat::WavInfo info;
+    if (!vcompat::inspectWavFloat32(encoded.data(), encoded.size(), info, error) || info.frames != static_cast<std::uint64_t>(totalFrames))
+      return finish(o, r, kExitError, "WAV self-check failed: " + error);
+    r.repeatHashes.push_back(vcompat::sha256Hex(encoded.data() + info.dataOffset, encoded.size() - info.dataOffset));
+    if (first) wav = std::move(encoded);
+    else if (r.repeatHashes.back() != r.repeatHashes.front()) r.repeatsIdentical = false;
   }
-  r.wallSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
-  r.allocAll = vcompat_alloc::snapshot();
-  if (!warmupRecorded) { r.allocWarmup = r.allocAll; r.warmupCalls = r.processCalls; }
-  r.eventsAfterEnd = schedule.size() - next;
-  if (r.eventsAfterEnd)
-    r.warnings.push_back(std::to_string(r.eventsAfterEnd) + " scheduled MIDI event(s) fall at or after the end of the render and were not sent");
-  host.serviceRetired();
-  r.host = host.stats();
-  r.frames = totalFrames;
 
   // ---------------------------------------------------------------- analyse (no changes to the audio)
   const vcompat::RenderAnalysis analysis = vcompat::analyzeStereo(left.data(), right.data(), static_cast<size_t>(totalFrames));
@@ -499,14 +637,7 @@ int main(int argc, char** argv) {
   r.rms = analysis.rms;
   r.firstAudible = analysis.firstAudibleFrame;
 
-  // ---------------------------------------------------------------- write
-  std::vector<std::uint8_t> wav;
-  const float* channels[2] = {left.data(), right.data()};
-  if (!vcompat::encodeWavFloat32(channels, 2, static_cast<size_t>(totalFrames), static_cast<int>(o.rate), wav, error))
-    return finish(o, r, kExitError, "WAV encoding failed: " + error);
-  vcompat::WavInfo info;
-  if (!vcompat::inspectWavFloat32(wav.data(), wav.size(), info, error) || info.frames != static_cast<std::uint64_t>(totalFrames))
-    return finish(o, r, kExitError, "WAV self-check failed: " + error);
+  // ---------------------------------------------------------------- write (repetition 1)
   {
     std::ofstream out(o.out, std::ios::binary);
     if (!out || !out.write(reinterpret_cast<const char*>(wav.data()), static_cast<std::streamsize>(wav.size())))
@@ -518,10 +649,22 @@ int main(int argc, char** argv) {
             << ", fft " << vcompat::fftBackend() << ", peak " << r.peak << " (" << toDb(r.peak)
             << " dBFS), rms " << r.rms << ", realtime x" << ((totalFrames / o.rate) / std::max(r.wallSeconds, 1e-9))
             << ", allocations in process after warm-up " << (r.allocAll.allocations - r.allocWarmup.allocations)
-            << " (" << vcompat_alloc::mode() << ")\n";
+            << " (" << vcompat_alloc::mode() << ")";
+  if (o.deterministic) std::cout << ", deterministic seed base " << o.seedBase;
+  std::cout << ", wav data sha256 " << r.repeatHashes.front() << "\n";
+  if (o.repeat > 1)
+    std::cout << "compat-render: " << o.repeat << " repetitions in this process: "
+              << (r.repeatsIdentical ? "all bit-identical" : "DIFFER") << "\n";
 
   if (!r.finite)
     return finish(o, r, kExitNonFinite, "non-finite output starting at frame " + std::to_string(r.firstNonFinite));
+  if (!r.repeatsIdentical) {
+    std::string list;
+    for (size_t i = 0; i < r.repeatHashes.size(); ++i) list += (i ? ", " : "") + r.repeatHashes[i].substr(0, 16);
+    return finish(o, r, kExitError,
+                  "repeated renders in one process differ (WAV data sha256 " + list + ")" +
+                      (o.deterministic ? "" : "; without --deterministic, random seeds continue across builds"));
+  }
   if (r.peak > 1.0) r.warnings.push_back("peak " + toDb(r.peak) + " dBFS exceeds 0 dBFS (raw output kept)");
   if (r.peak > std::pow(10.0, o.maxPeakDbfs / 20.0))
     return finish(o, r, kExitTooLoud, "peak " + toDb(r.peak) + " dBFS exceeds --max-peak-dbfs " + num(o.maxPeakDbfs));

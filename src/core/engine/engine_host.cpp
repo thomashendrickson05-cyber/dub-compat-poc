@@ -209,6 +209,8 @@ struct EngineHost::Impl {
       if (document) {
         BuildOptions buildOptions;
         buildOptions.sampleRate = buildRate;
+        buildOptions.deterministicSeeds = options.deterministicSeeds;
+        buildOptions.seedBase = options.seedBase;
         built = buildEngine(*document, outcome.report, buildOptions);
       }
       if (!built) {

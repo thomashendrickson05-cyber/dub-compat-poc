@@ -126,6 +126,11 @@ namespace vcompat {
         // true: a request waiting behind a newer one is skipped (real-time default).
         // false: every request is built and published (stress tests).
         bool coalesceQueuedRequests = true;
+        // P6: every build of this host sets upstream's seed counter to seedBase first
+        // (BuildOptions::deterministicSeeds), so each engine's random behaviour is
+        // independent of what this or any other host built before.
+        bool deterministicSeeds = false;
+        int seedBase = 0;
         // Called on the destroying (never the audio) thread. Must not call back
         // into the host except stats().
         std::function<void(const EngineLifetimeEvent&)> lifetimeObserver;

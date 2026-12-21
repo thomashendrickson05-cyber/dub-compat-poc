@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-"""compat-render end-to-end tests (P4).
+"""compat-render end-to-end tests (P4, P6).
 
   fixtures  render every valid fixture; independently parse each WAV (RIFF/fmt/fact/data,
             IEEE float32, stereo, rate, exact frame count), check finite, non-silent,
             report consistency and zero process allocations after warm-up; plus other
             rates and block sizes for one fixture
-  cli       argument validation, reserved options, FFT check, import rejection, silence
-            and level detection, missing files
+  cli       argument validation, P6 options (--deterministic, --seed-base, --repeat,
+            --export) and their failure paths, FFT check, import rejection, silence and
+            level detection, missing files, export round trip through the CLI
   midi      T-MIDI real-engine half: a scripted Standard MIDI File with every mapped
             message type rendered through the real engine; adapter counters, delivery,
             frame count, finite and non-silent output
+  det       T-DET (P6): every valid fixture rendered twice in fresh processes and twice in
+            one process with --deterministic (--repeat 2); SHA-256 of the WAV data chunk
+            must match in both cases (hashed here, independently of the renderer's report);
+            negative controls (no --deterministic in one process, other seed base)
 
 usage: render_tests.py MODE COMPAT_RENDER VCOMPAT_PRESET FIXTURE_DIR WORK_DIR
 """
+import hashlib
 import json
 import math
 import struct
@@ -158,9 +164,55 @@ def mode_cli(cli, preset_cli, fixtures, work):
     run(cli, ["--preset", init], 4)
     run(cli, ["--preset", init, "--out", out, "--bogus"], 4)
     run(cli, ["--preset", init, "--out", out, "--rate"], 4)
-    for reserved in (["--deterministic"], ["--seed-base", "0"], ["--export", work / "x.vital"]):
-        p = run(cli, ["--preset", init, "--out", out] + reserved, 4)
-        check("reserved for milestone P6" in p.stderr, f"{reserved}: reserved message missing")
+    # P6 options: valid forms run; malformed values and invalid combinations are refused.
+    short = ["--length", "0.1", "--tail", "0"]
+    run(cli, ["--preset", init, "--out", out, "--deterministic"] + short, 0)
+    run(cli, ["--preset", init, "--out", out, "--deterministic", "--seed-base", "2147483647"] + short, 0)
+    run(cli, ["--preset", init, "--out", out, "--deterministic", "--repeat", "2"] + short, 0)
+    # init has random oscillator phase on by default, so without --deterministic a second build in
+    # the same process differs; the renderer must report that, not hide it.
+    run(cli, ["--preset", init, "--out", out, "--repeat", "2"] + short, 4)
+    p = run(cli, ["--preset", init, "--out", out, "--seed-base", "0"] + short, 4)
+    check("--seed-base needs --deterministic" in p.stderr, "--seed-base without --deterministic message")
+    for extra in (["--seed-base", "-1"], ["--seed-base", "2147483648"], ["--seed-base", "1.5"], ["--seed-base", "x"],
+                  ["--seed-base", ""], ["--seed-base", "99999999999"], ["--repeat", "0"], ["--repeat", "17"],
+                  ["--repeat", "2x"], ["--deterministic", "--deterministic"], ["--repeat", "2", "--repeat", "3"]):
+        run(cli, ["--preset", init, "--out", out, "--deterministic"] + extra, 4)
+    exported = work / "cli_export.vital"
+    for conflict in (["--out", out], ["--notes", "C3"], ["--midi", work / "none.mid"], ["--block", "64"], ["--bpm", "90"],
+                     ["--length", "1"], ["--tail", "1"], ["--velocity", "0.5"], ["--release-velocity", "0.5"],
+                     ["--channel", "2"], ["--allow-silence"], ["--max-peak-dbfs", "0"], ["--repeat", "2"]):
+        p = run(cli, ["--preset", init, "--export", exported] + conflict, 4)
+        check("cannot be combined with --export" in p.stderr, f"--export with {conflict[0]}: message")
+    run(cli, ["--export", exported], 4)
+    run(cli, ["--preset", init, "--export", ""], 4)
+    run(cli, ["--preset", init, "--export", exported, "--export", exported], 4)
+    run(cli, ["--preset", init, "--export", work / "no_such_dir" / "x.vital"], 4)
+    for name in ("version_2_0.vital", sorted(p.name for p in (fixtures / "malformed").glob("*.vital"))[0]):
+        path = fixtures / name if (fixtures / name).exists() else fixtures / "malformed" / name
+        rep = work / "export_rejected.json"
+        run(cli, ["--preset", path, "--export", work / "rejected.vital", "--report", rep], 2)
+        r = json.loads(rep.read_text())
+        check(r["load_status"] == "rejected" and r["import"]["ok"] is False and r["export"]["sha256"] is None,
+              f"{name}: export rejection report")
+        check(not (work / "rejected.vital").exists(), f"{name}: nothing written for a rejected export")
+    # Export round trip through the CLI: export(export(x)) == export(x) byte for byte, unknown keys kept.
+    rt = fixtures / "roundtrip" / "unknown_keys.vital"
+    a, b, rep = work / "rt_a.vital", work / "rt_b.vital", work / "rt_a.json"
+    run(cli, ["--preset", rt, "--export", a, "--report", rep], 0)
+    run(cli, ["--preset", a, "--export", b], 0)
+    check(a.read_bytes() == b.read_bytes(), "CLI export of an export is byte-identical")
+    r = json.loads(rep.read_text())
+    check(r["export"]["sha256"] == hashlib.sha256(a.read_bytes()).hexdigest() and r["export"]["bytes"] == len(a.read_bytes()),
+          "export report hash and size")
+    codes = [i["code"] for i in r["import"]["issues"]]
+    check(codes.count("export.kept_unknown_key") == 12, f"CLI export kept 12 unknown keys ({codes.count('export.kept_unknown_key')})")
+    exported_doc, source_doc = json.loads(a.read_text()), json.loads(rt.read_text())
+    check(exported_doc["x_test_top_level"] == source_doc["x_test_top_level"], "unknown top-level key value kept")
+    check(exported_doc["settings"]["x_test_setting_object"] == source_doc["settings"]["x_test_setting_object"],
+          "unknown settings object kept")
+    run(cli, ["--preset", init, "--export", exported, "--deterministic", "--seed-base", "5"], 0)
+    run(cli, ["--preset", exported, "--out", out] + short, 0)
     p = run(cli, ["--preset", init, "--out", out, "--fft", "vdsp"], 4)
     check("does not match this build" in p.stderr, "fft mismatch message")
     run(cli, ["--preset", init, "--out", out, "--fft", "nonsense"], 4)
@@ -304,13 +356,89 @@ def mode_midi(cli, preset_cli, fixtures, work):
           "external test-only reference build (reference/README.md)")
 
 
+def wav_data_sha256(path):
+    """SHA-256 of the WAV data chunk, found by walking the RIFF chunks here (not the renderer's)."""
+    b = Path(path).read_bytes()
+    pos = 12
+    while pos + 8 <= len(b):
+        cid, size = b[pos:pos + 4], struct.unpack_from("<I", b, pos + 4)[0]
+        if cid == b"data":
+            return hashlib.sha256(b[pos + 8:pos + 8 + size]).hexdigest()
+        pos += 8 + size + (size & 1)
+    raise AssertionError(f"{path}: no data chunk")
+
+
+def mode_det(cli, preset_cli, fixtures, work):
+    manifest = json.loads((fixtures / "manifest.json").read_text())
+    chord = ["--notes", "C3,Eb3,G3,Bb3"]
+    seed_sensitive = []
+    for entry in manifest["valid"]:
+        name = entry["file"]
+        stem = Path(name).stem
+        preset = fixtures / name
+        hashes = []
+        # Twice in fresh processes (default seeds: a fresh process starts upstream's counter at 0).
+        for i in (1, 2):
+            wav, rep = work / f"{stem}_fresh{i}.wav", work / f"{stem}_fresh{i}.json"
+            run(cli, ["--preset", preset, "--out", wav, "--report", rep] + chord, 0)
+            h = wav_data_sha256(wav)
+            check(json.loads(rep.read_text())["determinism"]["wav_data_sha256"] == [h], f"{name}: report hash = file hash")
+            hashes.append(h)
+        check(hashes[0] == hashes[1], f"{name}: two fresh-process renders differ")
+        # Twice in one process with --deterministic (each repetition a fresh EngineHost).
+        wav, rep = work / f"{stem}_det.wav", work / f"{stem}_det.json"
+        run(cli, ["--preset", preset, "--out", wav, "--report", rep, "--deterministic", "--repeat", "2"] + chord, 0)
+        d = json.loads(rep.read_text())["determinism"]
+        h = wav_data_sha256(wav)
+        check(len(d["wav_data_sha256"]) == 2 and d["wav_data_sha256"][0] == d["wav_data_sha256"][1] == h and d["identical"] is True,
+              f"{name}: two in-process --deterministic renders differ")
+        check(d["in_process_allocations_after_warmup"] in ([0, 0], []) or json.loads(rep.read_text())["allocations"]["counting"] == "none",
+              f"{name}: allocations after warm-up {d['in_process_allocations_after_warmup']}")
+        # The same deterministic render in a fresh process equals the in-process repetitions.
+        wav2 = work / f"{stem}_det_fresh.wav"
+        run(cli, ["--preset", preset, "--out", wav2, "--deterministic"] + chord, 0)
+        check(wav_data_sha256(wav2) == h, f"{name}: fresh-process --deterministic differs from in-process repetitions")
+        # Informative: does this fixture consume random seeds at all? (seed base 0 vs 1)
+        wav3 = work / f"{stem}_seed1.wav"
+        run(cli, ["--preset", preset, "--out", wav3, "--deterministic", "--seed-base", "1"] + chord, 0)
+        sensitive = wav_data_sha256(wav3) != h
+        if sensitive:
+            seed_sensitive.append(stem)
+        print(f"T-DET {name}: fresh {hashes[0][:16]} x2 identical={hashes[0] == hashes[1]}; "
+              f"deterministic {h[:16]} x2 identical={d['identical']}; seed-sensitive={sensitive}")
+    print(f"T-DET: {len(manifest['valid'])} fixtures; seed-sensitive (output depends on --seed-base): "
+          f"{len(seed_sensitive)}: {', '.join(seed_sensitive)}")
+    check("random_phase" in seed_sensitive, "negative control: random_phase must depend on the seed base")
+
+    # MIDI-file renders (every mapped message type) are deterministic too.
+    smf = work / "det.mid"
+    write_smf(smf, tmidi_events())
+    for name in ("random_phase.vital", "fx_chain.vital", "mod_matrix.vital"):
+        hs = []
+        for i in (1, 2):
+            wav = work / f"midi_{Path(name).stem}_{i}.wav"
+            run(cli, ["--preset", fixtures / name, "--out", wav, "--midi", smf, "--tail", "1.0"], 0)
+            hs.append(wav_data_sha256(wav))
+        wav = work / f"midi_{Path(name).stem}_det.wav"
+        p = run(cli, ["--preset", fixtures / name, "--out", wav, "--midi", smf, "--tail", "1.0", "--deterministic", "--repeat", "2"], 0)
+        check(hs[0] == hs[1], f"{name} MIDI file: fresh-process renders differ")
+        print(f"T-DET MIDI file {name}: fresh x2 identical={hs[0] == hs[1]}; in-process --deterministic x2 exit {p.returncode}")
+
+    # Negative control: without --deterministic, a second build in the same process continues the
+    # seed counter, so a random-phase preset must come out different (and the renderer must say so).
+    p = run(cli, ["--preset", fixtures / "random_phase.vital", "--out", work / "neg.wav", "--repeat", "2"] + chord, 4)
+    check("repeated renders in one process differ" in p.stderr, "negative control: in-process repeat without --deterministic")
+    print("T-DET negative control (random_phase, --repeat 2 without --deterministic): exit", p.returncode,
+          "-", p.stderr.strip().splitlines()[-1] if p.stderr.strip() else "")
+
+
 def main():
     if len(sys.argv) != 6:
         print(__doc__)
         return 2
     mode, cli, preset_cli, fixtures, work = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), Path(sys.argv[5])
     work.mkdir(parents=True, exist_ok=True)
-    {"fixtures": mode_fixtures, "cli": mode_cli, "midi": mode_midi}[mode](cli, preset_cli, fixtures, work)
+    {"fixtures": mode_fixtures, "cli": mode_cli, "midi": mode_midi, "det": mode_det}[mode](cli, preset_cli, fixtures, work)
     print(f"render_tests {mode}: {len(failures)} failure(s)")
     return 1 if failures else 0
 

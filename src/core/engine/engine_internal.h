@@ -6,6 +6,8 @@
 #include "wavetable_creator.h"
 #include "modulation_connection_processor.h"
 #include "sample_source.h"
+#include "synth_oscillator.h"
+#include "utils.h"
 #include "tuning.h"
 #include "vcompat/preset.h"
 #include "json_bridge.h"
@@ -30,5 +32,7 @@ struct FpGuard {
   ~FpGuard() { FloatVectorOperations::setFpStatusRegister(saved); }
 };
 bool validBuildRate(double sampleRate);
+// Both need constructionMutex() held. makeFreshEngine applies BuildOptions::deterministicSeeds.
+void resetSeedCounterLocked(int seedBase);
 std::unique_ptr<BuiltEngine> makeFreshEngine(const BuildOptions& options);
 }
