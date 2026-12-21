@@ -79,6 +79,13 @@ removed with `grep -v NEW_FUNC`; nothing else changed).
       ubsan-blocking 100% tests passed, 0 tests failed out of 40   (168.1 s / 168.3 s)
       tsan           100% tests passed, 0 tests failed out of 40   (835.0 s / 508.2 s), host_alloc Skipped
       fuzz smoke     fuzz_base64_lfo: Done 200000 runs; fuzz_preset: Done 806 runs (both runs)
+- `159990035051102576329cb4f77d04392578807f` (fuzz_preset_read corpus and these
+  results): push run 50726295862 **all 6 jobs success** (five suites 40/40;
+  fuzz smoke 200,000 and 987 runs). Pull-request run 50726302514: five suites 40/40, but
+  `fuzz smoke` failed on attempt 1 before building anything: the runner's `apt-get update`
+  got `403 Forbidden` from its preinstalled `packages.microsoft.com` source (exit code
+  100). Only that job was re-run (`rerun-failed-jobs`); attempt 2 succeeded
+  (200,000 and 806 runs). No code or workflow change was made for it.
 
 ### Fixes and changes
 
