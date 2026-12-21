@@ -131,7 +131,10 @@ void roundTrip(const std::string& name, const json::Value* expectations) {
   std::string list;
   for (const auto& d : unexpected) list += " " + d;
   CHECK_MSG(unexpected.empty(), name + ": engine dumps of original and A differ at" + list);
-  const json::Value* fromVersion = parse(original).find("synth_version");
+  // Keep the parsed documents alive while pointers into them are used (ASan found the
+  // earlier version reading a destroyed temporary here).
+  const json::Value po = parse(original), pa = parse(a);
+  const json::Value* fromVersion = po.find("synth_version");
   const bool relabelled = fromVersion && fromVersion->isString() && fromVersion->asString() != "1.0.6";
   CHECK_MSG(relabelled == (differences.size() != unexpected.size()),
             name + ": metadata.synth_version difference does not match the version relabelling");
@@ -139,7 +142,6 @@ void roundTrip(const std::string& name, const json::Value* expectations) {
             name + ": version relabelling not reported exactly once");
 
   // A's document keeps every unknown key of the original, verbatim; B (from A) too.
-  const json::Value po = parse(original), pa = parse(a);
   if (expectations) {
     if (const json::Value* paths = expectations->find("unknown_paths")) {
       for (const auto& p : paths->items()) {
