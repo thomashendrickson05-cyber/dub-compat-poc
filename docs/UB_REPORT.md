@@ -267,3 +267,147 @@ renderer keeps this unchanged; a host must provide headroom or its own limiter.
 
 `EngineHost::process` saves MXCSR, enables FTZ/DAZ for processing and restores the
 caller's value before returning; `host_lifecycle` checks three caller modes.
+
+---
+
+# P5 findings (sanitizers and fuzzing, 2026-12-21)
+
+Environment: Ubuntu 24.04.5, Clang 18.1.3 (sanitizers, libFuzzer), GCC 13.3.0
+(supplementary sanitizer build), 4 vCPU "Intel(R) Xeon(R) Processor @ 2.30GHz".
+Upstream code is instrumented in every sanitizer build (no exclusion, handoff R4).
+Status and evidence per criterion: `docs/P5_COMPLETION.md`; raw logs: `docs/evidence/p5/`.
+
+## F18. UBSan instrumentation changes fast-math results in two wavetable states (benign)
+
+- **Observation.** In Clang builds whose sanitizer list contains `undefined` (ASan+UBSan
+  and the blocking UBSan build), `preset_load` reported different exact states for
+  `wavetable_custom` and `wavetable_filesource`. No sanitizer report was produced.
+- **Size.** Only wavetable frame samples differ, by at most 1.19e-7 (2 units in the last
+  place at magnitudes 0.5–1); all other state fields are identical.
+- **Location.** Linking the sanitized upstream library into an otherwise plain build
+  reproduces it; sanitizing our own code does not. Swapping one object at a time
+  isolates it to the upstream unity unit `common.cpp` (wavetable and FFT code).
+- **Cause.** Fast-math code generation, not undefined behaviour:
+  - different single checks (`alignment`, `null`, `bounds`, …) give yet another last-bit
+    result, while `float-cast-overflow`, `shift`, `return` and `unreachable` give none;
+  - with `-fno-fast-math` on that unit, the plain, `alignment`, full-UBSan and ASan+UBSan
+    builds all produce identical results;
+  - Valgrind memcheck on the plain Clang build reports 0 errors and no leaks for the same
+    fixture (no uninitialised reads).
+- **Resolution.** A reviewed exact golden profile `tests/goldens/ubuntu-24.04/clang-sanitize-undefined/`
+  (two files), selected only for Clang 18 with `undefined` in `VCOMPAT_SANITIZE`, verified
+  identical for `address;undefined` and `undefined;float-cast-overflow`. No tolerance.
+  TSan builds match the normal Clang goldens.
+- **Supplementary GCC 13 ASan+UBSan:** 0 sanitizer reports, but three wavetable states differ
+  for the same reason. No GCC sanitizer profile was added, because that build is not the
+  specification's configuration. Its log is kept as evidence.
+
+## F19. Request ids could be queued out of order by concurrent callers (fixed)
+
+- `EngineHost::requestLoad` took its id (`fetch_add`) **before** locking the job queue.
+- With two requesting threads, a larger id could be queued before a smaller one. The host
+  would then end on the older request while reporting a newer id as the most recent.
+- Found by code review while designing T-MULTI. The id is now taken under the queue lock
+  (`src/core/engine/engine_host.cpp`).
+- T-MULTI checks, per host, that the live engine is the largest id requested and was built
+  from that request's bytes (SHA-256).
+
+## F20. Informational implicit-conversion run (not undefined behaviour)
+
+- **Build.** `-fsanitize=implicit-conversion` with recovery, run over the whole 40-test suite.
+- **Result.** 12 distinct source sites (`docs/evidence/p5/implicit-conversion-sites.txt`).
+  None is undefined behaviour, and none blocks.
+- **Upstream (9 sites, lane bit patterns):**
+  - `-1` (or a small negative offset) converted to `uint32_t` as an all-ones mask or lane
+    pattern: `poly_values.h` 172, 227, 295; `processor.h` 154, 208, 212; `reverb.cpp` 177;
+  - `INT_MIN` compared as a lane pattern: `synth_oscillator.cpp` 146;
+  - `poly_values.h` 308 stores a `uint32_t` lane value into the `int32_t` lane of a union.
+    Signed-to-unsigned conversion is defined modulo 2^32. Unsigned-to-signed is
+    implementation-defined before C++20, and GCC and Clang define it as modulo 2^32;
+    the code only moves bit patterns.
+- **Ours (1 site):** `json_value.cpp` 543 iterates UTF-8 bytes as `unsigned char` on purpose.
+- **libstdc++ (2 sites):** `stl_algobase.h` 388 and `new_allocator.h` 191, the same char
+  conversion inside container operations.
+- **Side effect.** The same instrumentation also changes fast-math code generation (F18);
+  `preset_load` differs there for `wavetable_filesource`. The run is informational and
+  not gated.
+
+## F21. GCC `-Wmismatched-new-delete` false positive in the counting allocator (fixed)
+
+- **Problem.** GCC 13 with `-fsanitize=address` reported `free()` on memory from
+  `operator new` in `tools/common/counting_allocator.h`, so the supplementary GCC
+  sanitizer build failed to compile (`-Werror`).
+- **Why it is a false positive.** The file replaces the whole global new/delete family as
+  a matched set: new allocates with malloc, delete frees with free.
+- **Fix.** The warning is disabled only around those definitions, for GCC only, with the
+  reason in a comment.
+
+## F22. Exact GCC golden profile and a new development CPU (procedure, not a defect)
+
+- **Trigger.** The development container moved to "Intel(R) Xeon(R) Processor @ 2.30GHz"
+  (AVX-512 FP16/AMX) during P5. `preset_load` (GCC) then produced the existing reviewed
+  observed-Intel state `7b828b37…` for `wavetable_modifiers`.
+- **Check.** The P3 reference commit `c0d686c` built on the same machine produced an
+  identical state (0 changed samples, `old_equals_new: true`).
+- **Resolution.** The model was added to the exact list. No golden changed and no tolerance
+  was added (`docs/evidence/p5/runtime-comparison-2.30GHz.json`).
+- **Root cause still unidentified.** The CPU-dependent GCC 13 wavetable math remains
+  unexplained (carried forward, P9).
+
+## F23. T-TSAN results and negative control
+
+- **No ThreadSanitizer reports** in:
+  - T-MULTI: four hosts and four random loader threads, with coalescing, and with every
+    request built (100 builds);
+  - concurrent wavetable builds from two loader threads, states compared bit for bit;
+  - concurrent FFT transforms in both KISS modes;
+  - T-RAPID 100;
+  - and the P4 host tests.
+- **Negative control.** The FFT test compiled against the **pristine** upstream
+  `fourier_transform.h` (without patch 0004) produced 886 TSan data-race reports inside KISS
+  FFT before it was stopped. The test detects the shared-scratch race that patch 0004 removes.
+
+## F24. T-FUZZ results
+
+- **`fuzz_base64_lfo`:** 10,000,000 executions in 548 s, no crash.
+  - The strict Base64 decoder never disagreed with `base64DecodedSize` or with the
+    JUCE-derived decoder on any string it accepted.
+  - No accepted LFO rendered a non-finite buffer.
+- **`fuzz_preset`:** 642,803 executions on 4 workers in 6,933 s, under ASan+UBSan with
+  coverage of the whole closure.
+  - 0 crashes, 0 timeouts (120 s), 0 out-of-memory events (4 GiB).
+  - The 983-input merged corpus replays with 534 accepted and built presets and **0**
+    non-finite renders.
+  - **Below the 10,000,000 required** because every accepted input builds a fresh engine
+    (~0.27 s under ASan); see `docs/P5_COMPLETION.md` "What remains".
+- **`fuzz_preset_read` (supplementary, loader gate only):** see `docs/P5_COMPLETION.md`.
+- **No crash was found**, so `tests/fuzz/regressions/` holds no reproducers yet.
+
+## Index: every finding and its status (end of P5)
+
+| ID | Finding | Kind | Status |
+|---|---|---|---|
+| F1 | Random-phase negative float → `uint32_t` | UB (upstream) | Fixed, patch 0003 |
+| F2 | `RandomGenerator::next_seed_` data race | Data race (upstream) | Fixed, patch 0002; TSan-clean in T-MULTI/T-RAPID |
+| F3 | KISS FFT singleton scratch shared by threads | Data race (upstream) | Fixed for KISS, patch 0004; negative control in F23; vDSP unmeasured (P9) |
+| F4 | `-ffast-math` removes finite checks | Build hazard | Resolved in P3 (safe loader without fast-math; linked-executable test) |
+| F5 | Engine leaves FTZ/DAZ set | Observation | Resolved by the host (P3/P4 FP save/restore, tested) |
+| F6 | `INT_MAX`/`UINT_MAX` as float constants | Observation (defined) | Documented; no change |
+| F7 | Stack VLA in KISS FFT | Observation | Documented; 2048-point frame size fixed |
+| F8 | Reads of possibly-undecoded memory after Base64 | Upstream hazard | Prevented by exact decoded-size validation (P3); fuzzed (fuzz_base64_lfo) |
+| F9 | Legacy conversion and wavetable hazards | Upstream hazards | Prevented by validation (P3); fuzzed (fuzz_preset) |
+| F10 | Null modulation-buffer pointer arithmetic | UB (upstream) | Fixed, patch 0006 |
+| F11 | Sample serializer offset | Upstream behaviour | Documented; serializer not used by the loader |
+| F12 | Channel-specific all-notes-off forwarding | Upstream behaviour | Kept bug-compatible, pinned by a test (P4) |
+| F13 | Callback allocation/lifetime risks | Real-time | Measured: 0 audio-thread allocations (P4, P5 T-MULTI) |
+| F14 | Upstream KISS branch needs `<complex>` (REF-A) | Build observation | Worked around in REF-A only |
+| F15 | Random output depends on process history | Determinism | Open, scheduled for P6 |
+| F16 | Output clamp at ±2.1 | Upstream behaviour | Documented |
+| F17 | P4 sanitizer results | Results | Clean; extended by P5 |
+| F18 | UBSan instrumentation changes fast-math wavetable results | Build-profile difference | Exact reviewed profile; not UB (valgrind-clean, `-fno-fast-math` identical) |
+| F19 | Request ids queued out of order by concurrent callers | Concurrency bug (ours) | Fixed; checked by T-MULTI |
+| F20 | Implicit-conversion sites | Informational, defined | Documented; no change |
+| F21 | GCC `-Wmismatched-new-delete` false positive | Build (ours) | Scoped suppression with reason |
+| F22 | CPU-specific GCC 13 wavetable math | Build-profile difference | Exact CPU profile extended; root cause open (P9) |
+| F23 | T-TSAN results and negative control | Results | Clean |
+| F24 | T-FUZZ results | Results | No crash; fuzz_preset execution count below the required 10M (open) |

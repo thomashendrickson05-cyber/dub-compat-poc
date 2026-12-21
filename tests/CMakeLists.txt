@@ -233,7 +233,7 @@ endif()
 # Each target is built as a corpus replay test in every build (no libFuzzer needed),
 # and as a libFuzzer executable with -DVCOMPAT_BUILD_FUZZERS=ON (Clang).
 set(_fuzz_dir ${CMAKE_CURRENT_SOURCE_DIR}/fuzz)
-foreach(_target fuzz_preset fuzz_base64_lfo)
+foreach(_target fuzz_preset fuzz_preset_read fuzz_base64_lfo)
   set(_variants ${_target}_replay)
   if(VCOMPAT_BUILD_FUZZERS)
     list(APPEND _variants ${_target})
@@ -252,6 +252,8 @@ foreach(_target fuzz_preset fuzz_base64_lfo)
 endforeach()
 add_test(NAME fuzz_replay_preset COMMAND fuzz_preset_replay ${_fuzz_dir}/corpus/fuzz_preset
   ${_fuzz_dir}/regressions/fuzz_preset ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
+add_test(NAME fuzz_replay_preset_read COMMAND fuzz_preset_read_replay ${_fuzz_dir}/corpus/fuzz_preset_read
+  ${_fuzz_dir}/regressions/fuzz_preset_read)
 add_test(NAME fuzz_replay_base64_lfo COMMAND fuzz_base64_lfo_replay ${_fuzz_dir}/corpus/fuzz_base64_lfo
   ${_fuzz_dir}/regressions/fuzz_base64_lfo)
-set_tests_properties(fuzz_replay_preset fuzz_replay_base64_lfo PROPERTIES LABELS "fuzz;p5" TIMEOUT 1800)
+set_tests_properties(fuzz_replay_preset fuzz_replay_preset_read fuzz_replay_base64_lfo PROPERTIES LABELS "fuzz;p5" TIMEOUT 1800)

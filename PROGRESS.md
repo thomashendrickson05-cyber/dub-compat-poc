@@ -1,5 +1,67 @@
 # Progress log (newest first)
 
+## 2026-12-21 — P5 implemented: sanitizers (upstream included), T-MULTI, fuzzing
+
+Scope: P5 only (owner approval after accepting P4 at `1fa77c0`). Checklist:
+`docs/P5_COMPLETION.md`. Findings F18–F24: `docs/UB_REPORT.md`. Design: `docs/DESIGN.md`
+section 13. Environment: Ubuntu 24.04.5, GCC 13.3.0, Clang 18.1.3, 4 vCPU "Intel(R)
+Xeon(R) Processor @ 2.30GHz" (the container's CPU changed from the P4 one; see F22).
+Logs: `docs/evidence/p5/`.
+
+### Baseline check
+
+`git rev-parse HEAD` = `1fa77c011fe8c969f4687272b7cc576f257edcb2` = remote branch head.
+GitHub Actions on it: push run 50579252547 and pull-request run 50579255937, all four
+jobs success (34/34 each).
+
+### Full suites on the final P5 code (40 tests: 34 from P4 + host_multi, host_multi_all, host_loaders, 3 fuzz replays)
+
+    GCC 13 Release                   100% tests passed, 0 tests failed out of 40   (133.5 s)
+    Clang 18 Release                 100% tests passed, 0 tests failed out of 40   (152.3 s)
+    Clang ASan+UBSan (T-ASAN)        100% tests passed, 0 tests failed out of 40   (443.2 s), 0 report files
+    Clang UBSan blocking (T-UBSAN)   100% tests passed, 0 tests failed out of 40   (208.7 s), 0 report files
+    Clang TSan                       100% tests passed, 0 tests failed out of 40   (828.4 s), 0 TSan warnings
+                                     (host_alloc: Skipped, allocation counting unavailable under TSan)
+
+Supplementary GCC 13 ASan+UBSan: 0 sanitizer reports; `preset_load` fails on three exact
+wavetable states (fast-math code generation, F18). Informational implicit-conversion run:
+12 sites, none undefined (F20).
+
+### Stress runs (T-TSAN and T-MULTI)
+
+    TSan rapid 1000 small:  rapid: 1000 requests (coalesce=0) in 1634.44 s: built=1000 skipped=0 other=0
+                            swaps=1001 superseded=0 crossfades=1000 blocks=688129 nonfinite=0 ... exit=0 warnings=0
+    TSan multi 4 25 small all: 100 builds across 4 hosts, 280 s, 48 checks, 0 failures, warnings=0
+    TSan multi 4 25:        coalescing, 28 s, 51 checks, 0 failures, warnings=0
+    TSan rapid 100:         14 checks, 0 failures, 206 s, warnings=0
+    TSan loaders / FFT:     0 warnings; 0 mismatching states; 0 mismatching transforms
+    Negative control:       pristine fourier_transform.h -> 886 TSan data-race reports in KISS FFT
+    GCC multi 4 100 all:    multi: 4 hosts, 4 loader threads x 100 requests (coalesce=0) in 121.65 s:
+                            built=400 skipped=0 other=0 blocks=794656 nonfinite=0 allocs=0 frees=0 (malloc)
+                            multi: engines destroyed 404, on an audio thread 0
+
+### Fuzzing (T-FUZZ, Clang 18, ASan+UBSan, libFuzzer)
+
+    fuzz_base64_lfo: Done 10000000 runs in 548 second(s)          -> criterion met
+    fuzz_preset:     #642803: ... oom/timeout/crash: 0/0/0 time: 6933s (4 workers)
+                                                                  -> criterion NOT met (6.4 % of 10M)
+    replay of the merged fuzz_preset corpus (GCC): replay: 983 inputs, no crash
+                     fuzz_preset: accepted 534, built 534, non-finite renders 0
+
+The `fuzz_preset` target builds a fresh engine for each accepted input (~0.27 s under
+ASan). About 9.36M executions, about 28 h on 4 cores, remain (`docs/P5_COMPLETION.md`).
+The supplementary `fuzz_preset_read` (loader gate only) result follows below when done.
+
+### Fixes and changes
+
+- **F19:** `requestLoad` now takes the request id under the queue lock.
+- **F21:** GCC sanitizer build compile fix (scoped warning in the counting allocator).
+- **F18:** exact Clang UBSan golden profile.
+- **F22:** development CPU added to the exact GCC profile after a same-machine
+  comparison with P3 reference `c0d686c` (`old_equals_new: true`, 0 changed samples).
+- **Leak checking:** `shim_no_file_access` runs without LeakSanitizer under ASan.
+- **CI:** sanitizer and fuzz-smoke jobs added.
+
 ## 2026-12-20 — Final P4 CI: one P3 golden CPU-profile gap found and closed
 
 GitHub Actions on the P4 documentation commit `d51c4d1`:

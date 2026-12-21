@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# Linux CI for milestones P0-P2. There is deliberately NO macOS workflow in this
-# repository yet; when one is added it must be workflow_dispatch-only (AGENTS.md).
+# Linux CI (P0-P5): Release builds with GCC and Clang, the sanitizer builds of T-ASAN,
+# T-UBSAN and T-TSAN (upstream code included), and a short libFuzzer smoke run (T-FUZZ).
+# There is deliberately NO macOS workflow in this repository; when one is added it
+# must be workflow_dispatch-only (AGENTS.md).
 name: linux
 
 on:
@@ -78,3 +80,74 @@ jobs:
             runtime-comparison.json
             build/tests/actual-states/*.json
           if-no-files-found: warn
+
+  sanitizers:
+    name: ${{ matrix.name }} / clang / ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: asan-ubsan
+            sanitize: "address;undefined"
+          - name: ubsan-blocking
+            sanitize: "undefined;float-cast-overflow"
+          - name: tsan
+            sanitize: "thread"
+    env:
+      CC: clang
+      CXX: clang++
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+      TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build strace
+          clang++ --version
+      - name: Allow ThreadSanitizer's memory layout (Ubuntu 24.04 kernel ASLR)
+        if: matrix.name == 'tsan'
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DVCOMPAT_SANITIZE=${{ matrix.sanitize }}"
+      - name: Build
+        run: cmake --build build
+      - name: Test (full suite; sanitizer reports abort the test)
+        run: ctest --test-dir build --output-on-failure -j2 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.name }}
+          path: |
+            ctest.log
+            build/tests/actual-states/*.json
+          if-no-files-found: warn
+
+  fuzz-smoke:
+    name: fuzz smoke / clang / ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CC: clang
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
+      - name: Configure (ASan + UBSan + libFuzzer)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DVCOMPAT_SANITIZE=address;undefined" -DVCOMPAT_BUILD_FUZZERS=ON -DVCOMPAT_BUILD_TESTS=ON
+      - name: Build fuzz targets
+        run: cmake --build build --target fuzz_preset fuzz_base64_lfo
+      - name: fuzz_base64_lfo (200,000 executions from the committed corpus)
+        run: |
+          mkdir -p work/lfo && cp tests/fuzz/corpus/fuzz_base64_lfo/* work/lfo/
+          build/tests/fuzz_base64_lfo -dict=tests/fuzz/preset.dict -runs=200000 -print_final_stats=1 work/lfo
+      - name: fuzz_preset (5 minutes from the committed corpus and fixtures)
+        run: |
+          mkdir -p work/preset && cp tests/fuzz/corpus/fuzz_preset/* work/preset/
+          build/tests/fuzz_preset -dict=tests/fuzz/preset.dict -max_total_time=300 -timeout=120 -rss_limit_mb=4096 -print_final_stats=1 work/preset tests/fixtures

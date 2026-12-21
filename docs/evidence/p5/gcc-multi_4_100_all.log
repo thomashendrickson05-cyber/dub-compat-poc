@@ -1,0 +1,12 @@
+counting allocator: malloc
+multi: host 0 requests=103 live=104 swaps=104 crossfades=103 blocks=200986
+multi: host 1 requests=107 live=108 swaps=108 crossfades=107 blocks=194101
+multi: host 2 requests=85 live=86 swaps=86 crossfades=85 blocks=194217
+multi: host 3 requests=105 live=106 swaps=106 crossfades=105 blocks=205352
+multi: 4 hosts, 4 loader threads x 100 requests (coalesce=0) in 121.65 s: built=400 skipped=0 other=0 blocks=794656 nonfinite=0 allocs=0 frees=0 (malloc)
+multi: engines destroyed 404, on an audio thread 0
+EngineHost multi: 53 checks, 0 failures
+
+real	2m3.154s
+user	2m50.918s
+sys	0m6.923s

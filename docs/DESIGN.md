@@ -534,3 +534,75 @@ verified by tree hash. It is never part of the engine build. See `reference/READ
 | D14 | TSan runs do not count allocations | TSan's runtime owns `operator new` and `malloc`; allocation is proven by the GCC, Clang and ASan runs instead |
 | D15 | `compat-render` note names keep upstream's A-based octave numbering | REF-A / sloppy-render parity; documented in usage and README; demos use MIDI numbers |
 | D16 | The 1,000-request TSan stress uses the two smallest fixtures without coalescing (every request is built) | specification: "1,000 under TSan with a smaller fixture" |
+
+## 13. P5: sanitizers, multi-instance stress and fuzzing
+
+Approved by the owner on 2026-12-21 (P5 only). The checklist is `docs/P5_COMPLETION.md`;
+findings F18–F24 are in `docs/UB_REPORT.md`.
+
+### Sanitizer builds
+
+`VCOMPAT_SANITIZE` (`cmake/Sanitizers.cmake`) instruments **every** target, upstream
+unity units included, with `-fno-sanitize-recover=all`. Four builds are used:
+
+| Build | Flags | Use |
+|---|---|---|
+| T-ASAN | Clang 18, `address;undefined` | full suite, blocking |
+| T-UBSAN | Clang 18, `undefined;float-cast-overflow` | full suite, blocking |
+| T-TSAN | Clang 18, `thread` | full suite plus the stress runs |
+| informational | Clang 18, `-fsanitize=implicit-conversion` with recovery | listed, not gated (F20) |
+
+A supplementary GCC 13 `address;undefined;float-cast-overflow` build is also run.
+
+Two test-environment adjustments, both narrow and documented:
+
+- `shim_no_file_access` runs under strace, where LeakSanitizer cannot work, so that one
+  test sets `ASAN_OPTIONS=detect_leaks=0`. The same binary is leak-checked by `shim_unit`.
+- UBSan instrumentation changes the fast-math code generation of one upstream unit, so
+  an exact reviewed golden profile is selected for Clang 18 builds with `undefined` (F18).
+  The policy stays "exact per build profile, never a tolerance".
+
+### T-MULTI and concurrent loaders
+
+`test_engine_host multi HOSTS N [small] [all]`:
+
+- four `EngineHost` instances, each with its own audio thread and retire-service thread;
+- four loader threads send requests to random hosts at random intervals.
+
+Checks:
+
+- each host ends on the largest request id it received, built from that request's bytes;
+- no engine is destroyed on any audio thread;
+- no audio-thread allocation (when countable), finite audio, and one epoch per block.
+
+`all` turns off coalescing, so every request is built. The process-wide builder lock
+(`constructionMutex`, handoff R2 mitigation 1) serializes all engine construction across
+hosts.
+
+`loaders` builds wavetable presets from two threads and compares every engine's full
+state, including frame hashes, with a single-threaded reference. `test_fft_patch` adds
+two threads transforming through the thread-local FFT singleton.
+
+The deterministic clause of T-MULTI (renders equal to a single-instance render) depends
+on seed history independence, which is P6, and is not claimed.
+
+While designing T-MULTI, a real ordering bug was found and fixed: a request id was taken
+before the queue lock (F19).
+
+### Fuzzing
+
+| Target | Path | Speed (ASan+UBSan, 1 core) |
+|---|---|---|
+| `fuzz_preset` | bytes → `readPreset` → `buildEngine` → 256-sample render | ~10–40 exec/s (engine construction ~0.27 s under ASan) |
+| `fuzz_base64_lfo` | strict Base64 vs the JUCE-derived decoder (abort on disagreement); input spliced in as `/settings/lfos/0` → validation → upstream `LineGenerator` | ~18,000–30,000 exec/s |
+| `fuzz_preset_read` (supplementary) | bytes → `readPreset` only (the hostile-input gate) | see `docs/P5_COMPLETION.md` |
+
+How they are built and run:
+
+- `-DVCOMPAT_BUILD_FUZZERS=ON` (Clang) adds `-fsanitize=fuzzer-no-link` to every target,
+  so coverage includes upstream code; the fuzz executables link `-fsanitize=fuzzer`.
+- Every build, GCC included, also compiles each target with `tests/fuzz/replay_main.cpp`.
+  The `fuzz_replay_*` tests then run the committed corpus and every reproducer in
+  `tests/fuzz/regressions/` as ordinary regression tests.
+- Seeds and the dictionary come from the project's own fixtures (`tests/fuzz/make_seeds.py`).
+  The full fixtures are passed as a second, read-only seed directory.

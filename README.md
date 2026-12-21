@@ -10,7 +10,7 @@ one day load an imported `.vital` preset and have it sound the way it does in Vi
 This repository is **not** DUB MACHINE and is **not** connected to it. Nothing here is
 integrated into DUB MACHINE yet.
 
-## Where it stands (2026-12-20)
+## Where it stands (2026-12-21)
 
 | Milestone | What it means | Status |
 |---|---|---|
@@ -18,8 +18,9 @@ integrated into DUB MACHINE yet.
 | P1 | Import exactly the needed Vital 1.0.6 files, prove they match upstream byte for byte, audit licences | Done |
 | P2 | Compile that engine **without JUCE**, using a small private stand-in | Done: builds and links with GCC 13 and Clang 18 on Linux; 10/10 tests pass |
 | P3 | Preset loading, validation, version upgrade | **Done** (loader/CLI, 24 original valid + 82 malformed fixtures; clean local GCC/Clang 22/22, ASan/UBSan 8/8; see `PROGRESS.md` and PR checks) |
-| P4 | Engine host, MIDI adapter, offline WAV renderer and required host-safety tests | **Implemented and tested; awaiting the owner's review.** GCC/Clang 34/34; T-MIDI, T-ALLOC, T-RETIRE, T-RAPID pass; REF-A null test bit-identical on random-free presets. See `docs/P4_COMPLETION.md`. |
-| P5 and later | Later safety audit, determinism, reference/platform work and eventual integration | **Not approved; not started** |
+| P4 | Engine host, MIDI adapter, offline WAV renderer and required host-safety tests | **Done** (accepted by the owner at `1fa77c0`). T-MIDI, T-ALLOC, T-RETIRE, T-RAPID pass; REF-A: 8 random-free fixtures bit-identical for one scripted MIDI sequence on Linux. See `docs/P4_COMPLETION.md`. |
+| P5 | Sanitizers (upstream code included), multi-instance stress, fuzzing | **Implemented; awaiting the owner's review.** See `docs/P5_COMPLETION.md` for each criterion, including the one not met (fuzz_preset execution count). |
+| P6 and later | Determinism, round trip, reference parity, platforms, integration | **Not approved; not started** |
 
 What exists now: the engine compiles without JUCE (P2); presets are loaded, validated and
 upgraded safely (P3); and P4 adds a real-time **engine host** (loads presets on a
@@ -27,13 +28,22 @@ background thread, swaps them in with a 10 ms crossfade, never allocates or free
 on the audio thread), a **MIDI adapter** that maps MIDI exactly as Vital does, and
 **`compat-render`**, which writes the engine's sound to a WAV file.
 
-How sure are we that it sounds like Vital? For presets without random elements, the
-output was compared with upstream Vital's own code running the same MIDI (a test-only
-reference build, `reference/`): the two were **identical to the last bit**. Presets
-that use randomness (random oscillator phase, for example) cannot be compared yet,
-because making random output repeatable is milestone P6. Nothing has been compared on
-macOS, and no third-party presets have been tested. See `PROGRESS.md` for the real test
-output.
+How sure are we that it sounds like Vital? Only a narrow check has been done. Eight of
+the project's own presets without random elements were rendered with one scripted MIDI
+sequence, by this engine and by upstream Vital's own code (a test-only reference build,
+`reference/`), on Linux with the upstream FFT setting: the eight outputs were
+**identical to the last bit**. That is evidence for those eight presets and that MIDI
+sequence, **not comprehensive sound parity** with Vital, which is milestone P8 and has
+not been measured. Presets that use randomness cannot be compared yet (P6). Nothing has
+been compared on macOS, and no third-party presets have been tested.
+
+P5 added safety evidence:
+- the whole test suite under AddressSanitizer and UndefinedBehaviorSanitizer, with Vital's
+  own code included;
+- ThreadSanitizer on four engine hosts running at once;
+- fuzzing of the preset loader.
+
+See `docs/P5_COMPLETION.md` and `PROGRESS.md` for the real output.
 
 ## Build and test (Linux)
 
@@ -51,8 +61,23 @@ ctest --test-dir build --output-on-failure
 For Clang, use a separate directory:
 `CC=clang CXX=clang++ cmake -S . -B build-clang -G Ninja -DCMAKE_BUILD_TYPE=Release`.
 
-Sanitizers: `-DVCOMPAT_SANITIZE="address;undefined"` or `-DVCOMPAT_SANITIZE=thread` (Clang).
-The 1,000-request stress test: `build-tsan/tests/test_engine_host rapid tests/fixtures 1000 small`.
+Sanitizers (Clang; Vital's code is instrumented too): `-DVCOMPAT_SANITIZE="address;undefined"`
+(T-ASAN), `-DVCOMPAT_SANITIZE="undefined;float-cast-overflow"` (T-UBSAN) or
+`-DVCOMPAT_SANITIZE=thread` (T-TSAN). Use `-DCMAKE_BUILD_TYPE=RelWithDebInfo` and a separate
+directory for each. Stress runs:
+`build-tsan/tests/test_engine_host rapid tests/fixtures 1000 small` (T-RAPID 1,000) and
+`build-tsan/tests/test_engine_host multi tests/fixtures 4 25 small all` (four hosts).
+
+Fuzzing (Clang, libFuzzer):
+
+```bash
+CC=clang CXX=clang++ cmake -S . -B build-fuzz -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DVCOMPAT_SANITIZE="address;undefined" -DVCOMPAT_BUILD_FUZZERS=ON
+cmake --build build-fuzz --target fuzz_preset fuzz_preset_read fuzz_base64_lfo
+mkdir -p work && cp tests/fuzz/corpus/fuzz_preset/* work/
+build-fuzz/tests/fuzz_preset -fork=4 -dict=tests/fuzz/preset.dict -timeout=120 -rss_limit_mb=4096 work tests/fixtures
+```
+
+Every normal build replays the committed corpus as tests (`fuzz_replay_*`).
 
 ## Render a preset to a WAV file
 
@@ -133,6 +158,8 @@ privately and is not in this public repository.
 | `tools/compat-render/`, `tools/vcompat-preset/` | The WAV renderer and the preset inspection tool |
 | `tools/demos/` | Generator for the original listening demonstrations |
 | `reference/` | Test-only reference renderer (REF-A); never shipped |
+| `tests/fuzz/` | T-FUZZ targets, replay driver, seed generator, dictionary, corpus and crash reproducers |
+| `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist |
 | `tools/scripts/` | Scripts that fetch, patch and verify the upstream files and check the build |
 | `tests/` | The tests (none of them are shipped) |
 | `docs/` | Design notes, deviations from the plan, findings, raw logs |

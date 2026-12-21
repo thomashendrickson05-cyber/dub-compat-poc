@@ -1,11 +1,22 @@
-    271 third_party/vital/src/synthesis/framework/poly_values.h:172 | implicit conversion
-    192 third_party/vital/src/synthesis/framework/processor.h:212 | implicit conversion
-    192 third_party/vital/src/synthesis/framework/processor.h:208 | implicit conversion
-    129 third_party/vital/src/synthesis/framework/processor.h:154 | implicit conversion
-     98 third_party/vital/src/synthesis/framework/poly_values.h:227 | implicit conversion
-     93 third_party/vital/src/synthesis/framework/poly_values.h:295 | implicit conversion
-     84 third_party/vital/src/synthesis/framework/poly_values.h:308 | implicit conversion
-     27 third_party/vital/src/synthesis/effects/reverb.cpp:177 | implicit conversion
-      2 /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/stl_algobase.h:388 | implicit conversion
-      1 third_party/vital/src/synthesis/producers/synth_oscillator.cpp:146 | implicit conversion
-      1 src/core/json_value.cpp:543 | implicit conversion
+    277 third_party/vital/src/synthesis/framework/poly_values.h:172 | implicit conversion from type 'int' of value -1 (32-bit, signed) to type 'uint32_t'
+    198 third_party/vital/src/synthesis/framework/processor.h:212 | implicit conversion from type 'int' of value -1 (32-bit, signed) to type 'uint32_t'
+    198 third_party/vital/src/synthesis/framework/processor.h:208 | implicit conversion from type 'int' of value -1 (32-bit, signed) to type 'uint32_t'
+    133 third_party/vital/src/synthesis/framework/processor.h:154 | implicit conversion from type 'int' of value -1 (32-bit, signed) to type 'uint32_t'
+    101 third_party/vital/src/synthesis/framework/poly_values.h:227 | implicit conversion from type 'int32_t' (aka 'int') of value -1 (32-bit, signed) to type 'uint32_t'
+     96 third_party/vital/src/synthesis/framework/poly_values.h:295 | implicit conversion from type 'int32_t' (aka 'int') of value -1 (32-bit, signed) to type 'uint32_t'
+     82 third_party/vital/src/synthesis/framework/poly_values.h:308 | implicit conversion from type 'uint32_t' (aka 'unsigned int') of value 2356755456 (32-bit, unsigned) to type 'int32_t'
+     11 third_party/vital/src/synthesis/effects/reverb.cpp:177 | implicit conversion from type 'int' of value -3 (32-bit, signed) to type 'uint32_t'
+     11 third_party/vital/src/synthesis/effects/reverb.cpp:177 | implicit conversion from type 'int' of value -2 (32-bit, signed) to type 'uint32_t'
+     11 third_party/vital/src/synthesis/effects/reverb.cpp:177 | implicit conversion from type 'int' of value -1 (32-bit, signed) to type 'uint32_t'
+      1 third_party/vital/src/synthesis/producers/synth_oscillator.cpp:146 | implicit conversion from type 'int' of value -2147483648 (32-bit, signed) to type 'uint32_t'
+      1 third_party/vital/src/synthesis/framework/poly_values.h:308 | implicit conversion from type 'uint32_t' (aka 'unsigned int') of value 4036908928 (32-bit, unsigned) to type 'int32_t'
+      1 third_party/vital/src/synthesis/framework/poly_values.h:308 | implicit conversion from type 'uint32_t' (aka 'unsigned int') of value 3827068416 (32-bit, unsigned) to type 'int32_t'
+      1 third_party/vital/src/synthesis/framework/poly_values.h:308 | implicit conversion from type 'uint32_t' (aka 'unsigned int') of value 3129043968 (32-bit, unsigned) to type 'int32_t'
+      1 third_party/vital/src/synthesis/framework/poly_values.h:308 | implicit conversion from type 'uint32_t' (aka 'unsigned int') of value 2522647552 (32-bit, unsigned) to type 'int32_t'
+      1 third_party/vital/src/synthesis/framework/poly_values.h:308 | implicit conversion from type 'uint32_t' (aka 'unsigned int') of value 2441500032 (32-bit, unsigned) to type 'int32_t'
+      1 src/core/json_value.cpp:543 | implicit conversion from type 'char' of value -58 (8-bit, signed) to type 'unsigned char'
+      1 src/core/json_value.cpp:543 | implicit conversion from type 'char' of value -16 (8-bit, signed) to type 'unsigned char'
+      1 <libstdc++>/c++/13/bits/stl_algobase.h:388 | implicit conversion from type 'char' of value -64 (8-bit, signed) to type 'unsigned char'
+      1 <libstdc++>/c++/13/bits/stl_algobase.h:388 | implicit conversion from type 'char' of value -17 (8-bit, signed) to type 'unsigned char'
+      1 <libstdc++>/c++/13/bits/new_allocator.h:191 | implicit conversion from type 'char' of value -81 (8-bit, signed) to type 'unsigned char'
+      1 <libstdc++>/c++/13/bits/new_allocator.h:191 | implicit conversion from type 'char' of value -17 (8-bit, signed) to type 'unsigned char'

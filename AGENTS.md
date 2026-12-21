@@ -83,6 +83,14 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 - Do not describe a reference comparison as performed unless `refa_null.py` (or the P8
   harness) actually ran; record its output.
 
+## Fuzzing (P5)
+
+- Fuzz targets live in `tests/fuzz/`. Every crash found is fixed and its input added to
+  `tests/fuzz/regressions/<target>/` (replayed by `fuzz_replay_*` in every build).
+- Corpus inputs are generated from the project's own fixtures only (`make_seeds.py`);
+  never add third-party presets or the owner's private presets to a corpus.
+- Report execution counts exactly as libFuzzer printed them; never round up to a target.
+
 ## Build flags
 
 - `-ffast-math` is a compile option only of upstream unity units, private engine
@@ -116,6 +124,7 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Current P4 state and next steps, accepted P3 baseline, historical handoff and restrictions |
+| `HANDOFF.md` | Current P5 state and next steps, accepted P3/P4 baselines, historical handoff and restrictions |
 | `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
+| `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist (sanitizers, T-MULTI, fuzzing) |
 | `reference/README.md` | REF-A test-only reference renderer: provenance, build, scope limit |

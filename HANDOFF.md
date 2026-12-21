@@ -1,6 +1,6 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P5 in progress (approved P5 only)
+## Active state — P5 implemented, awaiting the owner's review (approved P5 only)
 
 **Read this section first.**
 
@@ -16,6 +16,35 @@
   `docs/P4_AUDIT.md`, `docs/P4_COMPLETION.md`, `docs/P5_COMPLETION.md` and `docs/DESIGN.md`.
 - REF-A: 8/8 bit-identical for one scripted MIDI sequence on Linux (`kiss_upstream`).
   This is **not** comprehensive sound parity, which is P8 and unmeasured.
+
+### What P5 delivered
+
+| Part | Where | Evidence |
+|---|---|---|
+| Sanitizer builds with upstream code instrumented (T-ASAN, T-UBSAN, T-TSAN), all 40 tests | `cmake/Sanitizers.cmake`, CI job `sanitizers` | `docs/evidence/p5/ctest-*-p5.log` |
+| T-MULTI (four hosts) and two-thread wavetable builds; concurrent FFT test | `tests/host/test_engine_host.cpp` (`multi`, `loaders`), `tests/unit/test_fft_patch.cpp` | `tsan-*.log`, `gcc-multi_4_100_all.log` |
+| F19 fix: request ids queued in order | `src/core/engine/engine_host.cpp` `requestLoad` | T-MULTI |
+| Fuzz targets, replay tests, seeds, dictionary, corpus | `tests/fuzz/`, `-DVCOMPAT_BUILD_FUZZERS=ON`, CI job `fuzz-smoke` | `fuzz_*.log` |
+| Findings F18–F24 and a status index of all findings | `docs/UB_REPORT.md` | — |
+
+**Open P5 item:** `fuzz_preset` reached 642,803 of the 10,000,000 executions the
+specification requires (0 crashes). Finishing it needs about 28 hours on 4 cores; see
+`docs/P5_COMPLETION.md` "What remains". Do not describe T-FUZZ as passed for that target
+until a real run reaches the count.
+
+**Next steps:**
+1. Wait for the owner's review of P5.
+2. If asked, complete the `fuzz_preset` execution count on dedicated hardware.
+3. Do not start P6 (determinism, T-DET, T-ROUNDTRIP, T-DENORM, the T-MULTI deterministic
+   clause) without approval.
+
+**If a GitHub runner fails `preset_load` (GCC):**
+- read the `RUNTIME_COMPARISON` line in the job log;
+- add the CPU model to `tests/CMakeLists.txt` only if the P3 reference and current builds
+  are equal and match an existing reviewed golden (F22).
+
+**If a sanitizer build fails `preset_load`:** compare against F18, add an exact reviewed
+profile only with the same evidence, and never add a tolerance.
 
 ### What P4 delivered
 
