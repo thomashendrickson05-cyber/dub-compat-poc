@@ -958,7 +958,7 @@ DetRoundResult detRound(int round, bool deterministic, int requestsPerLoader,
         std::this_thread::sleep_for(std::chrono::microseconds(500));
       }
     });
-  std::atomic<int> distractorBuilds{0};
+  std::atomic<int> distractorBuilds{0}, distractorFailures{0};
   std::vector<std::thread> distractors;
   for (int t = 0; t < 2; ++t)
     distractors.emplace_back([&, t] {
@@ -968,7 +968,9 @@ DetRoundResult detRound(int round, bool deterministic, int requestsPerLoader,
         vcompat::ImportReport report;
         auto doc = vcompat::readPreset(bytes.data(), bytes.size(), report);
         auto engine = doc ? vcompat::buildEngine(*doc, report) : nullptr;  // not deterministic
-        CHECK(engine != nullptr);
+        // CHECK() counts into a plain global, so only the main thread may call it (TSan found
+        // this in CI); failures are counted here and checked after join().
+        if (!engine) ++distractorFailures;
         ++distractorBuilds;
       }
     });
@@ -1006,6 +1008,7 @@ DetRoundResult detRound(int round, bool deterministic, int requestsPerLoader,
   }
   stopDistractors = true;
   for (auto& t : distractors) t.join();
+  CHECK_MSG(distractorFailures == 0, "non-deterministic builds on other threads succeeded");
   // No crossfade may still be running when the script starts (every swap after the first fades).
   for (int h = 0; h < kHosts; ++h) {
     const auto end = Clock::now() + std::chrono::seconds(60);
