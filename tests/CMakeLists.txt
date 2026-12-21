@@ -209,6 +209,12 @@ add_test(NAME host_multi COMMAND test_engine_host multi ${CMAKE_CURRENT_SOURCE_D
 add_test(NAME host_multi_all COMMAND test_engine_host multi ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 4 10 small all)
 add_test(NAME host_loaders COMMAND test_engine_host loaders ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 8)
 set_tests_properties(host_multi host_multi_all host_loaders PROPERTIES LABELS "stress;p5" TIMEOUT 1800)
+# P6: T-MULTI deterministic clause and T-DENORM (x86; skipped elsewhere with code 77).
+add_test(NAME host_multidet COMMAND test_engine_host multidet ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 3 6)
+add_test(NAME host_multidet_small COMMAND test_engine_host multidet ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 2 4 small)
+set_tests_properties(host_multidet host_multidet_small PROPERTIES LABELS "stress;p6" TIMEOUT 3600)
+add_test(NAME host_denorm COMMAND test_engine_host denorm ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
+set_tests_properties(host_denorm PROPERTIES LABELS "timing;p6" TIMEOUT 900 RUN_SERIAL TRUE SKIP_RETURN_CODE 77)
 
 add_executable(test_render_formats host/test_render_formats.cpp)
 target_include_directories(test_render_formats PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
