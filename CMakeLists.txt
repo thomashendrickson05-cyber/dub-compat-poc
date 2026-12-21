@@ -18,6 +18,9 @@ set(VCOMPAT_FFT "auto" CACHE STRING "FFT backend: auto | vdsp | kiss_fixed | kis
 set_property(CACHE VCOMPAT_FFT PROPERTY STRINGS auto vdsp kiss_fixed kiss_upstream)
 option(VCOMPAT_X86_AVX2 "x86-64: compile upstream with -mavx2 -mfma (code generation only; upstream's own AVX2 path is disabled in 1.0.6)" OFF)
 option(VCOMPAT_BUILD_TESTS "Build the tests" ON)
+# P7 (T-JUCE8): fetch JUCE 8.0.6 into the build directory and build the coexistence
+# test in tests/juce8. Off by default: no other target ever uses JUCE.
+option(VCOMPAT_BUILD_JUCE8_COEXISTENCE "Build tests/juce8 against JUCE 8.0.6 (51a8a6d)" OFF)
 
 include(cmake/Sanitizers.cmake)
 include(cmake/UpstreamSources.cmake)
@@ -103,4 +106,9 @@ target_compile_options(compat-render PRIVATE -Wall -Wextra -Werror -fno-fast-mat
 if(VCOMPAT_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+  if(VCOMPAT_BUILD_JUCE8_COEXISTENCE)
+    add_subdirectory(tests/juce8)
+  endif()
+elseif(VCOMPAT_BUILD_JUCE8_COEXISTENCE)
+  message(FATAL_ERROR "VCOMPAT_BUILD_JUCE8_COEXISTENCE needs VCOMPAT_BUILD_TESTS=ON")
 endif()

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# Linux CI (P0-P5): Release builds with GCC and Clang, the sanitizer builds of T-ASAN,
-# T-UBSAN and T-TSAN (upstream code included), and a short libFuzzer smoke run (T-FUZZ).
+# Linux CI (P0-P7): Release builds with GCC and Clang, the sanitizer builds of T-ASAN,
+# T-UBSAN and T-TSAN (upstream code included), a short libFuzzer smoke run (T-FUZZ), and
+# T-JUCE8 (P7): the compatibility libraries linked next to JUCE 8.0.6 in one executable.
 # There is deliberately NO macOS workflow in this repository; when one is added it
 # must be workflow_dispatch-only (AGENTS.md).
 name: linux
@@ -47,6 +48,8 @@ jobs:
           cmake --build build 2>&1 | tee build.log
           echo "warnings in build log: $(grep -c 'warning:' build.log || true)"
 
+      - name: Allow unprivileged user namespaces (T-NET runs compat-render under unshare -rn)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Test (all, including build isolation and symbol scan)
         run: ctest --test-dir build --output-on-failure -V 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
 
@@ -114,6 +117,8 @@ jobs:
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DVCOMPAT_SANITIZE=${{ matrix.sanitize }}"
       - name: Build
         run: cmake --build build
+      - name: Allow unprivileged user namespaces (T-NET runs compat-render under unshare -rn)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: Test (full suite; sanitizer reports abort the test)
         run: ctest --test-dir build --output-on-failure -j2 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
       - name: Upload logs
@@ -124,6 +129,70 @@ jobs:
           path: |
             ctest.log
             build/tests/actual-states/*.json
+          if-no-files-found: warn
+
+  juce8:
+    # T-JUCE8 (handoff R6, test catalog 5.1): JUCE 8.0.6 at 51a8a6d (DUB MACHINE's pin) is
+    # fetched from github.com by cmake/Juce8.cmake into the build directory (never committed)
+    # and linked with vcompat_core and vcompat_upstream into tests/juce8's executable. Then
+    # the whole suite runs in that tree, T-JUCE8 included (render comparison, link and
+    # symbol audit, scan_symbols.sh).
+    name: T-JUCE8 ${{ matrix.compiler }}${{ matrix.sanitize && ' asan-ubsan' || '' }} / JUCE 8.0.6 / ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            build_type: Release
+          - compiler: clang
+            build_type: Release
+          - compiler: clang
+            build_type: RelWithDebInfo
+            sanitize: "address;undefined"
+    env:
+      CC: ${{ matrix.compiler == 'gcc' && 'gcc' || 'clang' }}
+      CXX: ${{ matrix.compiler == 'gcc' && 'g++' || 'clang++' }}
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools and JUCE's Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build strace pkg-config \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev \
+            libfreetype-dev libfontconfig1-dev libasound2-dev
+          cmake --version; $CXX --version; ld --version | head -1
+      - name: Allow unprivileged user namespaces (T-NET runs compat-render under unshare -rn)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Verify vendored upstream (hashes, allowlist, licences, patches)
+        run: tools/scripts/verify_upstream.sh
+      - name: Configure (fetches JUCE 8.0.6)
+        run: |
+          set -o pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON \
+            ${{ matrix.sanitize && format('"-DVCOMPAT_SANITIZE={0}"', matrix.sanitize) || '' }} 2>&1 | tee configure.log
+          git -C build/_deps/juce-src rev-parse HEAD
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build 2>&1 | tee build.log
+          echo "warnings in build log: $(grep -c 'warning:' build.log || true)"
+      - name: T-JUCE8 (render comparison, link and symbol audit)
+        run: ctest --test-dir build -L juce8 -V 2>&1 | tee ctest-juce8.log; exit ${PIPESTATUS[0]}
+      - name: Full suite in the JUCE tree
+        run: ctest --test-dir build -LE juce8 --output-on-failure -j2 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-juce8-${{ matrix.compiler }}${{ matrix.sanitize && '-asan-ubsan' || '' }}
+          path: |
+            configure.log
+            build.log
+            ctest-juce8.log
+            ctest.log
           if-no-files-found: warn
 
   fuzz-smoke:

@@ -1,8 +1,36 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P6 implemented, awaiting the owner's review (approved P6 only)
+## Active state — P7 in progress (approved P7 only)
 
-**Read this section first.**
+**Read this section first.** It is replaced by the full P7 state when P7 is finished.
+
+- 2026-12-21: the owner **conditionally accepted P6** (final commit
+  `c3f730109eb6af5ba0617e70cbb1b55070c12dd0`, GitHub Actions push run 50750688326 and pull
+  request run 50750695966, all 12 jobs green) and authorized **P7 only**: JUCE 8.0.6
+  coexistence (T-JUCE8 on Linux: build, run and symbol audit; dependency and symbol
+  isolation; fit with DUB MACHINE's architecture). P8 and later are not approved. Never
+  merge, never force-push, never run macOS workflows, never touch DUB MACHINE.
+- **P6 condition:** T-DENORM passes only under the rule as recorded (median and 90th
+  percentile of the per-block minimum of three renders, changed twice after seeing results);
+  never claim strict compliance with the every-block wording.
+- **Outstanding P5 item:** `fuzz_preset` has 642,803 of the required 10,000,000 executions;
+  never mark it passed, never substitute `fuzz_preset_read`; procedure in
+  `docs/FUZZ_PRESET_COMPLETION.md`.
+- P7 work so far (checkpoint commits on the branch; nothing below is accepted yet):
+  - `-DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON` (Ninja) fetches JUCE 8.0.6 at `51a8a6d`
+    (`cmake/Juce8.cmake`) and builds `tests/juce8/` (`juce8_coexistence`: a test-only
+    `juce::AudioProcessor` driving `vcompat::EngineHost`); tests `juce8_selftest`,
+    `juce8_render` (`tests/juce8/juce8_tests.py`, bit-identical to compat-render),
+    `juce8_audit` (`tools/scripts/audit_juce8.py`).
+  - T-SHIM reference vectors from real JUCE 6.0.5 and 8.0.6 (`tests/juce_vectors/`,
+    generator `tests/juce8/shim_vectors.cpp`, 6.0.5 build `reference/juce605-vectors.cpp`);
+    the shim's `String::getIntValue`/`getDoubleValue` were corrected to match JUCE 6.0.5.
+  - T-NET runtime half: `tests/build/check_no_network.sh` (`net_unshare`); `scan_symbols.sh`
+    now also checks `ldd`.
+  - CI job `juce8` in `.github/workflows/linux.yml` (GCC, Clang, Clang ASan+UBSan).
+
+## Previous state — P6 implemented (conditionally accepted 2026-12-21)
+
 
 - 2026-12-21: the owner **conditionally accepted P5** (final commit
   `140134f7edf2f0320436d431c135ef7c7278f507`, all 12 GitHub Actions jobs green) and

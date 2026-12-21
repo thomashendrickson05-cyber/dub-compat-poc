@@ -131,7 +131,9 @@ set_tests_properties(preset_boundaries PROPERTIES LABELS preset TIMEOUT 180)
 add_executable(test_shim unit/test_shim.cpp)
 target_link_libraries(test_shim PRIVATE vcompat_upstream vcompat_test_config)
 target_compile_options(test_shim PRIVATE ${_test_warnings})
-add_test(NAME shim_unit COMMAND test_shim)
+add_test(NAME shim_unit COMMAND test_shim
+  --juce605-vectors ${CMAKE_CURRENT_SOURCE_DIR}/juce_vectors/juce605_shim_vectors.tsv
+  --juce806-vectors ${CMAKE_CURRENT_SOURCE_DIR}/juce_vectors/juce806_shim_vectors.tsv)
 add_test(NAME shim_no_file_access COMMAND ${PROJECT_SOURCE_DIR}/tests/build/check_shim_file_access.sh $<TARGET_FILE:test_shim>)
 set_tests_properties(shim_unit shim_no_file_access PROPERTIES LABELS unit)
 set_tests_properties(shim_no_file_access PROPERTIES SKIP_RETURN_CODE 77)
@@ -177,6 +179,10 @@ add_test(NAME no_shim_leak COMMAND test_no_shim_leak)
 add_test(NAME verify_upstream COMMAND ${PROJECT_SOURCE_DIR}/tools/scripts/verify_upstream.sh)
 add_test(NAME verify_upstream_negative COMMAND ${PROJECT_SOURCE_DIR}/tests/build/verifier_negative_test.sh)
 add_test(NAME symbol_scan COMMAND ${PROJECT_SOURCE_DIR}/tools/scripts/scan_symbols.sh ${PROJECT_BINARY_DIR})
+# T-NET runtime half (P7): compat-render without a network (unshare -rn); 77 = not run.
+add_test(NAME net_unshare COMMAND ${PROJECT_SOURCE_DIR}/tests/build/check_no_network.sh
+  $<TARGET_FILE:compat-render> ${CMAKE_CURRENT_SOURCE_DIR}/fixtures ${CMAKE_CURRENT_BINARY_DIR}/net_unshare)
+set_tests_properties(net_unshare PROPERTIES SKIP_RETURN_CODE 77 LABELS "p7")
 set_tests_properties(engine_link_smoke no_shim_leak verify_upstream verify_upstream_negative symbol_scan
                      PROPERTIES LABELS build)
 if(CMAKE_GENERATOR STREQUAL "Ninja")

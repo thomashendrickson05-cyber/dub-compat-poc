@@ -18,6 +18,11 @@ Usage: check_build_isolation.py BUILD_DIR
    upstream/shim/test targets gets compat/shim on its include path. (The
    compile-time half of this check is tests/build/no_shim_leak.cpp.)
 Exit status is non-zero on any failure.
+
+In a tree configured with -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON (milestone P7), the
+objects of the test-only target juce8_coexistence compile real JUCE 8.0.6 on purpose:
+checks 1 and 2 skip that target's objects (and say how many), check 4 still covers
+them (they must never see compat/shim), and tools/scripts/audit_juce8.py audits them.
 """
 import json
 import os
@@ -64,8 +69,11 @@ with open(os.path.join(BUILD, "compile_commands.json")) as f:
 seen = set()
 shim_users = set()
 include_flags = ("-I", "-isystem", "-iquote", "-idirafter")
+JUCE8_OBJECTS = "/tests/juce8/CMakeFiles/juce8_coexistence.dir/"
+juce8_skipped = 0
 for entry in commands:
     args = entry.get("arguments") or shlex.split(entry["command"])
+    is_juce8 = JUCE8_OBJECTS in "/" + entry.get("output", "")
     dirs = []
     i = 0
     while i < len(args):
@@ -81,8 +89,11 @@ for entry in commands:
     for d in dirs:
         if os.path.realpath(d) == os.path.realpath(os.path.dirname(SHIM)):
             shim_users.add(os.path.relpath(entry["file"], ROOT))
+        if is_juce8:
+            continue
         for bad in scan_dir(d, seen):
             fail(f"JUCE found on include path of {entry['file']}: {bad}")
+    juce8_skipped += is_juce8
 compiler = (commands[0].get("arguments") or shlex.split(commands[0]["command"]))[0]
 probe = subprocess.run([compiler, "-x", "c++", "-E", "-v", "-"], input="", capture_output=True, text=True)
 builtin, collecting = [], False
@@ -99,16 +110,21 @@ for d in builtin:
         fail(f"JUCE found in compiler built-in include directory: {bad}")
 print(f"[1] include paths: {len(commands)} compile commands, {len(seen)} directories scanned "
       f"(including {len(builtin)} built-in), no JUCE" if not failures else "[1] include paths: FAILED")
+if juce8_skipped:
+    print(f"    skipped {juce8_skipped} compile commands of the test-only juce8_coexistence target (audit_juce8.py)")
 
 # 2. actual header dependencies (Ninja deps log)
 deps = subprocess.run(["ninja", "-C", BUILD, "-t", "deps"], capture_output=True, text=True, check=True).stdout
 objects, headers, juceheaders = 0, set(), set()
+in_juce8, juce8_objects = False, 0
 for line in deps.splitlines():
     if line and not line.startswith(" "):
-        objects += 1
+        in_juce8 = JUCE8_OBJECTS in "/" + line
+        juce8_objects += in_juce8
+        objects += not in_juce8
         continue
     h = line.strip()
-    if not h:
+    if not h or in_juce8:
         continue
     p = os.path.realpath(os.path.join(BUILD, h))
     headers.add(p)
@@ -120,7 +136,8 @@ for p in juceheaders:
     if p != os.path.realpath(SHIM):
         fail(f"a JuceHeader.h other than the shim was included: {p}")
 print(f"[2] header deps: {objects} objects, {len(headers)} distinct headers; JuceHeader.h resolved to: "
-      + ", ".join(os.path.relpath(p, ROOT) for p in sorted(juceheaders)))
+      + ", ".join(os.path.relpath(p, ROOT) for p in sorted(juceheaders))
+      + (f"; skipped {juce8_objects} juce8_coexistence objects" if juce8_objects else ""))
 
 # 3. -ffast-math placement
 cmds = subprocess.run(["ninja", "-C", BUILD, "-t", "commands"], capture_output=True, text=True, check=True).stdout

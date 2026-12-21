@@ -8,9 +8,14 @@
 // (pure path holder), denormal control (MXCSR / FPCR), and the trimmed upstream
 // LoadSave version comparison running on top of the shim.
 //
-// Not covered here (by design, see docs/DESIGN.md "circular dependencies"):
-// decoding strings produced by real JUCE 8 Base64. The handoff generates those
-// with the T-JUCE8 executable, which belongs to milestone P7.
+// P7: with --juce605-vectors FILE --juce806-vectors FILE, every case in
+// tests/juce_vectors/ is run through the shim: Base64 both directions and
+// malformed input, the String/StringArray/File members upstream uses, and
+// MemoryOutputStream contents. The files were computed by real JUCE (one source,
+// tests/juce8/shim_vectors.cpp, compiled against JUCE 6.0.5 by the test-only REF-A tree
+// and against JUCE 8.0.6 by the T-JUCE8 executable, which checks its file again on every
+// JUCE build). The shim must equal JUCE 6.0.5 (Vital 1.0.6's version) on every case, and
+// may differ from JUCE 8.0.6 only where the two JUCE versions differ. This build needs no JUCE.
 // The "no file access" property of File is checked by tests/build/check_shim_file_access.sh
 // under strace, using this program's --file-probe mode.
 
@@ -20,8 +25,13 @@
 
 #include "../test_support.h"
 
+#include <algorithm>
 #include <cfloat>
+#include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <map>
+#include <sstream>
 #include <locale>
 #include <random>
 #include <string>
@@ -144,8 +154,11 @@ namespace {
     CHECK(String("   ").trim().isEmpty());
     CHECK(String("AbC-1").toLowerCase() == "abc-1");
     CHECK(String("  -12abc").getIntValue() == -12);
-    CHECK(String("+5").getIntValue() == 0);           // JUCE does not accept '+'
-    CHECK(String("4294967297").getIntValue() == 1);   // wraps like JUCE's unsigned accumulator
+    // JUCE's getIntValue is atoi (6.0.5 and 8.0.6), which accepts '+'. Until P7 this line
+    // expected 0; the real-JUCE reference vectors showed that was wrong (UB_REPORT F29).
+    CHECK(String("+5").getIntValue() == 5);
+    // Out of range: whatever the C library's atoi gives, as in JUCE (1 with glibc).
+    CHECK(String("4294967297").getIntValue() == std::atoi("4294967297"));
     CHECK(String("").getIntValue() == 0);
     CHECK(String(" 3.5e2x").getFloatValue() == 350.0f);
     CHECK(String("-0.25").getFloatValue() == -0.25f);
@@ -251,6 +264,212 @@ namespace {
     CHECK(LoadSave::getLicense(j).empty());
   }
 
+  // ------------------------------------------------ JUCE 6.0.5 and 8.0.6 reference vectors (P7)
+  std::string unhex(const std::string& h) {
+    if (h == "-") return {};
+    std::string out;
+    for (size_t i = 0; i + 1 < h.size(); i += 2)
+      out += static_cast<char>(std::strtol(h.substr(i, 2).c_str(), nullptr, 16));
+    return out;
+  }
+
+  std::string printable(const std::string& text) {
+    std::string out;
+    for (unsigned char c : text) {
+      if (c >= 0x20 && c < 0x7f) out += static_cast<char>(c);
+      else { char b[8]; std::snprintf(b, sizeof b, "\\x%02x", c); out += b; }
+    }
+    return out;
+  }
+
+  struct VectorCase {
+    std::string kind, key, input, got, want;
+    bool ok = false;
+  };
+
+  // Number of leading fields that identify a case (kind and inputs); the rest is JUCE's result.
+  size_t keyFields(const std::string& kind) {
+    static const std::map<std::string, size_t> counts = {
+      {"b64enc", 2}, {"b64dec", 2}, {"trim", 2}, {"lower", 2}, {"only", 3}, {"upfirst", 5}, {"uplast", 5},
+      {"fromfirst", 5}, {"fromlast", 5}, {"substr1", 3}, {"substr2", 4}, {"remove", 3}, {"charat", 3},
+      {"tokens", 3}, {"tokens3", 4}, {"int", 2}, {"float", 2}, {"fileext", 2}, {"filebase", 2}, {"mos", 2}};
+    const auto it = counts.find(kind);
+    return it == counts.end() ? 0 : it->second;
+  }
+
+  // Runs every case of a vector file through the shim.
+  std::vector<VectorCase> evaluateVectors(const std::string& path, std::string& header) {
+    std::vector<VectorCase> result;
+    std::ifstream in(path, std::ios::binary);
+    CHECK_MSG(in.good(), "cannot open " + path);
+    std::string line;
+    while (std::getline(in, line)) {
+      if (line.empty()) continue;
+      if (line[0] == '#') { if (header.empty()) header = line; continue; }
+      std::vector<std::string> f;
+      std::stringstream fields(line);
+      std::string field;
+      while (std::getline(fields, field, '\t')) f.push_back(field);
+      const std::string& kind = f[0];
+      bool ok = false;
+      std::string got, want;
+      auto str = [&](size_t i) { return String(unhex(f[i])); };
+      if (kind == "b64enc") {
+        const std::string bytes = unhex(f[1]);
+        got = Base64::toBase64(bytes.data(), bytes.size()).toStdString();
+        want = unhex(f[2]);
+        MemoryOutputStream back;
+        const bool decoded = Base64::convertFromBase64(back, String(want));
+        ok = got == want && decoded && back.getDataSize() == bytes.size() &&
+             std::memcmp(back.getData(), bytes.data(), bytes.size()) == 0;
+      }
+      else if (kind == "b64dec") {
+        MemoryOutputStream out;
+        const bool r = Base64::convertFromBase64(out, str(1));
+        got = std::string(r ? "1:" : "0:") + std::string(static_cast<const char*>(out.getData()), out.getDataSize());
+        want = f[2] + ":" + unhex(f[3]);
+        ok = got == want;
+      }
+      else if (kind == "trim") { got = str(1).trim().toStdString(); want = unhex(f[2]); ok = got == want; }
+      else if (kind == "lower") { got = str(1).toLowerCase().toStdString(); want = unhex(f[2]); ok = got == want; }
+      else if (kind == "only") { got = str(1).containsOnly(str(2)) ? "1" : "0"; want = f[3]; ok = got == want; }
+      else if (kind == "upfirst" || kind == "uplast" || kind == "fromfirst" || kind == "fromlast") {
+        const String s = str(1), sub = str(2);
+        const bool include = f[3] == "1", ignoreCase = f[4] == "1";
+        const String r = kind == "upfirst" ? s.upToFirstOccurrenceOf(sub, include, ignoreCase)
+                       : kind == "uplast" ? s.upToLastOccurrenceOf(sub, include, ignoreCase)
+                       : kind == "fromfirst" ? s.fromFirstOccurrenceOf(sub, include, ignoreCase)
+                       : s.fromLastOccurrenceOf(sub, include, ignoreCase);
+        got = r.toStdString();
+        want = unhex(f[5]);
+        ok = got == want;
+      }
+      else if (kind == "substr1") { got = str(1).substring(std::atoi(f[2].c_str())).toStdString(); want = unhex(f[3]); ok = got == want; }
+      else if (kind == "substr2") {
+        got = str(1).substring(std::atoi(f[2].c_str()), std::atoi(f[3].c_str())).toStdString();
+        want = unhex(f[4]);
+        ok = got == want;
+      }
+      else if (kind == "remove") { got = str(1).removeCharacters(str(2)).toStdString(); want = unhex(f[3]); ok = got == want; }
+      else if (kind == "charat") {
+        got = std::to_string(static_cast<long>(str(1)[std::atoi(f[2].c_str())]));
+        want = f[3];
+        ok = got == want;
+      }
+      else if (kind == "tokens" || kind == "tokens3") {
+        StringArray tokens;
+        const size_t first = kind == "tokens" ? 4 : 5;
+        const int added = kind == "tokens" ? tokens.addTokens(str(1), f[2] == "1") : tokens.addTokens(str(1), str(2), str(3));
+        got = std::to_string(added);
+        for (const auto& t : tokens) got += "|" + t.toStdString();
+        want = f[first - 1];
+        for (size_t i = first; i < f.size(); ++i) want += "|" + unhex(f[i]);
+        ok = got == want;
+      }
+      else if (kind == "int") { got = std::to_string(str(1).getIntValue()); want = f[2]; ok = got == want; }
+      else if (kind == "float") {
+        const float fv = str(1).getFloatValue();
+        const double dv = str(1).getDoubleValue();
+        uint32_t fb = 0;
+        uint64_t db = 0;
+        std::memcpy(&fb, &fv, sizeof fb);
+        std::memcpy(&db, &dv, sizeof db);
+        char b[64];
+        std::snprintf(b, sizeof b, "%08x %016llx", fb, static_cast<unsigned long long>(db));
+        got = b;
+        want = f[2] + " " + f[3];
+        ok = got == want;
+      }
+      else if (kind == "fileext") { got = File(str(1)).getFileExtension().toStdString(); want = unhex(f[2]); ok = got == want; }
+      else if (kind == "filebase") { got = File(str(1)).getFileNameWithoutExtension().toStdString(); want = unhex(f[2]); ok = got == want; }
+      else if (kind == "mos") {
+        MemoryOutputStream m;
+        std::stringstream chunks(f[1]);
+        std::string chunk;
+        while (std::getline(chunks, chunk, ',')) {
+          const std::string bytes = unhex(chunk);
+          m.write(bytes.data(), bytes.size());
+        }
+        got = std::to_string(m.getDataSize()) + ":" + std::string(static_cast<const char*>(m.getData()), m.getDataSize());
+        want = f[2] + ":" + unhex(f[3]);
+        ok = got == want;
+      }
+      else {
+        CHECK_MSG(false, "unknown vector kind " + kind);
+        continue;
+      }
+      VectorCase c;
+      c.kind = kind;
+      const size_t keys = std::min(keyFields(kind), f.size());
+      for (size_t i = 0; i < keys; ++i) c.key += (i ? "\t" : "") + f[i];
+      c.input = f.size() > 1 ? unhex(f[1]) : std::string();
+      c.got = got;
+      c.want = want;
+      c.ok = ok;
+      result.push_back(c);
+    }
+    return result;
+  }
+
+  // JUCE 6.0.5 is the version upstream Vital 1.0.6 was built with, so the shim must equal it
+  // on every case. JUCE 8.0.6 (DUB MACHINE's pin) is checked on the same inputs: a case may
+  // differ from the shim only where JUCE 6.0.5 and 8.0.6 themselves differ; those cases are
+  // listed, never hidden.
+  void testJuceVectors(const std::string& path605, const std::string& path806) {
+    std::string header605, header806;
+    const std::vector<VectorCase> v605 = evaluateVectors(path605, header605);
+    const std::vector<VectorCase> v806 = evaluateVectors(path806, header806);
+    std::printf("%s\n%s\n", header605.c_str(), header806.c_str());
+    CHECK_MSG(header605.find("JUCE v6.0.5") != std::string::npos, "first file is not JUCE 6.0.5 output");
+    CHECK_MSG(header806.find("JUCE v8.0.6") != std::string::npos, "second file is not JUCE 8.0.6 output");
+
+    std::map<std::string, const VectorCase*> byKey605;
+    std::map<std::string, int> cases, mismatches;
+    int shown = 0;
+    for (const auto& c : v605) {
+      CHECK_MSG(byKey605.emplace(c.key, &c).second, "duplicate JUCE 6.0.5 case " + printable(c.key));
+      ++cases[c.kind];
+      CHECK_MSG(c.ok, "JUCE 6.0.5 vector " + c.kind + " (" + printable(c.input) + "): shim '" + printable(c.got) +
+                          "', JUCE 6.0.5 '" + printable(c.want) + "'");
+      if (!c.ok) ++mismatches[c.kind];
+    }
+    int total605 = 0, bad605 = 0;
+    std::string summary;
+    for (const auto& c : cases) {
+      total605 += c.second;
+      bad605 += mismatches[c.first];
+      summary += " " + c.first + "=" + std::to_string(c.second) +
+                 (mismatches[c.first] ? "(" + std::to_string(mismatches[c.first]) + " differ)" : "");
+    }
+    std::printf("T-SHIM JUCE 6.0.5 vectors: %d cases, %d differ from the shim;%s\n", total605, bad605, summary.c_str());
+
+    int equal806 = 0, versionDiffs = 0, bad806 = 0;
+    size_t matched = 0;
+    for (const auto& c : v806) {
+      const auto it = byKey605.find(c.key);
+      CHECK_MSG(it != byKey605.end(), "JUCE 8.0.6 case missing from the JUCE 6.0.5 file: " + printable(c.key));
+      if (it == byKey605.end()) { ++bad806; continue; }
+      ++matched;
+      if (c.ok) { ++equal806; continue; }
+      const VectorCase& old = *it->second;
+      if (old.want != c.want && c.got == old.want) {
+        ++versionDiffs;
+        std::printf("JUCE 6.0.5 vs 8.0.6 difference, %s (%s): JUCE 6.0.5 and the shim '%s', JUCE 8.0.6 '%s'\n",
+                    c.kind.c_str(), printable(c.input).c_str(), printable(old.want).c_str(), printable(c.want).c_str());
+        continue;
+      }
+      ++bad806;
+      CHECK_MSG(false, "JUCE 8.0.6 vector " + c.kind + " (" + printable(c.input) + "): shim '" + printable(c.got) +
+                           "', JUCE 8.0.6 '" + printable(c.want) + "', JUCE 6.0.5 '" + printable(old.want) + "'");
+      if (shown++ > 25) break;
+    }
+    CHECK_MSG(matched == v605.size() && v806.size() == v605.size(), "the two vector files have different cases");
+    std::printf("T-SHIM JUCE 8.0.6 vectors: %zu cases, %d equal to the shim, %d JUCE 6.0.5 vs 8.0.6 differences "
+                "(shim follows 6.0.5), %d other differences\n",
+                v806.size(), equal806, versionDiffs, bad806);
+    CHECK_MSG(total605 > 3000, "vector file looks truncated");
+  }
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -261,11 +480,21 @@ int main(int argc, char** argv) {
     std::printf("file-probe done: tuning name '%s'\n", tuning.getName().c_str());
     return 0;
   }
+  std::string juce806Vectors;
+  std::string juce605Vectors;
+  if (argc == 5 && std::string(argv[1]) == "--juce605-vectors" && std::string(argv[3]) == "--juce806-vectors") {
+    juce605Vectors = argv[2];
+    juce806Vectors = argv[4];
+  } else if (argc != 1) {
+    std::printf("usage: test_shim [--juce605-vectors FILE --juce806-vectors FILE | --file-probe PATH]\n");
+    return 2;
+  }
   testBase64();
   testMemoryOutputStream();
   testString();
   testFile();
   testDenormals();
   testUpstreamVersionCompare();
+  if (!juce806Vectors.empty()) testJuceVectors(juce605Vectors, juce806Vectors);
   return TEST_SUMMARY("T-SHIM");
 }

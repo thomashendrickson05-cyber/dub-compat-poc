@@ -16,8 +16,15 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   commit `140134f`, CI green) and explicitly approved **P6 only** (deterministic
   playback, random seed control, preset round-trip export: T-DET, T-ROUNDTRIP,
   T-MULTI including its deterministic clause, T-DENORM on x86; see
-  `docs/P6_COMPLETION.md`). P0–P5 are preserved milestones. P7 and later are not
-  approved. Never merge the pull request.
+  `docs/P6_COMPLETION.md`). Later on 2026-12-21 the owner **conditionally accepted P6**
+  (final commit `c3f7301`, CI green) and explicitly approved **P7 only**: JUCE 8.0.6
+  coexistence (T-JUCE8 on Linux: build, run and symbol audit; dependency and symbol
+  isolation; fit with DUB MACHINE's architecture; see `docs/P7_COMPLETION.md`). P0–P6 are
+  preserved milestones. P8 and later are not approved. Never merge the pull request.
+- **P6 condition, keep stated:** T-DENORM passes only under the rule as recorded (median
+  and 90th percentile of the per-block minimum of three renders, changed twice after
+  seeing results); never claim strict compliance with the original every-block wording.
+  Local GCC, Clang and UBSan runs would fail that literal reading.
 - **Outstanding P5 item, never to be marked passed without a real run:** T-FUZZ
   `fuzz_preset` has 642,803 of the required 10,000,000 executions. The loader-only
   `fuzz_preset_read` count must not be substituted for it. The procedure to finish it on
@@ -130,9 +137,10 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Current P6 state and next steps, the outstanding P5 fuzz item, accepted P3/P4 and conditionally accepted P5 baselines, historical handoff and restrictions |
+| `HANDOFF.md` | Current P7 state and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
 | `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist (sanitizers, T-MULTI, fuzzing) |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding 10M `fuzz_preset` count on a dedicated machine |
 | `docs/P6_COMPLETION.md` | P6 requirement-to-evidence checklist (determinism, seed control, round trip, denormals) |
+| `docs/P7_COMPLETION.md` | P7 requirement-to-evidence checklist (JUCE 8.0.6 coexistence, symbol isolation) |
 | `reference/README.md` | REF-A test-only reference renderer: provenance, build, scope limit |

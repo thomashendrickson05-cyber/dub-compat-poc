@@ -34,8 +34,16 @@
 // adapted JUCE material. See THIRD_PARTY_LICENSES.md and compat/shim/NOTICE-JUCE-ISC.txt.
 #include "JuceHeader.h"
 
+#include <clocale>
+#include <cstdlib>
+#include <limits>
 #include <locale>
 #include <sstream>
+#if defined(__APPLE__)
+#include <xlocale.h>
+#elif !defined(_WIN32)
+#include <locale.h>
+#endif
 
 #if defined(__SSE__) || defined(__x86_64__) || defined(_M_X64) || defined(_M_AMD64)
 #include <xmmintrin.h>
@@ -86,67 +94,124 @@ namespace vcompat_shim {
   }
 
   int String::getIntValue() const noexcept {
-    // Adapted from JUCE 6.0.5 CharacterFunctions::getIntValue: skip whitespace, optional '-', then digits.
-    // Accumulates in unsigned arithmetic (wraps like JUCE); '+' is not accepted.
-    size_t i = 0;
-    while (i < text_.size() && isWhitespace(text_[i]))
-      ++i;
-    bool negative = i < text_.size() && text_[i] == '-';
-    if (negative)
-      ++i;
-    unsigned int value = 0;
-    for (; i < text_.size() && text_[i] >= '0' && text_[i] <= '9'; ++i)
-      value = value * 10u + static_cast<unsigned int>(text_[i] - '0');
-    if (negative)
-      value = 0u - value;
-    int result;
-    std::memcpy(&result, &value, sizeof(result));
-    return result;
+    // JUCE 6.0.5 String::getIntValue is CharPointer_UTF8::getIntValue32, which is
+    // atoi(data) (juce_CharPointer_UTF8.h); JUCE 8.0.6 is the same. atoi is undefined in
+    // standard C when the value does not fit in an int, so this uses what glibc and Apple's
+    // libc define atoi as, (int) strtol(text, nullptr, 10); with Windows' 32-bit long,
+    // strtol saturates to INT_MAX/INT_MIN, which is what the Microsoft atoi returns. Before
+    // P7 this was a hand-written loop that rejected a leading '+'; the real-JUCE reference
+    // vectors found the difference (docs/UB_REPORT.md F29).
+    return static_cast<int>(std::strtol(text_.c_str(), nullptr, 10));
   }
 
   double String::getDoubleValue() const {
-    // Adapted from JUCE 6.0.5 CharacterFunctions::readDoubleValue: skip whitespace, optional sign, "nan"/"inf",
-    // then the longest [digits][.digits][(e|E)[sign]digits] prefix parsed in the C
-    // locale (JUCE uses strtold_l with the "C" locale). No digits gives 0.
+    // Adapted from JUCE 6.0.5 CharacterFunctions::readDoubleValue (juce_CharacterFunctions.h),
+    // the non-MinGW branch, which Vital 1.0.6 used on every platform it shipped for: skip
+    // whitespace; copy an optional '-'; "nan"/"inf" (any case) give quiet NaN and +infinity
+    // (JUCE 6.0.5 returns +infinity for "-inf" too); copy at most 18 significant digits,
+    // dropping leading zeros before the decimal point and counting further integer digits
+    // as extra exponent; then an exponent, only if a significant digit was seen, with a
+    // magnitude above 308 giving NaN; finally strtod in the "C" locale. The buffer, the
+    // exponent writer and the platform calls follow JUCE. Difference from JUCE: the
+    // exponent accumulator saturates instead of overflowing int (undefined behaviour in
+    // JUCE); every saturated value is far above 308, so the result is still NaN, or the
+    // same strtod input on the extra-exponent path.
+    constexpr int maxSignificantDigits = 17 + 1;  // an additional digit for rounding
+    constexpr int saturation = 100000000;
+    std::string buffer;
     size_t i = 0;
     const size_t n = text_.size();
-    while (i < n && isWhitespace(text_[i]))
+    auto at = [&](size_t k) -> char { return k < n ? text_[k] : '\0'; };
+    auto isDigit = [](char c) { return c >= '0' && c <= '9'; };
+    while (isWhitespace(at(i)))
       ++i;
-    std::string number;
-    if (i < n && (text_[i] == '-' || text_[i] == '+')) {
-      if (text_[i] == '-')
-        number += '-';
-      ++i;
+    char c = at(i);
+    if (c == '-' || c == '+') {
+      if (c == '-')
+        buffer += '-';
+      c = at(++i);
     }
-    auto lowerAt = [&](size_t k) { return k < n ? asciiLower(text_[k]) : '\0'; };
-    if (lowerAt(i) == 'n' && lowerAt(i + 1) == 'a' && lowerAt(i + 2) == 'n')
+    if ((c == 'n' || c == 'N') && (at(i + 1) == 'a' || at(i + 1) == 'A') && (at(i + 2) == 'n' || at(i + 2) == 'N'))
       return std::numeric_limits<double>::quiet_NaN();
-    if (lowerAt(i) == 'i' && lowerAt(i + 1) == 'n' && lowerAt(i + 2) == 'f')
-      return number == "-" ? -std::numeric_limits<double>::infinity() : std::numeric_limits<double>::infinity();
+    if ((c == 'i' || c == 'I') && (at(i + 1) == 'n' || at(i + 1) == 'N') && (at(i + 2) == 'f' || at(i + 2) == 'F'))
+      return std::numeric_limits<double>::infinity();
 
-    bool digits = false;
-    while (i < n && text_[i] >= '0' && text_[i] <= '9') { number += text_[i++]; digits = true; }
-    if (i < n && text_[i] == '.') {
-      number += text_[i++];
-      while (i < n && text_[i] >= '0' && text_[i] <= '9') { number += text_[i++]; digits = true; }
+    int numSigFigs = 0;
+    bool decimalPointFound = false;
+    int extraExponent = 0;
+    for (;;) {
+      if (isDigit(at(i))) {
+        const int digit = at(i++) - '0';
+        if (decimalPointFound) {
+          if (numSigFigs >= maxSignificantDigits)
+            continue;
+        } else {
+          if (numSigFigs >= maxSignificantDigits) {
+            if (extraExponent < saturation)
+              ++extraExponent;
+            continue;
+          }
+          if (numSigFigs == 0 && digit == 0)
+            continue;
+        }
+        buffer += static_cast<char>('0' + digit);
+        numSigFigs++;
+      } else if (!decimalPointFound && at(i) == '.') {
+        ++i;
+        buffer += '.';
+        decimalPointFound = true;
+      } else {
+        break;
+      }
     }
-    if (!digits)
-      return 0.0;
-    if (i < n && (text_[i] == 'e' || text_[i] == 'E')) {
-      size_t k = i + 1;
-      std::string exponent = "e";
-      if (k < n && (text_[k] == '-' || text_[k] == '+'))
-        exponent += text_[k++];
-      bool exponentDigits = false;
-      while (k < n && text_[k] >= '0' && text_[k] <= '9') { exponent += text_[k++]; exponentDigits = true; }
-      if (exponentDigits)
-        number += exponent;
+
+    // JUCE writes the hundreds digit as exponent / 100 even when it exceeds 9 (a character
+    // after '9', where strtod stops); kept as is.
+    auto writeExponentDigits = [&buffer](int exponent) {
+      int exponentDivisor = 100;
+      while (exponentDivisor > 1) {
+        const int digit = exponent / exponentDivisor;
+        buffer += static_cast<char>('0' + digit);
+        exponent -= digit * exponentDivisor;
+        exponentDivisor /= 10;
+      }
+      buffer += static_cast<char>('0' + exponent);
+    };
+
+    c = at(i);
+    if ((c == 'e' || c == 'E') && numSigFigs > 0) {
+      buffer += 'e';
+      bool parsedExponentIsPositive = true;
+      c = at(++i);
+      if (c == '-' || c == '+') {
+        parsedExponentIsPositive = c == '+';
+        ++i;
+      }
+      int exponent = 0;
+      while (isDigit(at(i))) {
+        const int digit = at(i++) - '0';
+        if ((digit != 0 || exponent != 0) && exponent < saturation)
+          exponent = exponent * 10 + digit;
+      }
+      exponent = extraExponent + (parsedExponentIsPositive ? exponent : -exponent);
+      if (exponent < 0)
+        buffer += '-';
+      exponent = std::abs(exponent);
+      if (exponent > std::numeric_limits<double>::max_exponent10)
+        return std::numeric_limits<double>::quiet_NaN();
+      writeExponentDigits(exponent);
+    } else if (extraExponent > 0) {
+      buffer += 'e';
+      writeExponentDigits(extraExponent);
     }
-    std::istringstream stream(number);
-    stream.imbue(std::locale::classic());
-    double value = 0.0;
-    stream >> value;
-    return stream.fail() ? 0.0 : value;
+
+#if defined(_WIN32)
+    static _locale_t locale = _create_locale(LC_ALL, "C");
+    return _strtod_l(buffer.c_str(), nullptr, locale);
+#else
+    static locale_t locale = newlocale(LC_ALL_MASK, "C", nullptr);
+    return strtod_l(buffer.c_str(), nullptr, locale);
+#endif
   }
 
   bool String::containsOnly(const String& chars) const noexcept {

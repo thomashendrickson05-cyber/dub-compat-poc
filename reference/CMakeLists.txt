@@ -46,3 +46,16 @@ target_compile_definitions(ref-render PRIVATE HEADLESS=1 NO_AUTH=1 JUCE_STANDALO
 target_compile_options(ref-render PRIVATE -msse2 -ffast-math -O3 -ftree-vectorize -ftree-slp-vectorize
   -funroll-loops -Wno-deprecated-declarations)
 target_link_libraries(ref-render PRIVATE Threads::Threads ${CMAKE_DL_LIBS} rt)
+
+# T-SHIM reference vectors from JUCE 6.0.5 (milestone P7): the same generator the T-JUCE8
+# executable runs against JUCE 8.0.6 (tests/juce8/shim_vectors.cpp), compiled here against
+# the JUCE 6.0.5 bundled with upstream Vital, juce_core only. Test-only, like ref-render.
+#   juce605-vectors tests/juce_vectors/juce605_shim_vectors.tsv
+add_executable(juce605-vectors
+  juce605-vectors.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/../tests/juce8/shim_vectors.cpp
+  ${CFG}/include_juce_core.cpp)
+target_include_directories(juce605-vectors PRIVATE ${CFG} ${V}/third_party/JUCE/modules)
+target_compile_definitions(juce605-vectors PRIVATE JUCE_APP_CONFIG_HEADER="AppConfig.h"
+  JUCE_STANDALONE_APPLICATION=1 NDEBUG=1 LINUX=1)
+target_link_libraries(juce605-vectors PRIVATE Threads::Threads ${CMAKE_DL_LIBS} rt)
