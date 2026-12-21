@@ -30,7 +30,7 @@ The commit is in the newest `PROGRESS.md` entry.
 | UB_REPORT lists every finding | **pass**: F1–F24 with an index table of status | `docs/UB_REPORT.md` |
 | T-FUZZ `fuzz_base64_lfo` ≥ 10,000,000 executions, no crash | **pass**: 10,000,000 in 548 s | `fuzz_base64_lfo-10M.log` |
 | T-FUZZ `fuzz_preset` ≥ 10,000,000 executions, no crash | **not met**: **642,803** executions (6.4 %), 0 crashes, 0 timeouts, 0 out-of-memory | `fuzz_preset-run1.log`; see "What remains" |
-| Supplementary `fuzz_preset_read` (loader gate only) | in progress at this commit; final count in the newest `PROGRESS.md` entry | `fuzz_preset_read.log` |
+| Supplementary `fuzz_preset_read` (loader gate only) | **supplementary, not a substitute for `fuzz_preset`**: 10,129,556 executions in two runs summed exactly as libFuzzer printed them (6,804,819 in 7,185 s on 3 workers, the run then reached the session's 2-hour job limit; 3,324,737 in 2,789 s on 4 workers, `exit=0`), 0 crashes, timeouts or OOMs | `fuzz_preset_read-run1.log`, `fuzz_preset_read-run2.log` |
 | Corpus committed | **pass**, with a stated size limit (see the T-FUZZ section) | `tests/fuzz/corpus/` |
 
 ## T-ASAN: full suite under `-fsanitize=address,undefined`, upstream code included
@@ -88,8 +88,8 @@ independence (P6) and is **not claimed**.
 | `fuzz_preset`: bytes → `readPreset` → validate → upgrade → build → render 256 samples, under ASan+UBSan, seeded with all fixtures | `tests/fuzz/fuzz_preset.cpp`; `-DVCOMPAT_BUILD_FUZZERS=ON` instruments every target for coverage; seeds: `tests/fuzz/corpus/fuzz_preset` plus `tests/fixtures` (24 valid and 82 malformed) | **not met (count)**: 642,803 executions, 4 workers, 6,933 s; 0 crashes, timeouts or OOMs; coverage 45,716 edges |
 | `fuzz_base64_lfo`: Base64 and LFO paths | `tests/fuzz/fuzz_base64_lfo.cpp`. The strict decoder is checked against `base64DecodedSize` and against the JUCE-derived decoder upstream uses, and any disagreement aborts. The input is also spliced in as `/settings/lfos/0` → validation → upstream `LineGenerator` load and render | **pass**: 10,000,000 executions, 548 s, no crash |
 | ≥ 10,000,000 executions per target | — | `fuzz_base64_lfo` yes; `fuzz_preset` no (see "What remains") |
-| Any crash fixed and added as a regression test | `tests/fuzz/regressions/<target>/` replayed by `fuzz_replay_*` | No crash occurred; the directories are empty and ready |
-| Corpus committed | `tests/fuzz/corpus/fuzz_base64_lfo` (1,205 inputs, merged after 10M executions); `tests/fuzz/corpus/fuzz_preset`: the merged corpus has 983 inputs (25+ MB), of which the **695 inputs ≤ 32 KiB** (4.0 MB) are committed. The 288 larger inputs are mutations of the full-size fixtures, which are themselves replayed. | done, with this stated limit |
+| Any crash fixed and added as a regression test | `tests/fuzz/regressions/<target>/` replayed by `fuzz_replay_*` | No crash occurred; each directory holds only a README (git does not track empty directories; their absence failed CI on `e6737e0`, fixed in `1644fe4`) |
+| Corpus committed | `tests/fuzz/corpus/fuzz_base64_lfo` (1,205 inputs, merged after 10M executions); `tests/fuzz/corpus/fuzz_preset`: the merged corpus has 983 inputs (25+ MB), of which the **695 inputs ≤ 32 KiB** (4.0 MB) are committed. The 288 larger inputs are mutations of the full-size fixtures, which are themselves replayed. `tests/fuzz/corpus/fuzz_preset_read`: 979 inputs (4.6 MB), merged with an 8 KiB length cap after 10.1M executions; the cap keeps 9,727 of the 9,964 coverage edges the uncapped merge (1,318 inputs, 12 MB) reached. | done, with these stated limits |
 | Corpus replay in every build | `fuzz_replay_preset` (corpus + fixtures), `fuzz_replay_preset_read`, `fuzz_replay_base64_lfo` | pass in GCC, Clang, ASan+UBSan, UBSan and TSan suites |
 | Non-finite audio from accepted presets | counted, not a crash: 0 in the whole 983-input merged corpus (534 accepted and built) | replay output in `PROGRESS.md` |
 | Fuzz smoke run in CI | `.github/workflows/linux.yml` job `fuzz-smoke` (200,000 `fuzz_base64_lfo` executions, 5 minutes of `fuzz_preset`) | see CI result in `PROGRESS.md` |
@@ -118,7 +118,26 @@ Two things this does **not** change:
   `vm.mmap_rnd_bits` for the Ubuntu 24.04 kernel);
 - `fuzz-smoke`.
 
-No macOS workflow exists or was triggered. Results: newest `PROGRESS.md` entry.
+No macOS workflow exists or was triggered.
+
+**Results on `1644fe4cb6849e858357ce9b0f619570d0a288e0`** (push run
+[50715230073](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50715230073),
+pull-request run
+[50715236995](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50715236995)):
+all 12 jobs succeeded.
+
+| Job | Push run | Pull-request run |
+|---|---|---|
+| gcc | 40/40 | 40/40 |
+| clang | 40/40 | 40/40 |
+| asan-ubsan (T-ASAN) | 40/40 | 40/40 |
+| ubsan-blocking (T-UBSAN) | 40/40 | 40/40 |
+| tsan (T-TSAN) | 40/40 (`host_alloc` skipped) | 40/40 (`host_alloc` skipped) |
+| fuzz smoke | `fuzz_base64_lfo` 200,000 runs; `fuzz_preset` 806 runs | same counts |
+
+The previous commit `e6737e0` failed CI in every test job, on the same three tests
+only (`fuzz_replay_*`: `replay: not found: tests/fuzz/regressions/<target>`), because
+git does not store the empty regression directories. `1644fe4` adds a README to each.
 
 ## Carried forward (not P5 defects)
 

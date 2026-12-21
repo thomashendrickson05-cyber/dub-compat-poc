@@ -380,7 +380,9 @@ Status and evidence per criterion: `docs/P5_COMPLETION.md`; raw logs: `docs/evid
     non-finite renders.
   - **Below the 10,000,000 required** because every accepted input builds a fresh engine
     (~0.27 s under ASan); see `docs/P5_COMPLETION.md` "What remains".
-- **`fuzz_preset_read` (supplementary, loader gate only):** see `docs/P5_COMPLETION.md`.
+- **`fuzz_preset_read` (supplementary, loader gate only):** 10,129,556 executions in two
+  runs (6,804,819 + 3,324,737, summed from libFuzzer's own output), 0 crashes, timeouts
+  or out-of-memory events. It does not substitute for the `fuzz_preset` count.
 - **No crash was found**, so `tests/fuzz/regressions/` holds no reproducers yet.
 
 ## Index: every finding and its status (end of P5)

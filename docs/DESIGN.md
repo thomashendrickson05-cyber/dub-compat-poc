@@ -1,9 +1,10 @@
-# Design notes: milestones P0-P4
+# Design notes: milestones P0-P5
 
-Status: P0–P3 are implemented and accepted. P4 only is now authorized; its
-recovery audit is in progress and its full original specification is missing.
-No P4 host or renderer has been implemented. See section 11 and
-`P4_COMPLETION.md`; older milestone assignments below are historical.
+Status: P0–P4 are implemented and accepted by the owner (P4 at `1fa77c0`). P5
+(sanitizers, multi-instance stress, fuzzing) is implemented and awaits the owner's
+review; see section 13 and `P5_COMPLETION.md`. P6 and later are not approved. The P4
+design is in section 11 and `P4_COMPLETION.md`; older milestone assignments below are
+historical.
 Everything marked "measured" below was run on 2026-12-19 in an Ubuntu 24.04 x86-64
 container with GCC 13.3.0, Clang 18.1.3, CMake 3.28.3 and Ninja 1.11.1; the logs are in
 `docs/evidence/`. Nothing here was run on macOS or ARM64.

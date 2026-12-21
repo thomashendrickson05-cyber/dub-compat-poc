@@ -11,6 +11,12 @@
   never merge, never force-push, never run macOS workflows, never touch DUB MACHINE,
   no GUI, no networking, no private or third-party presets.
 - P5 status and evidence: `docs/P5_COMPLETION.md` and the newest `PROGRESS.md` entry.
+- Last code/CI-verified commit: `1644fe4cb6849e858357ce9b0f619570d0a288e0`, all 12
+  GitHub Actions jobs green (gcc, clang, asan-ubsan, ubsan-blocking, tsan: 40/40 each;
+  fuzz smoke). Later commits on the branch are documentation and corpus only; check
+  their CI through the REST API (`gh api repos/<owner>/<repo>/actions/runs?head_sha=...`).
+- T-FUZZ: `fuzz_base64_lfo` 10,000,000 executions (met); `fuzz_preset` 642,803 (NOT
+  met); supplementary `fuzz_preset_read` 10,129,556 (does not substitute).
 - The private specification must never be committed. If you do not have it, ask the
   owner; do not invent pass rules. What P4/P5 need is paraphrased in
   `docs/P4_AUDIT.md`, `docs/P4_COMPLETION.md`, `docs/P5_COMPLETION.md` and `docs/DESIGN.md`.

@@ -50,7 +50,35 @@ wavetable states (fast-math code generation, F18). Informational implicit-conver
 
 The `fuzz_preset` target builds a fresh engine for each accepted input (~0.27 s under
 ASan). About 9.36M executions, about 28 h on 4 cores, remain (`docs/P5_COMPLETION.md`).
-The supplementary `fuzz_preset_read` (loader gate only) result follows below when done.
+Supplementary `fuzz_preset_read` (bytes → `readPreset` only; does not substitute for
+`fuzz_preset`). The first run reached the session's 2-hour job limit; the second ran from
+its corpus. Counts summed exactly as printed:
+
+    run 1 (fork=3): #6804819: cov: 27891 ft: 24002 corp: 1917 exec/s: 234 oom/timeout/crash: 0/0/0 time: 7185s
+    run 2 (fork=4): #3324737: cov: 28688 ft: 22956 corp: 1741 exec/s: 202 oom/timeout/crash: 0/0/0 time: 2788s
+                    INFO: fuzzed for 3324737 iterations, wrapping up soon / exit=0
+    total: 10,129,556 executions, 0 crashes, 0 timeouts, 0 OOMs
+    merged corpus (8 KiB cap): 979 inputs, 4.6 MB -> replay: 979 inputs, no crash (accepted 175)
+
+Logs: `docs/evidence/p5/fuzz_preset_read-run{1,2}.log` (libFuzzer `NEW_FUNC` lines
+removed with `grep -v NEW_FUNC`; nothing else changed).
+
+### CI
+
+- `e6737e0` (push run 50713807718, pull-request run 50713812853): **failed**. In every
+  test job only `fuzz_replay_preset`, `fuzz_replay_preset_read` and
+  `fuzz_replay_base64_lfo` failed (`replay: not found: .../tests/fuzz/regressions/<target>`);
+  37/40 passed. Cause: git does not store empty directories. The fuzz-smoke job passed.
+- Fix `1644fe4`: a README in each regressions directory (replayed as a harmless input).
+- `1644fe4cb6849e858357ce9b0f619570d0a288e0`: push run 50715230073 and pull-request run
+  50715236995, **all 12 jobs success**:
+
+      gcc            100% tests passed, 0 tests failed out of 40   (166.0 s / 216.3 s)
+      clang          100% tests passed, 0 tests failed out of 40   (172.4 s / 154.1 s)
+      asan-ubsan     100% tests passed, 0 tests failed out of 40   (413.7 s / 319.7 s)
+      ubsan-blocking 100% tests passed, 0 tests failed out of 40   (168.1 s / 168.3 s)
+      tsan           100% tests passed, 0 tests failed out of 40   (835.0 s / 508.2 s), host_alloc Skipped
+      fuzz smoke     fuzz_base64_lfo: Done 200000 runs; fuzz_preset: Done 806 runs (both runs)
 
 ### Fixes and changes
 
