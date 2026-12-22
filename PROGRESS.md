@@ -26,9 +26,8 @@ is private). Results that concern this engine:
 DUB MACHINE's first manual macOS ARM64 run (its commit `c7c8307`) built this engine and repeated
 the combined-link check with the same result (1 shared name, standard library, 0 other; none of
 the 20 classes defined by DUB MACHINE), and 0 audio-thread allocations through the plug-in for
-every valid fixture. Its bit-identity test failed because of a plug-in parameter range in DUB
-MACHINE's own code (a default that a fused multiply-add on ARM64 made differ from exactly
-0 dB), not because of this engine; that was fixed there. The plug-in's export audit and `auval`
+every valid fixture. Its bit-identity test failed because of an issue in DUB MACHINE's own
+plug-in code, not in this engine; that was fixed there. The plug-in's export audit and `auval`
 have not run yet; a second macOS run needs the owner's approval.
 
 No code, test, golden, threshold or workflow of this repository changed; every open item of
