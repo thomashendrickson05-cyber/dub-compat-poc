@@ -363,7 +363,9 @@ def main():
                     hidden += 1
             continue
         for line in sh(["readelf", "-sW", lib]).stdout.splitlines():
-            p = line.split()
+            # Drop bracketed st_other annotations such as "[VARIANT_PCS]" (AArch64 vector-call
+            # functions, e.g. libmvec's _ZGVnN4v_sinf), which add a column (P9).
+            p = [t for t in line.split() if not (t.startswith("[") and t.endswith("]"))]
             if len(p) >= 8 and p[4] in ("GLOBAL", "WEAK") and p[6] != "UND":
                 if p[5] == "DEFAULT":
                     visible_default.append(p[7])
