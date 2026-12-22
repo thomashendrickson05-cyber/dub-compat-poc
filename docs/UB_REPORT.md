@@ -568,7 +568,134 @@ symbols made local), which needs the public API marked with default visibility f
   every linked input of a link edge outside `tests/juce8` is checked for JUCE objects,
   which makes the check stricter than before, not weaker.
 
-## Index: every finding and its status (end of P7)
+## F34. Seed history differs between fresh processes of different programs (P8)
+
+Upstream draws random oscillator phases and random-LFO seeds from one process-wide counter
+(`RandomValues`, upstream `utilities/synth_constants`/`random_lfo`). Its value when the
+playing engine is built depends on everything the process constructed first:
+
+- compat-render: the control catalog (`src/core/engine/catalog.cpp:17`) builds one
+  `vital::SoundEngine` before the playing engine, so a fresh compat-render plays at
+  seed 11 (checked: a fresh render equals `--deterministic --seed-base 11`, all samples).
+- REF-A: `RandomValues` is created lazily inside engine construction; a fresh REF-A
+  equals none of our seed bases 0 to 400, and differs from its own `--seed-base 0`.
+- REF-B: a fresh `sloppy-render` equals our `--seed-base 2` (residual 2 LSB of 24 bits;
+  next best seed: 0.646).
+
+22 of the 173 fixtures are seed-sensitive (REF-A's fresh render differs from its
+deterministic one). For all 22, the deterministic rows are bit-identical to REF-A (same
+seed base in both programs). Their fresh-process rows (44) fail the null test and are
+reported as failed, explained by this finding. This is the process-history effect already
+documented in P6 (deterministic mode), not a DSP difference; it also means a retail Vital
+render of a seed-sensitive preset can never be matched sample for sample, only by
+spectral metrics.
+
+## F35. Out-of-range values: upstream crashes, our loader clamps (P8)
+
+The P3 `normalize` fixture is deliberately out of range: `oversampling` 30,
+`osc_1_unison_voices` 2.3, `osc_1_level` -1.
+
+- Upstream crashes on it: REF-A (SIGSEGV, exit -11) and REF-B (SIGSEGV, after warning that
+  oversampling was set to 2x). Oversampling 30 alone crashes both; the other two values
+  alone do not. REF-A's dump shows an oversampling factor of 2^30.
+- Our loader clamps oversampling to 3 and the level to 0, and snaps unison 2.3 to 2
+  (`control.clamped`, `control.indexed_snapped`). The dumps differ in exactly these
+  controls and the derived oversampling factor.
+- Single-value checks: our snap of unison 2.3 to 2 is bit-identical to REF-A. Level -1
+  (upstream, which does not crash on it alone) versus our clamp to 0: both produce only a
+  decaying start transient (ours peak -10.96 dBFS, REF-A -13.29 dBFS) and are silent after
+  about 0.1 s.
+
+No reference output exists for this fixture; it is the one tier-1 fixture whose REF-A
+threshold is **not met**. The clamp is deliberate (P3) and keeps the engine from
+crashing.
+
+## F36. Formant filter "vocal tract" style is a silent stub in public 1.0.6 (P8)
+
+Filter model 5 style 2 is an empty stub in the public 1.0.6 source and outputs silence.
+Our engine and REF-A output silence bit-identically, and our loader warns
+`feature.formant_vocal_tract_stub`. REF-B substitutes the AOIE style (comment in
+`sloppy_engine.cpp`: the style is an empty stub in the public source and Vital 1.6.4 makes
+sound with it); its render is sample-identical to its own style-0 render. The REF-B
+comparisons and the T-DSP filter row fail for this fixture and stay failed: the feature
+is unsupported (tier 3 in practice), reported at import.
+
+## F37. The Formant model ignores the cutoff control (P8)
+
+`FormantFilter::setupFilter` takes each formant's cutoff from its formant table (x/y,
+blend, transpose) and never reads `filter_state.midi_cutoff`. A cutoff LFO therefore
+cannot move the spectrum: the T-DSP "cutoff moves" row fails for `filter_sweep_m5`
+(centroid max/min 1.0003, rule > 1.5). REF-A is bit-identical and REF-B within every
+threshold, so this is upstream behaviour, recorded as a failed row with this explanation.
+
+## F38. Harness bug: T-LOAD dumps compared across FFT backends (P8, ours, fixed)
+
+The first full run compared REF-A's state dump with the dump of the default build
+(`kiss_fixed`). Wavetable frames made through the FFT (Audio File sources and
+frequency-domain modifiers) differ between FFT backends, so 5 fixtures differed. The
+decisive comparison now uses the `kiss_upstream` build (REF-A's backend): 0 differences
+for all 5. The default-build comparison is kept as information and names the differing
+paths (all wavetable data).
+
+## F39. Method decisions made after seeing results (P8)
+
+Both were made after the first runs and are recorded in `docs/PARITY_REPORT.md`:
+
+1. **REF-B output stage.** REF-B writes 24-bit PCM through JUCE 6.0.5, which clips at
+   ±1.0 and truncates to 24 bits; our float output keeps upstream's ±2.1 range. 94 of the
+   342 judged renders go above full scale. Compared raw, 6 of them fail a REF-B threshold
+   (chords of `filter_m3_s4`, `fx_eq`, `mod_lfo_rate`, `mod_matrix`, `osc_three_unison`,
+   `sample_osc`; raw spectral convergence up to 0.323, ΔLUFS up to 1.94) and the raw null
+   residual peaks of the clipped renders range from −61.0 to +0.8 dBFS (unclipped: at most
+   −74.6 dBFS); no render that stays within full scale fails
+   raw. The REF-B metrics are now computed after applying
+   REF-B's exact output stage to our render (`compare.refb_writer`: clip, `roundToInt` of
+   x·(2^31−1), arithmetic shift by 8). Raw metrics stay in the JSON. No threshold changed.
+2. **REF-B seed base 2.** Random fixtures failed against REF-B because of F34. Our renders
+   for REF-B use `--deterministic --seed-base 2`, the seed state a fresh REF-B has.
+
+## F40. P3 tier-2/3 fixtures cannot reveal unison renumbering (P8)
+
+The P3 `version_1_5`, `version_1_6` and `tier_3` fixtures have one unison voice, so the
+stack-style conversion of the 1.x layer is inaudible and they render like `init`. P8 adds
+14 newer-version fixtures: every 1.5-era stack style 0–12 with four voices, and a complex
+1.6.0 preset. All pass the REF-B thresholds (residual ≤ −126 dBFS). REF-B applies the same
+SLOPPY conversion rules, so this confirms that our conversion matches SLOPPY's, not that
+it matches retail Vital 1.5/1.6 (still unverified; `version.provisional_rules`).
+
+## F41. Open question Q1 measured: upstream's KISS branch changes Inharmonic Stretch (P8)
+
+P2 recorded (DESIGN §8, PROGRESS Q1) that upstream's KISS inverse FFT reads the unused
+upper half of its buffer (`data[N+2..2N)`), which the vDSP branch, `juce_dsp` and our
+`kiss_fixed` never read; Q1 named one site that leaves that range stale
+(`wave_frame.cpp` `toTimeDomain`) and asked for a measurement. P8 measured the whole
+effect on every fixture (our `kiss_fixed` default build against our `kiss_upstream` build,
+which is bit-identical to REF-A) and found a second, larger site. The per-fixture numbers
+below are the combined effect of the KISS branch (upper-half reads and its Nyquist
+handling); they are not split by site.
+
+- **Spectral morph "Inharmonic Stretch" (type 4, `osc_morph_4`): large difference.**
+  `inharmonicScaleMorph` (`spectral_morph.h`) stores its shifted-index table at
+  `dest + 2 + kMaxPolyIndex`, that is from float 2052 after the transform input, inside the
+  range upstream KISS reads back. Upstream's KISS branch therefore adds the index table to
+  the spectrum: its chord is 19.9 LU louder than `kiss_fixed` (spectral convergence 7.7,
+  residual +9.9 dBFS). REF-B (`juce_dsp`) agrees with `kiss_fixed` to 2 LSB (residual
+  −128.9 dBFS); REF-A against REF-B: ΔLUFS 13.6 LU after REF-B's clip, convergence 3.6.
+  The table depends only on the morph amount, so the upstream result is deterministic
+  (REF-A and `kiss_upstream` are bit-identical).
+- **Other FFT-dependent fixtures: small differences.** Residual peaks −44.9 dBFS
+  (`complex_fm_bass`), −54.2 (`osc_warp_7`), −59.0 (`osc_morph_10`), −59.5 (`osc_warp_8`),
+  then −62 to −77 for wavetable fixtures; spectral convergence ≤ 0.0019. 154 of 173
+  fixtures differ by at most −90 dBFS; 4 are bit-identical.
+
+So the shipped Linux build (`kiss_fixed`, chosen in P2 to follow the vDSP packing
+contract) follows the `juce_dsp`/vDSP behaviour, and REF-A's tier-1 null test is run with
+the matched `kiss_upstream` build as the specification's "same FFT" requires. Which FFT the
+retail Vital binaries use on each platform is not verified here; if a retail Linux or
+Windows build used the KISS branch, Inharmonic Stretch presets would sound louder there
+than with this engine. No engine change was made.
+
+## Index: every finding and its status (end of P8)
 
 | ID | Finding | Kind | Status |
 |---|---|---|---|
@@ -605,3 +732,11 @@ symbols made local), which needs the public API marked with default visibility f
 | F31 | Weak standard-library instantiations shared with JUCE | Integration note | None does floating-point work on Linux GCC/Clang; re-check in DUB MACHINE's build |
 | F32 | 20 upstream classes in the global namespace | Integration note | No clash with JUCE 8.0.6; unverified against DUB MACHINE's own code |
 | F33 | False positives and a note mismatch in the new P7 test tools; link edges read as headers (CI, CMake 3.31) | Test tools (ours) | Fixed (the last one after the checkpoint, found by CI) |
+| F34 | Seed history differs between fresh processes of different programs | Measurement note | Deterministic rows bit-identical for all 22 seed-sensitive fixtures; 44 fresh rows failed, explained (P8) |
+| F35 | `normalize`: upstream crashes on oversampling 30; our loader clamps | Upstream crash / deliberate deviation | Tier-1 REF-A threshold **not met** for this fixture (no reference output); explained |
+| F36 | Formant vocal-tract style is a silent stub in public 1.0.6 | Unsupported feature (upstream) | Bit-identical to REF-A (silence); REF-B rows failed, explained; reported at import |
+| F37 | Formant model ignores the cutoff control | Upstream behaviour | T-DSP cutoff row failed, explained; REF-A bit-identical |
+| F38 | T-LOAD dump compared across FFT backends | Harness bug (ours) | Fixed in P8; 0 differences with REF-A's backend |
+| F39 | REF-B output stage and seed base | Method decisions after seeing results | Recorded; no threshold changed |
+| F40 | P3 tier-2/3 fixtures inaudible for unison conversion | Test coverage | 14 fixtures added; all pass REF-B (SLOPPY rules, not retail) |
+| F41 | Upstream KISS inverse reads Inharmonic Stretch's index table (Q1 measured) | Upstream platform difference | Measured: `osc_morph_4` +19.9 LU on the KISS branch; shipped `kiss_fixed` matches REF-B (`juce_dsp`) |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only AND MIT
 """Audio comparison metrics for reference parity (specification section 4.13).
 
 Usage: compare.py A.wav B.wav [--note MIDI] [--json OUT.json]
@@ -122,8 +122,25 @@ def lsd(a, b, rate):
 
 def k_weighting(rate):
     # ITU-R BS.1770-4 K-weighting: pre-filter (high shelf) and RLB high-pass, in the
-    # sample-rate-independent form used by libebur128; at 48 kHz it reproduces the
-    # coefficients tabulated in BS.1770-4 (checked by self_test()).
+    # sample-rate-independent form of libebur128 (treated as adapted; its MIT notice
+    # follows). At 48 kHz it reproduces the coefficients tabulated in BS.1770-4
+    # (checked by self_test()).
+    #
+    #   libebur128: Copyright (c) 2011 Jan Kokemüller
+    #   Permission is hereby granted, free of charge, to any person obtaining a copy of
+    #   this software and associated documentation files (the "Software"), to deal in
+    #   the Software without restriction, including without limitation the rights to
+    #   use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+    #   the Software, and to permit persons to whom the Software is furnished to do so,
+    #   subject to the following conditions: The above copyright notice and this
+    #   permission notice shall be included in all copies or substantial portions of
+    #   the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    #   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    #   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+    #   EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+    #   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    #   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+    #   THE SOFTWARE.
     f0, g, q = 1681.974450955533, 3.999843853973347, 0.7071752369554196
     k = math.tan(math.pi * f0 / rate)
     vh = 10 ** (g / 20)

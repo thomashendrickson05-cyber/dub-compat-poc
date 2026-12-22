@@ -9,6 +9,7 @@ runs the T-DSP sanity checks, and writes one JSON file per fixture plus summary.
 
 usage: run_parity.py --compat-upstream-fft BUILD_KISSUP/compat-render
                      --compat-default BUILD/compat-render --preset-cli BUILD/vcompat-preset
+                     --preset-cli-upstream-fft BUILD_KISSUP/vcompat-preset
                      --ref-a REF_RENDER --ref-b SLOPPY_RENDER --fixtures tests/fixtures
                      --work WORK_DIR --out tests/data/parity [--jobs 4] [--only NAME ...]
 
@@ -107,16 +108,20 @@ def dump_diff(a, b, path="", out=None):
     return out
 
 
-def load_compare(args, fixture, work):
-    ours, refa = work / "dump_ours.json", work / "dump_refa.json"
-    code, _, text = run([args.preset_cli, "dump", str(fixture)])
-    if code != 0:
-        return {"status": "ours_refused", "exit": code, "output": text[-500:]}
-    p = subprocess.run([args.preset_cli, "dump", str(fixture)], capture_output=True)
+def load_compare(args, fixture, work, cli, tag):
+    """Engine state after loading (vcompat-preset dump) versus REF-A's --dump. The decisive
+    comparison uses the kiss_upstream build (REF-A's FFT): wavetable frames made through an
+    FFT (file sources, frequency-domain modifiers) depend on the FFT backend (F38)."""
+    ours, refa = work / f"dump_ours_{tag}.json", work / "dump_refa.json"
+    p = subprocess.run([cli, "dump", str(fixture)], capture_output=True, timeout=600)
+    if p.returncode != 0:
+        return {"status": "ours_refused", "exit": p.returncode, "output": p.stderr.decode(errors="replace")[-500:]}
     ours.write_bytes(p.stdout)
-    code, _, text = run([args.ref_a, "--preset", str(fixture), "--dump", str(refa)])
-    if code != 0:
-        return {"status": "refa_refused", "exit": code, "output": text[-500:]}
+    if not refa.exists():
+        code, _, text = run([args.ref_a, "--preset", str(fixture), "--dump", str(refa)])
+        if code != 0:
+            refa.unlink(missing_ok=True)
+            return {"status": "refa_refused", "exit": code, "output": text[-500:]}
     a, b = json.loads(ours.read_text()), json.loads(refa.read_text())
     a.pop("metadata", None)
     b.pop("metadata", None)
@@ -311,7 +316,10 @@ def dsp_checks(name, entry, r, cache):
                     m = min(len(a), len(b))
                     c = float(np.corrcoef(a[:m], b[:m])[0, 1])
                     if c > best[0]: best = (c, lag)
-                res.update(correlation=best[0], lag_frames=best[1])
+                a0 = x[:n, 0]
+                m0 = min(len(a0), len(ref))
+                res.update(correlation=best[0], lag_frames=best[1],
+                           correlation_lag0=float(np.corrcoef(a0[:m0], ref[:m0])[0, 1]))
                 res["pass"] = best[0] >= 0.9
             elif tag == "filter_model":
                 x, _ = read(r["default_chord_det2"]["path"])
@@ -406,7 +414,12 @@ def process(args, entry, category):
     inspect = json.loads(p.stdout) if p.stdout.strip().startswith("{") else {}
     result["inspect"] = {"ok": inspect.get("ok"), "tier": inspect.get("tier"), "source_version": inspect.get("source_version"),
                          "issues": [i["code"] for i in inspect.get("issues", [])]}
-    result["load_vs_refa"] = load_compare(args, fixture, work)
+    result["load_vs_refa"] = load_compare(args, fixture, work, args.preset_cli_upstream_fft, "kissup")
+    informational = load_compare(args, fixture, work, args.preset_cli, "default")
+    result["load_vs_refa_default_fft"] = {k: informational.get(k) for k in ("status", "count")}
+    if informational.get("differences"):
+        paths = sorted({d.split(":")[0].rsplit("/", 1)[0] for d in informational["differences"]})
+        result["load_vs_refa_default_fft"]["differing_paths"] = paths[:10]
     r = renders(args, fixture, work)
     result["renders"] = r
     refa = {}
@@ -456,7 +469,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--compat-upstream-fft", required=True)
     ap.add_argument("--compat-default", required=True)
-    ap.add_argument("--preset-cli", required=True)
+    ap.add_argument("--preset-cli", required=True, help="vcompat-preset of the default build (inspect, informational dump)")
+    ap.add_argument("--preset-cli-upstream-fft", required=True, help="vcompat-preset of the kiss_upstream build (T-LOAD dump)")
     ap.add_argument("--ref-a", required=True)
     ap.add_argument("--ref-b", required=True)
     ap.add_argument("--fixtures", type=Path, required=True)
@@ -466,7 +480,7 @@ def main():
     ap.add_argument("--only", nargs="*")
     args = ap.parse_args()
     root = HERE.parent.parent
-    for key in ("compat_upstream_fft", "compat_default", "preset_cli", "ref_a", "ref_b"):
+    for key in ("compat_upstream_fft", "compat_default", "preset_cli", "preset_cli_upstream_fft", "ref_a", "ref_b"):
         setattr(args, key, str(Path(getattr(args, key)).resolve()))
     args.fixtures, args.work, args.out = args.fixtures.resolve(), args.work.resolve(), args.out.resolve()
     args.work.mkdir(parents=True, exist_ok=True)

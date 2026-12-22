@@ -2,10 +2,11 @@
 
 **Test-only. Never shipped, never installed, never linked into any compatibility-engine
 target.** It exists so the compatibility engine's output can be null-tested against
-upstream Vital 1.0.6's own code path (specification section 4.13, REF-A). P4 uses it for
-the minimum required subset only (the T-MIDI real-engine row); the full parity programme
-(every fixture, REF-B, `parity.yml`, `docs/PARITY_REPORT.md`) is milestone P8 and has not
-started.
+upstream Vital 1.0.6's own code path (specification section 4.13, REF-A). P4 used it for
+the minimum T-MIDI subset (`tests/reference/refa_null.py`); P8 uses it for the full parity
+programme (`tools/parity/run_parity.py`, `.github/workflows/parity.yml`,
+`docs/PARITY_REPORT.md`). This directory also holds the preparation script of the second
+test-only reference, REF-B (see "REF-B" below).
 
 ## What it is
 
@@ -26,7 +27,17 @@ started.
 
 Options and timing match `compat-render` (`--notes/--length/--tail/--velocity/
 --release-velocity/--channel` or `--midi`, `--rate`, `--block`, `--bpm`), and it writes an
-unaltered 32-bit float WAV.
+unaltered 32-bit float WAV. P8 added:
+
+- `--deterministic [--seed-base N]`: creates upstream's `RandomValues` table, then sets the
+  process-wide seed counter `vital::utils::RandomGenerator::next_seed_` to N (default 0)
+  immediately before the synth (and so the sound engine) is constructed, exactly as
+  `compat-render --deterministic` does, so presets with random elements are comparable;
+- `--dump FILE`: after loading, writes the engine state in the layout of
+  `vcompat-preset dump` (controls, modulations, LFO shapes, wavetable frame SHA-256,
+  sample SHA-256, sample rate, oversampling) for T-LOAD's comparison with REF-A; with no
+  `--out` it exits after the dump;
+- `--frames N`: overrides the total frame count.
 
 ## Source and provenance
 
@@ -59,13 +70,39 @@ ctest --test-dir build-kissup -R refa_null --output-on-failure
 or directly: `python3 -I tests/reference/refa_null.py build-kissup/compat-render
 /path/to/ref-render tests/fixtures /tmp/refa-null`.
 
-## Scope limit
+## Scope limits
 
-Presets with random elements (random oscillator phase, random LFOs) depend on the
-process-wide random seed counter, which differs between the two programs (the
-compatibility engine builds more engines in one process). Seed control is milestone P6
-(deterministic rendering). The P4 null test therefore uses the random-free fixtures
-`osc_basic` and `osc_three_unison`; see `tests/reference/refa_null.py`.
+- REF-A is the **public** Vital 1.0.6 source built here, not the retail Vital binary.
+  Matching it shows the compatibility engine reproduces that code path, not identity with
+  retail Vital (whose closed parts may differ; F36).
+- Presets with random elements depend on the process-wide seed counter, whose history
+  differs between programs (F34: a fresh `compat-render` builds its playing engine at seed
+  11 because the control catalog builds one engine first; a fresh `ref-render` creates
+  `RandomValues` lazily inside its engine construction). The P4 `refa_null` test uses the
+  random-free fixtures `osc_basic` and `osc_three_unison`; P8 compares every fixture with
+  `--deterministic` in both programs, and records the fresh-process rows too.
+
+## REF-B (P8, test-only)
+
+`prepare_refb.sh DEST` clones sloppy-synth <https://github.com/nfsp-ta/sloppy-synth> at
+`4ad82b29c81fb857e73f4e071d40cea7dcea0ae2` into `DEST/src` (outside this repository),
+verifies the root tree `097d0c1e…` and the trees of `vital/src`, `vital/third_party/JUCE`,
+`apps/sloppy-render` and `engine`, checks the checkout is clean, and builds
+`DEST/build/sloppy-render` exactly as published (`-DCMAKE_BUILD_TYPE=Release
+-DSLOPPY_WITH_AUDIO_DEVICES=OFF`; its JUCE 6.0.5 with `juce_dsp`, so its FFT is
+`juce_dsp`'s). Nothing is modified, copied into this repository, linked into an engine
+target, installed or shipped. Licence: GPL-3.0 (sloppy-synth's `LICENSE`); used test-only.
+
+REF-B differs from upstream Vital 1.0.6 by design: 8 macros instead of 4, MIDI CCs mapped to
+macros, renumbered 1.5-era stack styles, version 1.5.5 reported, newer 1.x presets loaded
+with warnings, the stubbed vocal-tract formant style replaced by AOIE, and a 24-bit PCM
+writer that clips at full scale. Its options: preset, `-n` notes, `-l` length, `-t` tail,
+`-r` rate, `-b` block, `--bpm`, `--library DIR` (where it may write; the harness gives it a
+scratch directory). Note-ons on channel 1 at sample 0 with velocity 0.8, note-offs at
+`length × rate` with velocity 0.5, as `compat-render`'s defaults. No MIDI-file option and
+no seed control: a fresh `sloppy-render` builds its engine at seed 2 (F34), so the harness
+renders the compatibility engine with `--deterministic --seed-base 2` for REF-B. REF-B is
+compared with spectral metrics only (specification 4.13).
 
 ## JUCE 6.0.5 reference vectors (P7)
 

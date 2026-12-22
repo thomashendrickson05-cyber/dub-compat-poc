@@ -292,14 +292,14 @@ def generate(cli, output):
     pbase = copy.deepcopy(base)
     pbase["settings"].update({f"osc_{i}_random_phase": 0.0 for i in range(1, 4)})
 
-    def par(name, group, controls=None, source=None, dsp=None):
+    def par(name, group, controls=None, source=None, dsp=None, tier=1, version="1.0.6"):
         d = copy.deepcopy(source if source is not None else pbase)
-        d["synth_version"] = "1.0.6"
+        d["synth_version"] = version
         d["settings"].update(controls or {})
         d["preset_name"] = name
         file = f"parity/{name}.vital"
         fixtures[file] = canonical(d)
-        entry = {"file": file, "tier": 1, "group": group}
+        entry = {"file": file, "tier": tier, "group": group}
         if dsp: entry["dsp"] = dsp
         parity.append(entry)
         return d
@@ -437,6 +437,16 @@ def generate(cli, output):
     par("voice_steal", "voice", {"polyphony": 2.0, "voice_priority": 2.0})
     par("voice_velocity", "voice", {"velocity_track": 1.0, "voice_tune": .2, "voice_transpose": -5.0, "voice_amplitude": .7,
                                     "stereo_mode": 1.0})
+    # Newer 1.x presets (tier 2 and 3; REF-A refuses them, REF-B loads them): every 1.5-era
+    # unison stack style with four voices, so the renumbering and the two approximations
+    # (Octave + 7, Sub Harmonics) are audible, and a complex preset saved as 1.5.0.
+    for style in range(13):
+        par(f"v15_stack_{style}", "newer", {"osc_1_unison_voices": 4.0, "osc_1_stack_style": float(style)},
+            tier=3 if style in (4, 12) else 2, version="1.5.0")
+    par("v16_complex", "newer", {"osc_1_unison_voices": 3.0, "osc_1_stack_style": 6.0, "osc_2_on": 1.0, "osc_2_transpose": 12.0,
+                                 "osc_2_level": .3, "filter_1_on": 1.0, "filter_1_cutoff": 60.0, "delay_on": 1.0,
+                                 "reverb_on": 1.0, "reverb_dry_wet": .3, "random_values": [{"seed": 4} for _ in range(8)],
+                                 "custom_warps": [], **connections([("env_2", "filter_1_cutoff", .3)])}, tier=2, version="1.6.0")
     # Complex original presets combining the areas above.
     par("complex_dub_chord", "complex", {"osc_1_unison_voices": 3.0, "osc_1_unison_detune": 2.0, "osc_2_on": 1.0,
                                          "osc_2_transpose": 12.0, "osc_2_level": .3, "osc_2_spectral_morph_type": 7.0,

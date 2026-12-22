@@ -873,3 +873,53 @@ namespaces are not allowed; CI lifts Ubuntu 24.04's AppArmor restriction for it.
   normal `tsan` job; the test processor adds no thread of its own).
 - DUB MACHINE's own symbols (F32) and its `operator new` replacement linked together with the
   engine: DUB MACHINE was neither read nor modified.
+
+## 16. P8: reference parity (T-PARITY)
+
+Approved by the owner on 2026-12-22 (P8 only). Results: `docs/PARITY_REPORT.md`
+(generated), per-fixture JSON in `tests/data/parity/`, checklist `docs/P8_COMPLETION.md`.
+
+**Two references, both outside the build.** REF-A (`reference/`, upstream 1.0.6 with its
+JUCE 6.0.5 and no `juce_dsp`) gained `--deterministic/--seed-base`, `--frames` and
+`--dump`; REF-B is sloppy-synth `4ad82b2`'s `sloppy-render`, fetched and built unmodified by
+`reference/prepare_refb.sh`. Neither is added to the main CMake project, linked into an
+engine target, installed or shipped. They run as separate programs from
+`tools/parity/run_parity.py`.
+
+**Matched builds.** REF-A is compared with a compatibility-engine build configured with
+`-DVCOMPAT_FFT=kiss_upstream` (the KISS branch REF-A compiles), both built here with the
+same GCC; the null test then isolates everything except the code itself. REF-B (whose FFT is
+`juce_dsp`) is compared with the default build (`kiss_fixed`, the shipped Linux FFT), the
+configuration that matters for the product. The kiss_fixed versus kiss_upstream difference
+of our own engine is recorded per fixture, so the FFT backend is isolated as the
+specification asks.
+
+**Seed control on both sides (F34).** Upstream draws random phases and random-LFO seeds
+from a process-wide counter. Fresh processes of different programs reach the engine
+construction with different counter histories (our import pipeline's control catalog
+builds one `SoundEngine` first: seed 11; REF-A creates `RandomValues` lazily inside its
+construction; REF-B is at seed 2). The deterministic mode (P6) sets the counter just
+before construction in both engines, so seed-sensitive presets are compared exactly;
+fresh-process rows are still run and reported.
+
+**REF-B output stage (F39).** REF-B writes 24-bit PCM through JUCE 6.0.5's writer, which
+clips at ±1.0; upstream's own output clamp is ±2.1. `compare.refb_writer` applies REF-B's
+exact output stage to our float render before the REF-B metrics, so the engines are
+compared rather than the writers; raw comparisons are kept as information.
+
+**Fixtures.** 149 parity fixtures are generated next to the P3 set by
+`tools/fixtures/make_fixtures.py` under `tests/fixtures/parity/` and listed under the new
+manifest key `"parity"`; the `"valid"` list (and with it every P3–P7 golden and suite) is
+unchanged. Each fixture isolates one engine area; four complex presets combine them; 14
+newer-version presets (1.5.0 stack styles with four unison voices, and one 1.6.0 preset)
+exercise the 1.x conversion layer against REF-B, because the P3 tier-2/3 fixtures have one
+unison voice and therefore sound identical to `init` (F40).
+
+**Gate.** `make_report.py --gate` fails on any failed check that is not explained, and on
+any explanation in `tools/parity/explained.json` whose check no longer fails. Explanations
+never turn a failure into a pass: the report lists them as failed (explained). Fresh-process
+rows of seed-sensitive fixtures are explained by rule (F34) only when the same fixture's
+deterministic rows pass.
+
+**No engine change.** P8 changed no file under `src/`, `include/`, `compat/` or
+`third_party/`; the patches are unchanged (0001–0007) and `verify_upstream.sh` passes.

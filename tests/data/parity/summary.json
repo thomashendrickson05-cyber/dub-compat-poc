@@ -1,0 +1,5015 @@
+{
+ "dsp_rules": {
+  "filter_model": "chord render finite and non-silent (peak above -60 dBFS)",
+  "filter_sweep": "note render, cutoff modulated by a 1 Hz LFO: spectral-centroid track (100 ms windows, 0.1-2.9 s) has max/min >= 1.2 and its dominant period is 1 s +-10 %",
+  "fx_order": "fx_chain and fx_chain_reordered (effect_chain_order 0 vs 362879) chord renders differ (residual peak above -40 dBFS); each matches REF-A (null test)",
+  "fx_tail": "chord render: RMS 0.5-1.0 s after note-off at least 20 dB above the dry fixture (fx_dry) and higher than the RMS 1.5-2.0 s after note-off (the tail decays)",
+  "lfo_rate": "note render: dominant frequency of the 10 ms RMS envelope within +-5 % of the LFO rate",
+  "macro": "macro 1 at 1.0 versus 0.0 (filter cutoff routed): chord renders differ by >= 1 LU or the spectral centroid differs by >= 10 %",
+  "oversampling_cpu": "renders; parity met; real-time factor recorded",
+  "pitch": "note-60 render (single voice): fundamental within +-1 cent of the expected note (A4 = 440 Hz; osc_pitch_level expects 48 + 0.37 semitones)",
+  "sample_correlation": "note render of the 44.1 kHz source played at its own pitch: Pearson correlation >= 0.9 between the left channel (0-0.9 s) and the source resampled to 48 kHz (polyphase 160/147), best lag within +-480 frames",
+  "stereo_width": "chord render with unison: inter-channel correlation below 0.999",
+  "wavetable_centroid": "note render with an envelope sweeping the wavetable position 0 to 256 over 3 s: the spectral centroid of consecutive 100 ms windows (0.1-2.9 s) never falls by more than 1 % and the last window is at least 1.5x the first"
+ },
+ "elapsed_seconds": 520.3,
+ "fixtures": 173,
+ "rows": {
+  "complex_dub_chord": {
+   "category": "parity",
+   "dsp": {},
+   "group": "complex",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "complex_fm_bass": {
+   "category": "parity",
+   "dsp": {},
+   "group": "complex",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "complex_pad": {
+   "category": "parity",
+   "dsp": {},
+   "group": "complex",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "complex_wavetable_lead": {
+   "category": "parity",
+   "dsp": {},
+   "group": "complex",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m0_s0": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m0_s1": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m0_s2": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m0_s3": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m0_s4": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m1_s0": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m1_s1": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m1_s2": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m1_s3": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m1_s4": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m2_s0": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m2_s1": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m2_s2": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m2_s3": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m2_s4": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m3_s0": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m3_s1": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m3_s2": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m3_s3": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m3_s4": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m4_s0": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m4_s1": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m5_s0": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m5_s1": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m5_s2": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": false
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": false,
+    "note": false
+   },
+   "refb_failed": {
+    "chord": [
+     "spectral_convergence",
+     "delta_lufs",
+     "envelope_correlation"
+    ],
+    "note": [
+     "spectral_convergence",
+     "delta_lufs",
+     "envelope_correlation"
+    ]
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m6_s0": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m6_s1": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m6_s2": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m6_s3": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m6_s4": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m6_s5": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m7_s0": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_m7_s1": {
+   "category": "parity",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_model_0": {
+   "category": "valid",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "filter_model_1": {
+   "category": "valid",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "filter_model_2": {
+   "category": "valid",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "filter_model_3": {
+   "category": "valid",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "filter_model_4": {
+   "category": "valid",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "filter_model_5": {
+   "category": "valid",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "filter_model_6": {
+   "category": "valid",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "filter_serial": {
+   "category": "parity",
+   "dsp": {},
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_sweep_m0": {
+   "category": "parity",
+   "dsp": {
+    "filter_sweep": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_sweep_m1": {
+   "category": "parity",
+   "dsp": {
+    "filter_sweep": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_sweep_m2": {
+   "category": "parity",
+   "dsp": {
+    "filter_sweep": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_sweep_m3": {
+   "category": "parity",
+   "dsp": {
+    "filter_sweep": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_sweep_m4": {
+   "category": "parity",
+   "dsp": {
+    "filter_sweep": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_sweep_m5": {
+   "category": "parity",
+   "dsp": {
+    "filter_sweep": false
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_sweep_m6": {
+   "category": "parity",
+   "dsp": {
+    "filter_sweep": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filter_sweep_m7": {
+   "category": "parity",
+   "dsp": {
+    "filter_sweep": true
+   },
+   "group": "filter",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "filters_each": {
+   "category": "valid",
+   "dsp": {
+    "filter_model": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "fx_chain": {
+   "category": "valid",
+   "dsp": {
+    "fx_order": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "fx_chain_reordered": {
+   "category": "parity",
+   "dsp": {
+    "fx_order": true
+   },
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_chorus": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_compressor_b0": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_compressor_b1": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_compressor_b2": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_compressor_b3": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_delay_s0": {
+   "category": "parity",
+   "dsp": {
+    "fx_tail": true
+   },
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_delay_s1": {
+   "category": "parity",
+   "dsp": {
+    "fx_tail": true
+   },
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_delay_s2": {
+   "category": "parity",
+   "dsp": {
+    "fx_tail": true
+   },
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_delay_s3": {
+   "category": "parity",
+   "dsp": {
+    "fx_tail": true
+   },
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_distortion_t0": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_distortion_t1": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_distortion_t2": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_distortion_t3": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_distortion_t4": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_distortion_t5": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_dry": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_eq": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_filter_m0": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_filter_m1": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_filter_m2": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_filter_m3": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_filter_m4": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_filter_m5": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_filter_m6": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_filter_m7": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_flanger": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_phaser": {
+   "category": "parity",
+   "dsp": {},
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "fx_reverb": {
+   "category": "parity",
+   "dsp": {
+    "fx_tail": true
+   },
+   "group": "fx",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "init": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "mod_envelopes": {
+   "category": "parity",
+   "dsp": {},
+   "group": "mod",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "mod_lfo_rate": {
+   "category": "parity",
+   "dsp": {
+    "lfo_rate": true
+   },
+   "group": "mod",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "mod_macro_0": {
+   "category": "parity",
+   "dsp": {
+    "macro": true
+   },
+   "group": "mod",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "mod_macro_1": {
+   "category": "parity",
+   "dsp": {
+    "macro": true
+   },
+   "group": "mod",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "mod_mapping": {
+   "category": "parity",
+   "dsp": {},
+   "group": "mod",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "mod_matrix": {
+   "category": "valid",
+   "dsp": {
+    "lfo_rate": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "mod_sources": {
+   "category": "parity",
+   "dsp": {},
+   "group": "mod",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "normalize": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "different",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": false,
+    "note": false
+   },
+   "refb_failed": {
+    "chord": null,
+    "note": null
+   },
+   "seed_sensitive": null,
+   "tier": 1
+  },
+  "os_1x": {
+   "category": "parity",
+   "dsp": {},
+   "group": "os",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "os_8x": {
+   "category": "parity",
+   "dsp": {
+    "oversampling_cpu": true
+   },
+   "group": "os",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_basic": {
+   "category": "valid",
+   "dsp": {
+    "pitch": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_destination_1": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_destination_2": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_destination_3": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_destination_4": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_fixed_pitch": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_1": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_10": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_11": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_2": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_3": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_4": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_5": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_6": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_7": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_8": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_morph_9": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_pitch_level": {
+   "category": "parity",
+   "dsp": {
+    "pitch": true
+   },
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_1": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_10": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_2": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_3": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_4": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_5": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_6": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_7": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_8": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_stack_9": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_three_mix": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_three_unison": {
+   "category": "valid",
+   "dsp": {
+    "stereo_width": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_unison_16": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_1": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_10": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_11": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_12": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_2": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_3": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_4": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_5": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_6": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_7": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_8": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "osc_warp_9": {
+   "category": "parity",
+   "dsp": {},
+   "group": "osc",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "oversampling_4x": {
+   "category": "valid",
+   "dsp": {
+    "oversampling_cpu": true
+   },
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "random_phase": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "sample_keytrack": {
+   "category": "parity",
+   "dsp": {},
+   "group": "sample",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "sample_osc": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "sample_tone": {
+   "category": "parity",
+   "dsp": {
+    "sample_correlation": true
+   },
+   "group": "sample",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "tier_3": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 3
+  },
+  "v15_stack_0": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_1": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_10": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_11": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_12": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 3
+  },
+  "v15_stack_2": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_3": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_4": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 3
+  },
+  "v15_stack_5": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_6": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_7": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_8": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v15_stack_9": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "v16_complex": {
+   "category": "parity",
+   "dsp": {},
+   "group": "newer",
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "version_0_x": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "version_1_5": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "version_1_6": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "refa_refused",
+   "refa": {
+    "chord_det2": false,
+    "chord_fresh": false,
+    "midi_det": false,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": null,
+    "chord_fresh": null,
+    "midi_det": null,
+    "note_fresh": null
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": null,
+   "tier": 2
+  },
+  "voice_mono_legato": {
+   "category": "parity",
+   "dsp": {},
+   "group": "voice",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "voice_steal": {
+   "category": "parity",
+   "dsp": {},
+   "group": "voice",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "voice_velocity": {
+   "category": "parity",
+   "dsp": {},
+   "group": "voice",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "wavetable_custom": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "wavetable_filesource": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "wavetable_modifiers": {
+   "category": "valid",
+   "dsp": {},
+   "group": null,
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "wt_filesource_styles": {
+   "category": "parity",
+   "dsp": {},
+   "group": "wavetable",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "wt_filesource_sweep": {
+   "category": "parity",
+   "dsp": {
+    "wavetable_centroid": true
+   },
+   "group": "wavetable",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "wt_frame": {
+   "category": "parity",
+   "dsp": {},
+   "group": "wavetable",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "wt_frame_spread": {
+   "category": "parity",
+   "dsp": {},
+   "group": "wavetable",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  },
+  "wt_position_sweep": {
+   "category": "parity",
+   "dsp": {
+    "wavetable_centroid": true
+   },
+   "group": "wavetable",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": true,
+    "midi_det": true,
+    "note_fresh": true
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": false,
+   "tier": 1
+  },
+  "wt_smooth_interpolation": {
+   "category": "parity",
+   "dsp": {},
+   "group": "wavetable",
+   "load_vs_refa": "identical",
+   "refa": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refa_bit_identical": {
+    "chord_det2": true,
+    "chord_fresh": false,
+    "midi_det": true,
+    "note_fresh": false
+   },
+   "refb": {
+    "chord": true,
+    "note": true
+   },
+   "refb_failed": {
+    "chord": [],
+    "note": []
+   },
+   "seed_sensitive": true,
+   "tier": 1
+  }
+ },
+ "thresholds": {
+  "refa_residual_peak_dbfs_max": -90.0,
+  "refb_delta_lufs_max": 0.5,
+  "refb_envelope_correlation_min": 0.99,
+  "refb_pitch_cents_max": 1.0,
+  "refb_spectral_convergence_max": 0.05
+ },
+ "tool": "tools/parity/run_parity.py"
+}

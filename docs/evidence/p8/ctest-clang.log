@@ -1,0 +1,18 @@
+Internal ctest changing into directory: /home/user/dub-compat-poc/build-clang
+Test project /home/user/dub-compat-poc/build-clang
+      Start 43: render_det
+      Start 44: fuzz_replay_preset
+      Start 16: fft_patch_kiss_upstream
+      Start 15: fft_patch_kiss_fixed
+ 1/46 Test #15: fft_patch_kiss_fixed .............   Passed   46.95 sec
+      Start 31: host_alloc
+ 2/46 Test #16: fft_patch_kiss_upstream ..........   Passed   48.21 sec
+      Start  5: preset_load
+ 3/46 Test  #5: preset_load ......................   Passed   18.07 sec
+      Start 36: host_multidet
+ 4/46 Test #44: fuzz_replay_preset ...............   Passed   66.92 sec
+      Start 37: host_multidet_small
+ 5/46 Test #43: render_det .......................   Passed   70.04 sec
+      Start 32: host_rapid_100
+ 6/46 Test #37: host_multidet_small ..............   Passed   13.79 sec
+      Start 40: render_fixtures
