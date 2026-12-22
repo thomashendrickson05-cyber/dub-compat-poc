@@ -92,8 +92,18 @@ them on every push.
 
 ### P8 CI
 
-Checkpoint `5d8fec9`: push run 50924409448 and pull-request run 50924418248, `success`.
-The checkpoint `35263ca` and final-commit runs are recorded below once finished.
+All runs below are `linux.yml` (9 jobs: gcc, clang, asan-ubsan, ubsan-blocking, tsan,
+fuzz smoke, and the three T-JUCE8 jobs); each finished `success` with every job green.
+
+| Commit | Push run | Pull-request run |
+|---|---|---|
+| `5d8fec9` (checkpoint) | 50924409448 | 50924418248 |
+| `35263ca` (checkpoint: final run, report, findings) | 50930665002 | 50930677377 |
+| `10e0043` (P8 documentation) | 50931413597 | 50931421203 |
+
+This entry is added by one more documentation-only commit; its runs are checked the same
+way and reported in the final P8 report. `parity.yml` did not run (dispatch returns 404:
+the workflow is not on the default branch).
 
 ## 2026-12-21 — P7 implemented: JUCE 8.0.6 coexistence (T-JUCE8)
 
