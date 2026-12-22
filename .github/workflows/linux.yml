@@ -153,8 +153,8 @@ jobs:
     # and linked with vcompat_core and vcompat_upstream into tests/juce8's executable. Then
     # the whole suite runs in that tree, T-JUCE8 included (render comparison, link and
     # symbol audit, scan_symbols.sh).
-    name: T-JUCE8 ${{ matrix.compiler }}${{ matrix.sanitize && ' asan-ubsan' || '' }} / JUCE 8.0.6 / ubuntu-24.04
-    runs-on: ubuntu-24.04
+    name: T-JUCE8 ${{ matrix.compiler }}${{ matrix.sanitize && ' asan-ubsan' || '' }} / JUCE 8.0.6 / ${{ matrix.runner || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 75
     strategy:
       fail-fast: false
@@ -167,6 +167,10 @@ jobs:
           - compiler: clang
             build_type: RelWithDebInfo
             sanitize: "address;undefined"
+          # P9 (G1 on ARM64): JUCE 8.0.6 coexistence on native ARM64 Linux; FP checks use FPCR.
+          - compiler: gcc
+            build_type: Release
+            runner: ubuntu-24.04-arm
     env:
       CC: ${{ matrix.compiler == 'gcc' && 'gcc' || 'clang' }}
       CXX: ${{ matrix.compiler == 'gcc' && 'g++' || 'clang++' }}
@@ -203,7 +207,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: logs-juce8-${{ matrix.compiler }}${{ matrix.sanitize && '-asan-ubsan' || '' }}
+          name: logs-juce8-${{ matrix.compiler }}${{ matrix.sanitize && '-asan-ubsan' || '' }}${{ matrix.runner && '-arm64' || '' }}
           path: |
             configure.log
             build.log

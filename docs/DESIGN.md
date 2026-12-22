@@ -925,3 +925,104 @@ deterministic rows pass.
 `third_party/`; the patches are unchanged (0001–0007) and `verify_upstream.sh` passes. One
 test was corrected (F42: `host_denorm` now finishes its timing arithmetic before reading
 the FP register; the check is unchanged).
+
+## 17. P9: native ARM64 (Apple Silicon, Linux ARM64)
+
+Approved by the owner on 2026-12-22 (P9 only), together with manual macOS GitHub Actions
+runs for P9 validation (`workflow_dispatch` only). Checklist: `docs/P9_COMPLETION.md`.
+Findings F43–F50: `docs/UB_REPORT.md`.
+
+**No engine change.** P9 changes no file under `src/`, `include/`, `compat/` or
+`third_party/`; the patches are unchanged (0001–0007). The upstream NEON code path
+(`VITAL_NEON`, selected by `__ARM_NEON`) and the upstream vDSP FFT branch are compiled as
+they are. Differences between x86-64 and ARM64 are measured and reported (T-ARCH), never
+"fixed" by changing upstream arithmetic (handoff R3: the 34 `toInt`/`truncToInt` call sites
+are measured, not changed).
+
+**FP control register in tests (`tests/fp_register.h`).** One header gives the tests
+MXCSR on x86-64 and FPCR on AArch64: read and write, the flush bits (MXCSR FTZ|DAZ `0x8040`,
+FPCR.FZ bit 24), the sticky status bits that the "other bits unchanged" check ignores (x86
+only; FPCR has none), three host modes per architecture (default, and two rounding modes)
+and a value barrier (`asm volatile` with an `x` or `w` register operand, the F42 fix). The
+lifecycle FP check, T-DENORM, `test_preset_api` and the JUCE 8 coexistence checks use it, so
+they now run on AArch64 instead of being skipped. The engine itself already saved, set and
+restored FPCR through the shim since P2 (`compat/shim/vcompat_shim.cpp`).
+
+**Exact goldens on platforms that were not reviewed.** The exact state goldens
+(`tests/goldens/`) were reviewed for Ubuntu 24.04 x86-64 (GCC, Clang and their recorded
+profiles). On any other platform (any non-x86-64 or non-Linux system, macOS always) CMake
+names the platform (`Linux-aarch64-kiss_fixed-gcc`, `macos-arm64-vdsp-appleclang`, …) and
+passes `--unreviewed-platform NAME` to the T-LOAD, T-UPGRADE and reproducibility tests. They
+run every independent check (status codes, issue codes, tier, finite and in-range values,
+idempotence), compare with the x86-64 golden of the same compiler family and print the
+result, then exit 77, which CTest reports as **skipped**, never passed (AGENTS.md P9 rule).
+`--record` is refused on an unreviewed platform, so a new platform's goldens can only be
+committed after review. x86-64 Linux behaviour is unchanged.
+
+**T-FFT for vDSP.** `test_fft_vdsp` (Apple only) compiles `test_fft_patch.cpp` against the
+upstream Accelerate branch (`VCOMPAT_FFT_KISS_FIXED=0`, `VCOMPAT_FFT_FORCE_KISS=0`, linked
+with `-framework Accelerate`): every size against a double-precision DFT (≤ 1e-4) and the
+Nyquist contract (vDSP keeps it, as `kiss_fixed` does). The vDSP branch keeps one
+process-wide instance per size, which is expected and checked: it has no shared scratch
+buffer (the transform is in place on the caller's data), unlike the upstream KISS branch
+that patch 0004 made thread-local.
+
+**T-ARCH tools (`tools/arch/`).** `arch_renders.py` renders every valid and parity fixture
+(173) in two scenarios (chord 48,51,55,58 and note 60; 48 kHz, block 128, deterministic
+seeds, 3 s plus a 2 s tail) and writes a manifest with data hashes. `arch_compare.py` reuses
+`tools/parity/compare.py` (residual, spectral convergence, LSD, loudness, envelope, pitch,
+inter-channel coherence) and puts each render in a band: identical, ≤ −120, ≤ −90, ≤ −60 dBFS
+residual peak, or "investigate". It prints one `TARCH {json}` line per render and a summary,
+because GitHub artifact downloads are not reachable from the development container: CI
+results must be readable from the job logs. It fails only when renders are missing, failed,
+non-finite or of different length; differences are reported, not judged. The unit half,
+`test_arch_conversions`, executes the relevant conversion instructions directly and pins
+each architecture's documented behaviour (F44, F45, patch 0003).
+
+**T-BENCH (`tests/bench/bench_engine.cpp`).** The eight specification scenarios at 48 and
+96 kHz with blocks of 64, 128 and 512: each run uses a fresh `EngineHost` with a service
+thread, 1 s warm-up and 5 s measured; per-block wall time as a percentage of the block's
+real-time budget (mean, p99, max). The crossfade scenario reloads the heavy preset 30 times
+and times the swap block and every block while `crossfading()`. Memory is measured in a fresh
+child process per scenario (first engine, marginal second engine, peak growth; `/proc` and
+`getrusage` on Linux, `mach_task_basic_info` on macOS). Output: `TBENCH`, `TBENCH_MEMORY`
+and `TBENCH_GATES` lines and `bench.json`. It exits non-zero only if a run fails: G8/G9 are
+judged on macos-15 from its numbers and reported elsewhere as information.
+
+**Portability changes for macOS (tools and tests only).** `scan_symbols.sh` reads `otool
+-L` with an allowlist (libSystem, libc++, libc++abi, Accelerate, the sanitizer runtimes) and
+strips Mach-O's leading underscore; `audit_juce8.py` uses Apple's linker idioms
+(`-force_load`, "duplicate symbol", `nm -m` visibility, `-fatal_warnings`); the JUCE 8 test
+links with `-Wl,-fatal_warnings` on Apple; CMake policy CMP0156 is set on Apple only, so the
+linker does not warn about libraries named twice; `apply_patches.sh` falls back to BSD
+`patch` options (same meaning) when GNU patch is absent; the verifier's negative test edits
+files with `perl -pi` instead of GNU `sed -i`; `net_unshare` (T-NET runtime) runs the render
+under `sandbox-exec` with a deny-network profile on macOS, after checking that the sandbox
+really refuses a socket; the counting allocator drops the ELF-only `tls_model` hint on
+Apple. Every change keeps the Linux behaviour identical.
+
+**Linux ARM64 in the push CI.** `linux.yml` gained two `ubuntu-24.04-arm` jobs (GCC and
+Clang, native Neoverse-N2) that run the whole suite and T-ARCH against the x86-64 renders of
+the same compiler, uploaded by the `build-test` jobs of the same run. These are Linux jobs,
+not macOS, so they run on push like the rest of `linux.yml`.
+
+**Local ARM64 checks (cross toolchains, emulation).** `cmake/toolchains/aarch64-linux-gnu.cmake`
+(GCC 13) and `aarch64-linux-gnu-clang.cmake` (Clang 18 with the GNU cross sysroot) build the
+whole project for AArch64; `qemu-aarch64` runs it. Emulation is used for code-path checks and
+renders only, never for timings. For the ARM64 GCC renders it was validated against native
+hardware: all 346 T-ARCH renders are bit-identical between qemu and the Neoverse-N2 CI runner
+(F50).
+
+**macOS workflow (`.github/workflows/macos-arm64.yml`).** `on: workflow_dispatch` only.
+Jobs: x86-64 Linux reference renders (Clang, kiss_fixed); macos-15 with the specification's
+configure line (Ninja, Release, arm64, deployment target 15.0, JUCE 8 coexistence), the
+version print, `verify_upstream.sh`, T-JUCE8, the specification's label set and the full
+suite, the fx_chain render with `--report`, T-BENCH, `scan_symbols.sh`, a second build with
+the KISS FFT so that T-ARCH separates architecture from FFT (x86 KISS vs Mac KISS, Mac KISS
+vs Mac vDSP, x86 vs Mac default), and a downloadable package; plus ASan+UBSan and TSan jobs
+(LeakSanitizer is unavailable with Apple's toolchain on arm64; leaks are checked on Linux).
+The package is built separately with deployment target 11.0 (every Apple Silicon macOS),
+must render fx_chain byte-identically to the tested build, and contains `compat-render`,
+`vcompat-preset`, `LICENSE`, `THIRD_PARTY_LICENSES.md`, `SOURCE_PROVENANCE.md`, a README
+(`packaging/macos/README.txt`: Gatekeeper steps, examples, limits) and `git archive` of the
+same commit as the complete corresponding source (GPL/AGPL distribution).

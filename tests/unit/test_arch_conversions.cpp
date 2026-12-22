@@ -18,6 +18,7 @@
 //    plus utils::trunc in synth_oscillator.cpp:68. floor/ceil/floorToInt/roundToInt are
 //    corrected after the conversion and agree on both. The audible effect is measured by the
 //    cross-architecture renders (tools/arch), not here.
+// 3. Out-of-range toInt (pulse-width warp): x86-64 gives INT_MIN, AArch64 saturates (F45).
 // The test prints a table for the evidence logs and checks the architecture's documented
 // behaviour; an architecture without one of these instruction sets only prints the
 // portable rows.
@@ -26,6 +27,7 @@
 
 #include "../test_support.h"
 
+#include <climits>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -163,10 +165,35 @@ void testToInt() {
 #endif
 }
 
+// Out-of-range conversion (P9, T-ARCH finding F45). The pulse-width warp
+// (synth_oscillator.cpp pulseWidthPhase/pulseWidthWindow) clamps phase * distortion to
+// [INT_MIN, INT_MAX] as floats, but (float)INT_MAX is 2^31, which is outside int32_t. It then
+// converts with toInt and mutes the samples whose converted phase equals INT_MIN. SSE2's
+// cvtps2dq returns the "integer indefinite" value 0x80000000 (INT_MIN) for 2^31, so on x86-64
+// those samples are muted; NEON's fcvtzs saturates to INT_MAX, so on AArch64 they are not.
+void testOutOfRange() {
+  using vital::poly_float;
+  // Explicit casts: the same values upstream gets implicitly (Clang warns about INT_MAX there).
+  const float clamped = vital::utils::clamp(poly_float(3.0e9f), static_cast<float>(INT_MIN), static_cast<float>(INT_MAX))[0];
+  const auto converted = static_cast<std::int32_t>(vital::utils::toInt(poly_float(clamped))[0]);
+  const float window = (poly_float(1.0f) & ~vital::poly_int::equal(vital::utils::toInt(poly_float(clamped)),
+                                                                   INT_MIN))[0];
+  std::printf("out-of-range: clamp(3e9, INT_MIN, INT_MAX) = %.1f; toInt -> %d; pulse-width window %.1f "
+              "(x86-64: -2147483648 and 0.0, AArch64: 2147483647 and 1.0)\n",
+              static_cast<double>(clamped), converted, static_cast<double>(window));
+  CHECK(clamped == 2147483648.0f);  // (float)INT_MAX rounds up to 2^31
+#if defined(__x86_64__) || defined(_M_X64)
+  CHECK_MSG(converted == INT_MIN && window == 0.0f, "SSE2: 2^31 converts to INT_MIN, the sample is muted");
+#elif defined(__aarch64__) || defined(_M_ARM64)
+  CHECK_MSG(converted == INT_MAX && window == 1.0f, "NEON: 2^31 saturates to INT_MAX, the sample is not muted");
+#endif
+}
+
 } // namespace
 
 int main() {
   testRandomPhase();
   testToInt();
+  testOutOfRange();
   return TEST_SUMMARY("T-ARCH conversions");
 }
