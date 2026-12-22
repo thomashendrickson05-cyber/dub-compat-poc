@@ -149,13 +149,15 @@ jobs:
             --out tarch-overall.json --markdown tarch-overall.md | tee tarch-overall.log
           cat tarch-arch.md tarch-fft.md tarch-overall.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Package compat-render for download (macOS 11+, arm64, vDSP)
+      # Deployment target 13.3: the first macOS whose libc++ provides std::to_chars for double
+      # (used by the preset writer); Apple's headers refuse it for older targets.
+      - name: Package compat-render for download (macOS 13.3+, arm64, vDSP)
         run: |
           set -euo pipefail
           SHORT=${GITHUB_SHA::7}
           PKG=compat-render-macos-arm64-$SHORT
           cmake -S . -B build-pkg -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DVCOMPAT_BUILD_TESTS=OFF
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3 -DVCOMPAT_BUILD_TESTS=OFF
           cmake --build build-pkg --parallel 3 --target compat-render vcompat-preset
           mkdir -p dist/$PKG
           cp build-pkg/compat-render build-pkg/vcompat-preset dist/$PKG/

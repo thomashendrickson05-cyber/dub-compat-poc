@@ -35,7 +35,8 @@ signature (this only marks them as allowed on your own Mac):
 
   codesign --force --sign - compat-render vcompat-preset
 
-The programs need macOS 11 (Big Sur) or later on an Apple Silicon Mac.
+The programs need macOS 13.3 (Ventura) or later on an Apple Silicon Mac (M1 or newer).
+To check: Apple menu > About This Mac.
 
 Examples
 --------

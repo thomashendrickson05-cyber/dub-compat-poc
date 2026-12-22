@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 add_library(vcompat_core_safe OBJECT
-  json_value.cpp codec.cpp import_report.cpp version.cpp validator.cpp classify.cpp
+  json_value.cpp decimal_number.cpp codec.cpp import_report.cpp version.cpp validator.cpp classify.cpp
   normalizer.cpp preset_reader.cpp finite_check.cpp host_checks.cpp
   midi_file.cpp wav_writer.cpp render_analysis.cpp export_merge.cpp)
 target_include_directories(vcompat_core_safe PRIVATE ${PROJECT_SOURCE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR})

@@ -15,7 +15,10 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   owner authorized on 2026-12-22 for **P9 validation only**. Never give a macOS workflow an
   automatic trigger (push, pull request, schedule, label). If GitHub refuses to run a manual
   workflow because its file is not on the default branch, report it and ask the owner before
-  changing the repository structure (for example adding anything to `main`).
+  changing the repository structure (for example adding anything to `main`). That happened
+  in P9: on 2026-12-22 the owner approved **one** commit to `main`, `99056af`, which adds only
+  `.github/workflows/macos-arm64.yml` (identical to the P9 branch's file) so the manual run can
+  be dispatched with `ref` set to the P9 branch. No other change to `main` is approved.
 - Do **not** begin a milestone without the owner's approval. The owner accepted P4
   (final commit `1fa77c0`) and, on 2026-12-21, **conditionally accepted P5** (final
   commit `140134f`, CI green) and explicitly approved **P6 only** (deterministic
@@ -165,7 +168,8 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 
 ## Git and CI
 
-- Work on a branch, open a **draft** pull request, never push to `main` directly.
+- Work on a branch, open a **draft** pull request, never push to `main` directly. (Single
+  owner-approved exception: `99056af`, the macOS workflow file only; see the macOS rule above.)
   (The handoff's `poc/<milestone>-<slug>` branch names are preferred where the tooling
   allows; the P0-P2 work is on `claude/festive-feynman-hlu4ua` because the session that
   produced it could only push there. See `docs/DESIGN.md`, deviations.)

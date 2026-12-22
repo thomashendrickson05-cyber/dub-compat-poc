@@ -12,8 +12,8 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
 else()
   set(_golden_compiler clang)
 endif()
-# P9: exact goldens were reviewed for x86-64 Linux only. On every other target (ARM64
-# Linux, macOS, cross builds) the exact-golden tests still run all their independent
+# P9: exact goldens were reviewed for x86-64 Linux with libstdc++ only. On every other target
+# (ARM64 Linux, macOS, cross builds, libc++ builds) the exact-golden tests still run all their independent
 # checks, report the comparison with the x86-64 golden and exit 77 ("skipped"), never
 # "passed" (acceptance.py --unreviewed-platform; AGENTS.md P9 rule).
 string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" _golden_arch)
@@ -32,12 +32,22 @@ if(APPLE AND CMAKE_OSX_ARCHITECTURES)
     set(_golden_arch "${_golden_osx_arch}")
   endif()
 endif()
+# The goldens were made with GNU libstdc++. LLVM libc++ (Apple's library, or -stdlib=libc++
+# on Linux) implements std::complex<float> differently, which changes computed wavetables
+# (finding F51), so a libc++ build is an unreviewed platform as well.
+include(CheckCXXSourceCompiles)
+check_cxx_source_compiles("#include <cstddef>\n#ifndef _LIBCPP_VERSION\n#error not libc++\n#endif\nint main() { return 0; }"
+  VCOMPAT_STDLIB_IS_LIBCXX)
+set(_golden_stdlib "")
+if(VCOMPAT_STDLIB_IS_LIBCXX)
+  set(_golden_stdlib "-libcxx")
+endif()
 set(_golden_unreviewed "")
 set(_golden_unreviewed_args)
 if(APPLE)
   set(_golden_unreviewed "macos-${_golden_arch}-${VCOMPAT_FFT_RESOLVED}-${_golden_compiler}")
-elseif(NOT _golden_arch STREQUAL "x86_64" OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  set(_golden_unreviewed "${CMAKE_SYSTEM_NAME}-${_golden_arch}-${VCOMPAT_FFT_RESOLVED}-${_golden_compiler}")
+elseif(NOT _golden_arch STREQUAL "x86_64" OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux" OR VCOMPAT_STDLIB_IS_LIBCXX)
+  set(_golden_unreviewed "${CMAKE_SYSTEM_NAME}-${_golden_arch}-${VCOMPAT_FFT_RESOLVED}-${_golden_compiler}${_golden_stdlib}")
 endif()
 set(VCOMPAT_GOLDEN_PROFILE "auto" CACHE STRING "Exact golden profile: auto | debian-13 | ubuntu-24.04")
 set(_golden_profile "${VCOMPAT_GOLDEN_PROFILE}")
@@ -153,6 +163,14 @@ target_include_directories(test_preset_primitives PRIVATE ${PROJECT_SOURCE_DIR}/
 target_link_libraries(test_preset_primitives PRIVATE vcompat_core vcompat_test_config)
 target_compile_options(test_preset_primitives PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
 add_test(NAME preset_primitives COMMAND test_preset_primitives)
+
+# P9: decimal conversion of the strict JSON reader (std::from_chars or the strtod_l fallback).
+add_executable(test_decimal_number unit/test_decimal_number.cpp)
+target_include_directories(test_decimal_number PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
+target_link_libraries(test_decimal_number PRIVATE vcompat_core)
+target_compile_options(test_decimal_number PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+add_test(NAME decimal_number COMMAND test_decimal_number)
+set_tests_properties(decimal_number PROPERTIES LABELS "unit;p9")
 
 add_executable(test_preset_engine_boundary unit/test_preset_engine_boundary.cpp)
 target_include_directories(test_preset_engine_boundary PRIVATE ${PROJECT_SOURCE_DIR}/src/core ${PROJECT_SOURCE_DIR}/src/core/engine)

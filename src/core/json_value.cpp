@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <unordered_set>
 
+#include "decimal_number.h"
 #include "float_bits.h"
 
 namespace vcompat {
@@ -471,8 +472,8 @@ namespace json {
         double value = 0.0;
         const char* first = reinterpret_cast<const char*>(start);
         const char* last = reinterpret_cast<const char*>(p_);
-        std::from_chars_result r = std::from_chars(first, last, value, std::chars_format::general);
-        if (r.ec == std::errc::result_out_of_range) {
+        const DecimalStatus status = parseDecimal(first, last, value);
+        if (status == DecimalStatus::OutOfRange) {
           // Decide overflow vs. underflow from the decimal exponent of the first
           // non-zero digit.
           long long position = -1;
@@ -488,7 +489,7 @@ namespace json {
           value = negative ? -0.0 : 0.0;  // underflow: the value is zero for every practical purpose
           underflows_++;
         }
-        else if (r.ec != std::errc() || r.ptr != last) {
+        else if (status != DecimalStatus::Ok) {
           return failAt(start, "json.syntax", "invalid number");
         }
         if (!bits::isFinite(value))

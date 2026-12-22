@@ -932,8 +932,13 @@ Approved by the owner on 2026-12-22 (P9 only), together with manual macOS GitHub
 runs for P9 validation (`workflow_dispatch` only). Checklist: `docs/P9_COMPLETION.md`.
 Findings F43–F50: `docs/UB_REPORT.md`.
 
-**No engine change.** P9 changes no file under `src/`, `include/`, `compat/` or
-`third_party/`; the patches are unchanged (0001–0007). The upstream NEON code path
+**No engine change; one loader portability fix.** P9 changes no file under `include/`,
+`compat/` or `third_party/`, and the patches are unchanged (0001–0007). Under `src/` it
+changes only the strict JSON reader's number conversion: Apple's libc++ has no
+floating-point `std::from_chars`, so `src/core/decimal_number.cpp` adds a `strtod_l` ("C"
+locale) implementation used only where the library lacks it (F51; `test_decimal_number`
+proves both agree bit for bit and in status where both exist). On Linux with libstdc++ the
+reader still calls `std::from_chars`, so Linux behaviour is unchanged. The upstream NEON code path
 (`VITAL_NEON`, selected by `__ARM_NEON`) and the upstream vDSP FFT branch are compiled as
 they are. Differences between x86-64 and ARM64 are measured and reported (T-ARCH), never
 "fixed" by changing upstream arithmetic (handoff R3: the 34 `toInt`/`truncToInt` call sites
@@ -1021,7 +1026,8 @@ suite, the fx_chain render with `--report`, T-BENCH, `scan_symbols.sh`, a second
 the KISS FFT so that T-ARCH separates architecture from FFT (x86 KISS vs Mac KISS, Mac KISS
 vs Mac vDSP, x86 vs Mac default), and a downloadable package; plus ASan+UBSan and TSan jobs
 (LeakSanitizer is unavailable with Apple's toolchain on arm64; leaks are checked on Linux).
-The package is built separately with deployment target 11.0 (every Apple Silicon macOS),
+The package is built separately with deployment target 13.3 (the first macOS whose libc++ has
+floating-point `std::to_chars`, used by the preset writer),
 must render fx_chain byte-identically to the tested build, and contains `compat-render`,
 `vcompat-preset`, `LICENSE`, `THIRD_PARTY_LICENSES.md`, `SOURCE_PROVENANCE.md`, a README
 (`packaging/macos/README.txt`: Gatekeeper steps, examples, limits) and `git archive` of the
