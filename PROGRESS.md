@@ -58,8 +58,17 @@ $ ctest --test-dir build -j4        # GCC 13, Release, kiss_fixed
 Total Test time (real) = 261.04 sec
 ```
 
-CI for the P10 commit: recorded in the pull request and the final report (recording it
-here would need another commit and another CI run).
+CI for `19f7ba582c17403dde14e9207d9eade5569f2751`: push run 50989243178 and pull-request
+run 50989252433, both `success`, 12 of 12 jobs each:
+- gcc and clang / ubuntu-24.04;
+- asan-ubsan, ubsan-blocking and tsan / clang;
+- T-JUCE8 gcc, clang and clang asan-ubsan / ubuntu-24.04, and T-JUCE8 gcc / ubuntu-24.04-arm;
+- gcc and clang / ubuntu-24.04-arm;
+- fuzz smoke.
+
+Correction in a follow-up commit: the T-JUCE8 row of `docs/RESULTS.md` said "Linux x86-64
+and macOS ARM64". T-JUCE8 has also run on Linux ARM64 (GCC) in every CI run since P9, as
+the job list above shows. The understatement is corrected; no status changed.
 
 ## 2026-12-22 — P9 implemented: native ARM64 (Apple Silicon and Linux ARM64)
 
