@@ -44,7 +44,7 @@ pull-request run of the same commit.
 | P8: reference parity | Accepted within its documented scope | `eb12bebd64e66a71a45d7c4fbac1c114181bef60` | [50943582111](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50943582111) / [50943588871](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50943588871) |
 | P9: native ARM64 | **Conditionally accepted** (G8 and G9 not met; ARM64 goldens unreviewed) | `a64211c5ddb7f49db03cb08681f77a4db46163ec` | [50978950692](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50978950692) / [50978959694](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50978959694) |
 | P9 macOS ARM64 (manual, owner-authorized) | Part of P9 | `8e2e1b7aea04d7b1e0463b442edf44b0667aa3b2` | macOS run [50970839807](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50970839807): all 4 jobs passed. Linux on the same commit: [50970841337](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50970841337) |
-| P10: this document | Awaiting the owner's review | `19f7ba582c17403dde14e9207d9eade5569f2751` (later commits: documentation corrections only, listed in `PROGRESS.md`) | [50989243178](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50989243178) / [50989252433](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50989252433): 12 of 12 jobs each |
+| P10: this document | Awaiting the owner's review | `19f7ba582c17403dde14e9207d9eade5569f2751`. Later commits are listed in `PROGRESS.md`: a documentation correction, and one more observed CPU model for the GCC exact-golden profile (F22) after a CI failure on a new runner | [50989243178](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50989243178) / [50989252433](https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50989252433): 12 of 12 jobs each |
 
 Platforms used:
 
@@ -229,7 +229,12 @@ kept visible.
     as in Vital. Deterministic mode makes our engine repeatable; it does not reproduce
     Vital's own random values.
 13. GCC builds give processor-dependent results (F22; root cause F46, approximate
-    reciprocals). Clang builds are unaffected.
+    reciprocals). Clang builds are unaffected. The exact-golden test keeps a list of the
+    processor models it has observed. In P10 a GitHub runner with a new model (Xeon Platinum
+    8370C) failed `preset_load` for one fixture: its state was byte-identical to the reviewed
+    Intel golden, and the P3 reference gave the same state on that runner. The model was
+    added to the list; no golden or tolerance changed. Any new runner model can fail the
+    same way until it is observed.
 14. The repository is public, not private (owner's decision).
 15. Plug-in state size limits, AU state sizes in Ableton and Logic, and M1 performance inside
     a real host are untested. They belong to integration, which is not approved.

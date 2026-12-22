@@ -70,6 +70,32 @@ Correction in a follow-up commit: the T-JUCE8 row of `docs/RESULTS.md` said "Lin
 and macOS ARM64". T-JUCE8 has also run on Linux ARM64 (GCC) in every CI run since P9, as
 the job list above shows. The understatement is corrected; no status changed.
 
+CI on that correction, `0f030dd9aca5e0384585276cd2b9f8be29e3b673`:
+- push run 50993383171: `success`, 12 of 12 jobs;
+- pull-request run 50993390235: **`failure`**. Job `gcc / ubuntu-24.04` (157428999834),
+  `preset_load` only. The ARM64 job was then skipped, because it depends on that job.
+
+```
+5: GOLDEN_DIAGNOSTIC {"fixture":"wavetable_modifiers","state_sha256":"7b828b37af0e68dfcede72e10a42ba8a5fa1f691385d348d07579c7adcea1035",...
+5: AssertionError: (['wavetable_modifiers.vital'], 'engine states differ from golden; actual-states contains diagnostics')
+98% tests passed, 1 tests failed out of 49
+RUNTIME_COMPARISON ... "model name": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz" ...
+  "old_equals_new": true, "samples_compared": 530432, "changed_samples": 0, "max_absolute_delta": 0.0
+```
+
+Cause: the known CPU-dependent GCC 13 result (F22, root cause F46). The runner's processor
+model was not on the exact-golden list. Its state equals the reviewed observed-Intel golden
+`tests/goldens/ubuntu-24.04/gcc-intel-697xp-c/wavetable_modifiers.state.json` byte for byte
+(SHA-256 `7b828b37…`), and the P3 reference commit `c0d686c` built on the same runner gives
+the identical state. No engine or documentation change caused it; the only change in
+`0f030dd` was to two Markdown files.
+
+Fix, by the procedure of F22 (P4 and P5): "Intel(R) Xeon(R) Platinum 8370C" added to the
+list in `tests/CMakeLists.txt`, with evidence in
+`docs/evidence/p10/ci-runtime-comparison-8370C.json`. No golden changed, no tolerance added.
+Locally (development CPU "Intel(R) Xeon(R) Processor @ 2.10GHz", already listed):
+`preset_load`, `preset_upgrade` and `fixture_reproducibility` pass, 3 of 3.
+
 ## 2026-12-22 — P9 implemented: native ARM64 (Apple Silicon and Linux ARM64)
 
 Scope: P9 only. The owner accepted P8 within its documented scope (final commit `eb12beb`)

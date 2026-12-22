@@ -353,6 +353,15 @@ Status and evidence per criterion: `docs/P5_COMPLETION.md`; raw logs: `docs/evid
   was added (`docs/evidence/p5/runtime-comparison-2.30GHz.json`).
 - **Root cause still unidentified.** The CPU-dependent GCC 13 wavetable math remains
   unexplained (carried forward, P9).
+- **P10 recurrence (same procedure).** Pull-request run 50993390235 (`0f030dd`, job
+  `gcc / ubuntu-24.04`) ran on a GitHub runner with "Intel(R) Xeon(R) Platinum 8370C", a
+  model not on the list. `preset_load` failed for `wavetable_modifiers` only. The state was
+  `7b828b37…`, byte-identical to the reviewed observed-Intel golden, and the P3 reference
+  `c0d686c` built on the same runner gave an identical state (0 of 530,432 samples changed;
+  `docs/evidence/p10/ci-runtime-comparison-8370C.json`). The push run of the same commit
+  passed on another CPU. The model was added to the exact list; no golden changed and no
+  tolerance was added. The root cause is now known (F46), and any new runner CPU model can
+  cause the same failure until it is observed and listed.
 
 ## F23. T-TSAN results and negative control
 
@@ -1096,7 +1105,7 @@ for the owner's decision. No test result is affected.
 | F19 | Request ids queued out of order by concurrent callers | Concurrency bug (ours) | Fixed; checked by T-MULTI |
 | F20 | Implicit-conversion sites | Informational, defined | Documented; no change |
 | F21 | GCC `-Wmismatched-new-delete` false positive | Build (ours) | Scoped suppression with reason |
-| F22 | CPU-specific GCC 13 wavetable math | Build-profile difference | Exact CPU profile extended; root cause found in P9: approximate reciprocal instructions differ by CPU vendor (F46) |
+| F22 | CPU-specific GCC 13 wavetable math | Build-profile difference | Exact CPU profile extended (again in P10: Xeon Platinum 8370C, after a CI failure on that runner); root cause found in P9: approximate reciprocal instructions differ by CPU vendor (F46) |
 | F23 | T-TSAN results and negative control | Results | Clean |
 | F24 | T-FUZZ results | Results | No crash; fuzz_preset execution count below the required 10M (open; `docs/FUZZ_PRESET_COMPLETION.md`) |
 | F25 | Upstream PCM save path truncates | Upstream behaviour | Export uses the exact inverse (P6); upstream unchanged |

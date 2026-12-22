@@ -77,11 +77,15 @@ if(_golden_profile STREQUAL "ubuntu-24.04")
     # the P3 reference commit and the P4 build on the same runner; see
     # docs/evidence/p4/ci-runtime-comparison-8573C.json. "Intel(R) Xeon(R) Processor @ 2.30GHz"
     # (development container after a host change during P5, AVX-512 FP16/AMX): same
-    # check, docs/evidence/p5/runtime-comparison-2.30GHz.json. Only observed models are listed.
+    # check, docs/evidence/p5/runtime-comparison-2.30GHz.json. "Intel(R) Xeon(R) Platinum
+    # 8370C" (GitHub runner, P10 pull-request run 50993390235): same check, P3 reference build
+    # identical on that runner, docs/evidence/p10/ci-runtime-comparison-8370C.json.
+    # Only observed models are listed (root cause: approximate reciprocals, UB_REPORT F46).
     foreach(_model IN ITEMS "Intel(R) Xeon(R) 6973P-C" "Intel(R) Xeon(R) 6975P-C"
                             "Intel(R) Xeon(R) Processor @ 2.10GHz"
                             "INTEL(R) XEON(R) PLATINUM 8573C"
-                            "Intel(R) Xeon(R) Processor @ 2.30GHz")
+                            "Intel(R) Xeon(R) Processor @ 2.30GHz"
+                            "Intel(R) Xeon(R) Platinum 8370C")
       string(FIND "${_cpu_info}" "${_model}" _model_position)
       if(NOT _model_position EQUAL -1)
         set(_known_intel_math TRUE)
