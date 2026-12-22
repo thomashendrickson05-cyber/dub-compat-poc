@@ -169,10 +169,12 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Current P7 state and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
+| `HANDOFF.md` | Current P8 state and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
 | `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist (sanitizers, T-MULTI, fuzzing) |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding 10M `fuzz_preset` count on a dedicated machine |
 | `docs/P6_COMPLETION.md` | P6 requirement-to-evidence checklist (determinism, seed control, round trip, denormals) |
 | `docs/P7_COMPLETION.md` | P7 requirement-to-evidence checklist (JUCE 8.0.6 coexistence, symbol isolation) |
+| `docs/P8_COMPLETION.md` | P8 requirement-to-evidence checklist (reference parity) |
+| `docs/PARITY_REPORT.md` | P8 parity report, generated from `tests/data/parity/` by `tools/parity/make_report.py`; never edit its generated part by hand |
 | `reference/README.md` | REF-A test-only reference renderer: provenance, build, scope limit |

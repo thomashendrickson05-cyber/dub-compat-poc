@@ -16,3 +16,97 @@ Test project /home/user/dub-compat-poc/build-clang
       Start 32: host_rapid_100
  6/46 Test #37: host_multidet_small ..............   Passed   13.79 sec
       Start 40: render_fixtures
+ 7/46 Test #32: host_rapid_100 ...................   Passed   14.71 sec
+      Start  9: preset_roundtrip
+ 8/46 Test #36: host_multidet ....................   Passed   19.35 sec
+      Start 34: host_multi_all
+ 9/46 Test #31: host_alloc .......................   Passed   42.80 sec
+      Start  4: preset_render
+10/46 Test #40: render_fixtures ..................   Passed   13.14 sec
+      Start 27: host_timing
+11/46 Test #34: host_multi_all ...................   Passed   10.04 sec
+      Start 35: host_loaders
+12/46 Test  #9: preset_roundtrip .................   Passed   12.11 sec
+      Start 41: render_cli
+13/46 Test  #4: preset_render ....................   Passed    8.65 sec
+      Start 12: preset_boundaries
+14/46 Test #35: host_loaders .....................   Passed    4.52 sec
+      Start 33: host_multi
+15/46 Test #27: host_timing ......................   Passed    6.53 sec
+      Start  1: preset_validate
+16/46 Test #12: preset_boundaries ................   Passed    4.73 sec
+      Start  2: preset_tier
+17/46 Test #41: render_cli .......................   Passed    6.80 sec
+      Start 42: render_midi
+18/46 Test #33: host_multi .......................   Passed    3.86 sec
+      Start 29: host_retire
+19/46 Test  #1: preset_validate ..................   Passed    4.85 sec
+      Start 30: host_saturation
+20/46 Test #29: host_retire ......................   Passed    1.23 sec
+      Start  3: preset_linked
+21/46 Test #42: render_midi ......................   Passed    2.00 sec
+      Start 21: verify_upstream_negative
+22/46 Test #30: host_saturation ..................   Passed    0.77 sec
+      Start 28: host_crossfade
+23/46 Test  #3: preset_linked ....................   Passed    0.60 sec
+      Start 26: host_lifecycle
+24/46 Test #21: verify_upstream_negative .........   Passed    0.51 sec
+      Start 23: net_unshare
+25/46 Test #28: host_crossfade ...................   Passed    0.56 sec
+      Start  6: preset_upgrade
+26/46 Test #23: net_unshare ......................   Passed    0.41 sec
+      Start  7: fixture_reproducibility
+27/46 Test #26: host_lifecycle ...................   Passed    0.64 sec
+      Start  8: preset_api
+28/46 Test  #2: preset_tier ......................   Passed    3.81 sec
+      Start 22: symbol_scan
+29/46 Test  #6: preset_upgrade ...................   Passed    0.56 sec
+      Start 24: build_isolation
+30/46 Test  #7: fixture_reproducibility ..........   Passed    0.91 sec
+      Start 45: fuzz_replay_preset_read
+31/46 Test #45: fuzz_replay_preset_read ..........   Passed    0.21 sec
+      Start 17: engine_link_smoke
+32/46 Test  #8: preset_api .......................   Passed    1.63 sec
+      Start 20: verify_upstream
+33/46 Test #22: symbol_scan ......................   Passed    1.21 sec
+      Start 46: fuzz_replay_base64_lfo
+34/46 Test #24: build_isolation ..................   Passed    1.82 sec
+      Start 14: shim_no_file_access
+35/46 Test #17: engine_link_smoke ................   Passed    1.24 sec
+      Start 10: preset_primitives
+36/46 Test #14: shim_no_file_access ..............   Passed    0.03 sec
+      Start 13: shim_unit
+37/46 Test #20: verify_upstream ..................   Passed    0.64 sec
+      Start 25: host_midi_mock
+38/46 Test #10: preset_primitives ................   Passed    0.03 sec
+      Start 18: core_no_shim_leak
+39/46 Test #25: host_midi_mock ...................   Passed    0.00 sec
+      Start 11: preset_engine_boundary
+40/46 Test #18: core_no_shim_leak ................   Passed    0.00 sec
+      Start 39: render_formats
+41/46 Test #11: preset_engine_boundary ...........   Passed    0.00 sec
+      Start 19: no_shim_leak
+42/46 Test #39: render_formats ...................   Passed    0.00 sec
+43/46 Test #19: no_shim_leak .....................   Passed    0.00 sec
+44/46 Test #13: shim_unit ........................   Passed    0.03 sec
+45/46 Test #46: fuzz_replay_base64_lfo ...........   Passed    0.74 sec
+      Start 38: host_denorm
+46/46 Test #38: host_denorm ......................   Passed    6.69 sec
+
+100% tests passed, 0 tests failed out of 46
+
+Label Time Summary:
+build          =   5.43 sec*proc (6 tests)
+fuzz           =  67.87 sec*proc (3 tests)
+integration    = 144.52 sec*proc (10 tests)
+p4             =  89.20 sec*proc (12 tests)
+p5             =  86.29 sec*proc (6 tests)
+p6             = 121.98 sec*proc (5 tests)
+p7             =   0.41 sec*proc (1 test)
+preset         =  54.29 sec*proc (9 tests)
+stress         =  66.27 sec*proc (6 tests)
+timing         =   6.69 sec*proc (1 test)
+unit           =  95.22 sec*proc (6 tests)
+
+Total Test time (real) = 115.77 sec
+clang ctest exit 0

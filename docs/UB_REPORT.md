@@ -625,7 +625,7 @@ is unsupported (tier 3 in practice), reported at import.
 `FormantFilter::setupFilter` takes each formant's cutoff from its formant table (x/y,
 blend, transpose) and never reads `filter_state.midi_cutoff`. A cutoff LFO therefore
 cannot move the spectrum: the T-DSP "cutoff moves" row fails for `filter_sweep_m5`
-(centroid max/min 1.0003, rule > 1.5). REF-A is bit-identical and REF-B within every
+(centroid max/min 1.0003; the rule asks for at least 1.2). REF-A is bit-identical and REF-B within every
 threshold, so this is upstream behaviour, recorded as a failed row with this explanation.
 
 ## F38. Harness bug: T-LOAD dumps compared across FFT backends (P8, ours, fixed)

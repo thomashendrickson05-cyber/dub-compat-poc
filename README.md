@@ -10,7 +10,7 @@ one day load an imported `.vital` preset and have it sound the way it does in Vi
 This repository is **not** DUB MACHINE and is **not** connected to it. Nothing here is
 integrated into DUB MACHINE yet.
 
-## Where it stands (2026-12-21)
+## Where it stands (2026-12-22)
 
 | Milestone | What it means | Status |
 |---|---|---|
@@ -22,7 +22,7 @@ integrated into DUB MACHINE yet.
 | P5 | Sanitizers (upstream code included), multi-instance stress, fuzzing | **Conditionally accepted** by the owner (final commit `140134f`). **One criterion is still outstanding:** `fuzz_preset` ran 642,803 of the required 10,000,000 executions; it must be finished on a dedicated machine (`docs/FUZZ_PRESET_COMPLETION.md`). See `docs/P5_COMPLETION.md`. |
 | P6 | Deterministic playback, random seed control, preset round-trip export | **Conditionally accepted** by the owner (final commit `c3f7301`). T-DET, T-ROUNDTRIP, T-MULTI (deterministic clause) and T-DENORM (x86) pass on Linux x86-64. **Condition:** T-DENORM passes only under a rule changed twice after seeing results (both changes recorded); strict compliance with the original every-block wording is not claimed. See `docs/P6_COMPLETION.md`. |
 | P7 | JUCE 8.0.6 coexistence (the engine linked next to real JUCE 8, as DUB MACHINE uses it) | **Accepted within its documented scope (2026-12-22).** T-JUCE8 passes on Linux x86-64: one executable links JUCE 8.0.6 and the engine with no duplicate-symbol warnings and no suppression flags, its renders are bit-identical to `compat-render`, and the engine libraries contain zero `juce::` symbols. Not tested on macOS or ARM64 (P9). See `docs/P7_COMPLETION.md`. |
-| P8 | Reference parity: the engine's output compared with upstream Vital's own code path (REF-A) and with an independent build (REF-B) | **Approved 2026-12-22; in progress** |
+| P8 | Reference parity: the engine's output compared with upstream Vital's own code path (REF-A) and with an independent build (REF-B) | **Implemented 2026-12-22; awaiting the owner's review.** 173 original presets compared. 155 of the 156 presets in Vital 1.0.6's own format are **bit-identical** to the public Vital 1.0.6 code (REF-A), including the engine state after loading; the one exception is a deliberately broken preset that crashes upstream itself. Against REF-B, 342 of 346 renders meet every spectral threshold; the 4 others are explained. Linux x86-64 only; the retail Vital app was not used. See `docs/PARITY_REPORT.md` and `docs/P8_COMPLETION.md`. |
 | P9 and later | Native ARM64, platforms, integration | **Not approved; not started** |
 
 What exists now: the engine compiles without JUCE (P2); presets are loaded, validated and
@@ -31,14 +31,26 @@ background thread, swaps them in with a 10 ms crossfade, never allocates or free
 on the audio thread), a **MIDI adapter** that maps MIDI exactly as Vital does, and
 **`compat-render`**, which writes the engine's sound to a WAV file.
 
-How sure are we that it sounds like Vital? Only a narrow check has been done. Eight of
-the project's own presets without random elements were rendered with one scripted MIDI
-sequence, by this engine and by upstream Vital's own code (a test-only reference build,
-`reference/`), on Linux with the upstream FFT setting: the eight outputs were
-**identical to the last bit**. That is evidence for those eight presets and that MIDI
-sequence, **not comprehensive sound parity** with Vital, which is milestone P8 and has
-not been measured. Nothing has been compared on macOS, and no third-party presets have
-been tested.
+How sure are we that it sounds like Vital? P8 measured it on Linux x86-64 with 173 of
+the project's own presets, built to cover oscillators, wavetables, filters, modulation,
+effects, samples, voice handling, oversampling and complex combinations:
+
+- **Exact:** 155 presets are **identical to the last bit** to upstream Vital 1.0.6's own
+  code (REF-A, a test-only build of the public source, `reference/`) when both use the same
+  FFT and the same random seed, for chords, single notes and a scripted MIDI file, and the
+  engine state after loading is identical too.
+- **Explained exceptions:** one deliberately out-of-range preset crashes upstream itself
+  (this engine clamps the values instead); presets with random elements match only when
+  both programs start from the same seed; the Formant filter's "vocal tract" style is
+  silent in the public source (here too, and the loader warns).
+- **Approximate:** presets saved by Vital 1.5/1.6 are converted with rules taken from
+  another project (SLOPPY); they match that project's renderer (REF-B), not real Vital
+  1.5/1.6. The shipped Linux FFT follows Vital's Mac/`juce_dsp` behaviour; with upstream's
+  other FFT code path, one wavetable effect (Inharmonic Stretch) sounds much louder.
+
+This is evidence about the **public** Vital 1.0.6 source, **not** the retail Vital app,
+which was not used. Nothing has been compared on macOS, ARM64 or Windows, and no
+third-party presets have been tested. Details: `docs/PARITY_REPORT.md`.
 
 P5 added safety evidence:
 - the whole test suite under AddressSanitizer and UndefinedBehaviorSanitizer, with Vital's
@@ -60,8 +72,8 @@ P6 makes renders repeatable and presets exportable:
 - **Denormal check**: a 30-second fading effects tail does not slow the engine down, and the
   host's floating-point settings are restored after every block.
 
-Deterministic mode does not make random presets sound like Vital's own renders of them;
-that comparison is milestone P8.
+Deterministic mode does not make random presets sound like Vital's own renders of them:
+a fresh Vital process starts from a different seed (P8, finding F34).
 
 ## Build and test (Linux)
 
@@ -202,9 +214,10 @@ the documented Linux toolchains. Both KISS implementations remain preserved and
 regression-tested. Other platforms/FFT audio comparisons remain unverified.
 
 The owner accepted P4, conditionally accepted P5 (with the `fuzz_preset` count outstanding)
-and P6 (with the T-DENORM condition), and authorized P7 only. P7 is implemented and awaits
-review; P8 and later are not approved and not started. The original specification was supplied privately and is not in this
-public repository.
+and P6 (with the T-DENORM condition), accepted P7 within its documented scope, and
+authorized P8 only. P8 is implemented and awaits review; P9 and later are not approved and
+not started. The original specification was supplied privately and is not in this public
+repository.
 
 ## What is in here
 
@@ -217,7 +230,11 @@ public repository.
 | `include/vcompat/` | Public API: preset loading (`preset.h`) and the engine host (`engine_host.h`) |
 | `tools/compat-render/`, `tools/vcompat-preset/` | The WAV renderer and the preset inspection tool |
 | `tools/demos/` | Generator for the original listening demonstrations |
-| `reference/` | Test-only reference renderer (REF-A); never shipped |
+| `reference/` | Test-only reference renderer (REF-A) and the script that fetches and builds REF-B; never shipped |
+| `tools/parity/` | The P8 comparison tools: metrics, runner, report generator, recorded explanations |
+| `tests/fixtures/parity/`, `tests/data/parity/` | The 149 original parity presets and the per-preset comparison results |
+| `docs/PARITY_REPORT.md` | The P8 reference parity report (generated) |
+| `docs/P8_COMPLETION.md` | P8 requirement-to-evidence checklist |
 | `tests/fuzz/` | T-FUZZ targets, replay driver, seed generator, dictionary, corpus and crash reproducers |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding P5 `fuzz_preset` 10M count |

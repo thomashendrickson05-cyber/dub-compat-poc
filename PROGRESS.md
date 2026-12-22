@@ -1,5 +1,100 @@
 # Progress log (newest first)
 
+## 2026-12-22 — P8 implemented: reference parity (T-PARITY)
+
+Scope: P8 only. The owner accepted P7 within its documented scope (final commit
+`bd80cd3`). Carried forward unchanged: the P5 `fuzz_preset` criterion is still
+**outstanding** (642,803 of 10,000,000 executions; not passed; `fuzz_preset_read` is not a
+substitute; procedure in `docs/FUZZ_PRESET_COMPLETION.md`); the P6 condition (T-DENORM
+passes only under the rule changed twice after seeing results; strict compliance is not
+claimed); F32 (DUB MACHINE's symbols unchecked). Checklist: `docs/P8_COMPLETION.md`.
+Report: `docs/PARITY_REPORT.md`. Design: `docs/DESIGN.md` §16. Findings F34–F41:
+`docs/UB_REPORT.md`. Logs: `docs/evidence/p8/`. Environment: Ubuntu 24.04.5, GCC 13.3.0,
+Clang 18.1.3, CMake 3.28.3, Ninja 1.11.1, Python 3.13 (numpy 2.5.5, scipy 1.18.1,
+soundfile 0.14.0), 4 vCPU.
+
+### Baseline check
+
+`bd80cd37feb269cb2b7aad4ebb75f1b49009f265` was the remote head when P8 started; GitHub
+Actions on it: push run 50912158161 and pull-request run 50912167479, both `success`
+(9 jobs each).
+
+### What was built
+
+- REF-A gained `--deterministic`, `--seed-base`, `--frames` and `--dump`.
+- REF-B: `reference/prepare_refb.sh` (sloppy-synth `4ad82b2`, tree and subtree hashes
+  verified, unmodified). From-scratch run: `prepare_refb-fresh.log`; its renders are
+  byte-identical to those of the build used for the results (`refb-fresh-vs-used.log`).
+- 149 parity fixtures (`tests/fixtures/parity/`), generated with the P3 set:
+  `generated 24 valid, 82 malformed, tier-4 and 149 parity fixtures`.
+- `tools/parity/` (metrics, runner, report, explanations) and `.github/workflows/parity.yml`
+  (manual dispatch only).
+- No file under `src/`, `include/`, `compat/` or `third_party/` changed.
+
+### Final parity run
+
+Command: the `run_parity.py` line in the header of `docs/PARITY_REPORT.md`, `--jobs 4`.
+`wrote 173 fixture results … in 520.3 s`. Gate (`make_report-gate.log`):
+
+    report: docs/PARITY_REPORT.md; unexplained failures: 0; stale explanations: 0
+
+| Check | Passed | Failed, explained | Failed, unexplained |
+|---|---|---|---|
+| dsp | 66 | 2 | 0 |
+| load_vs_refa | 155 | 1 | 0 |
+| refa.chord_det2 | 155 | 1 | 0 |
+| refa.chord_fresh | 133 | 23 | 0 |
+| refa.midi_det | 155 | 1 | 0 |
+| refa.note_fresh | 133 | 23 | 0 |
+| refb.chord | 171 | 2 | 0 |
+| refb.note | 171 | 2 | 0 |
+
+- Tier 1: 155 of 156 fixtures bit-identical to REF-A in the deterministic chord and T-MIDI
+  renders, with identical state dumps. `normalize`: REF-A and REF-B crash (F35).
+- Fresh-process rows: 22 seed-sensitive fixtures differ (44 rows, F34); their
+  deterministic rows are bit-identical. `normalize` adds one more failed row per fresh
+  scenario (crash).
+- REF-B: 342 of 346 renders pass; worst SC 2.68e-4, worst |ΔLUFS| 5.11e-5, lowest envelope
+  correlation 0.9999999980, worst pitch error 1.56e-3 cents (157 measurable), worst
+  writer-matched residual −74.6 dBFS (`complex_fm_bass` note), median −128.9 dBFS.
+- Tier 2/3 (17 fixtures; 14 added in P8, F40): REF-B pass, residual ≤ −126.4 dBFS.
+- FFT backend (our `kiss_fixed` vs our `kiss_upstream`, chord): 154 of 173 within −90 dBFS,
+  4 bit-identical; `osc_morph_4` (Inharmonic Stretch) 19.9 LU louder on the KISS branch
+  (F41, answers open question Q1 for the measured fixtures).
+- The report regenerates byte-identically from the committed JSON.
+
+Earlier runs, kept for the record: a 9-fixture trial (33 s); a first full run over 159
+fixtures (545.6 s) that found the T-LOAD harness bug (F38) and led to the REF-B method
+decisions (F39); a second full run (482.7 s, 159 fixtures) with 0 unexplained failures,
+after which 14 tier-2/3 fixtures were added (F40) for the final run.
+
+### Other evidence
+
+- P4 REF-A null test re-run (`refa_null_midi-kissup.log`): `REF-A null test: 8/8 cases
+  within -90.0 dBFS`, all bit-identical.
+- BS.1770 self-test (`compare-self-test.log`): `BS.1770 self-test True -19.999979964756516`.
+- CPU (sequential, median of 3, 4-note chord): ours vs REF-A wall time os_1x 0.35/0.24 s,
+  oversampling_4x 0.43/0.33 s, os_8x 0.56/0.46 s, complex_pad 1.12/1.01 s; the constant
+  ~0.1 s is per-process start-up (one extra engine for the control catalog), not DSP cost.
+- `parity.yml` dispatch: `gh api -X POST …/actions/workflows/parity.yml/dispatches`
+  returned `HTTP 404`; GitHub dispatches only workflows on the default branch. Not run on
+  GitHub.
+
+### Regression suites (final P8 code)
+
+    GCC Release:   100% tests passed, 0 tests failed out of 46   (ctest-gcc.log)
+    Clang Release: 100% tests passed, 0 tests failed out of 46   (ctest-clang.log)
+    verify_upstream.sh: RESULT: PASS                              (verify-upstream.log)
+
+The builds were incremental (no engine source changed; 0 warnings in the rebuilt parts).
+ASan, UBSan, TSan, GCC ASan and the JUCE 8 trees were not re-run locally in P8; CI runs
+them on every push.
+
+### P8 CI
+
+Checkpoint `5d8fec9`: push run 50924409448 and pull-request run 50924418248, `success`.
+The checkpoint `35263ca` and final-commit runs are recorded below once finished.
+
 ## 2026-12-21 — P7 implemented: JUCE 8.0.6 coexistence (T-JUCE8)
 
 Scope: P7 only. The owner conditionally accepted P6 (final commit `c3f7301`); the P6
