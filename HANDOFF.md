@@ -1,8 +1,32 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P10 done (results and stop), awaiting the owner's review (approved P10 only)
+## Active state — P10 accepted; integration I0 and I1 authorized (work is in DUB MACHINE)
 
 **Read this section first.**
+
+- 2026-12-22: the owner **accepted P10 within its documented scope**, approved the integration
+  plan and authorized **integration milestones I0 and I1 only**. I1 is a separate experimental
+  plug-in in the **private** DUB MACHINE repository (commit `c7c8307` on its own branch), which
+  pins this repository at **`772999756b674457d71c97e22f2e286ca4fb35e5`** (FetchContent, commit
+  and clean tree verified). The I1 record, its handoff for the next agent (`CODEX_HANDOFF.md`),
+  the integration plan and the private research specification are all in DUB MACHINE, never
+  here. Development continues there (in Codex) from that handoff.
+- **Nothing in this repository's code changed for I1.** Only `AGENTS.md`, this file and
+  `PROGRESS.md` record the approval. The engine at `7729997` is what the plug-in uses.
+- I1 used this engine's API only (`EngineHost`, the loader and `ImportReport`, the project
+  fixtures for its tests, `compat-render` as its bit-identity reference, `verify_upstream.sh`).
+  Engine changes requested by later integration milestones must be made **here**, under this
+  file's and `AGENTS.md`'s rules, after the owner's approval, and then re-pinned there.
+- **Every P5–P10 open item stays open** (owner's I0 decision 9): `fuzz_preset` 642,803 of
+  10,000,000; T-DENORM only under the changed rule; G8 and G9 failed (conditionally accepted
+  for listening tests only, decision 8); ARM64 goldens unreviewed; no retail Vital 1.5+ claim;
+  F32 open for the integrated plug-in (see `AGENTS.md`).
+- DUB MACHINE's one authorized macOS run failed for reasons in DUB MACHINE's code and test
+  script, which were fixed there; no experimental plug-in has been validated on macOS yet.
+- **Not approved:** I2 or any later integration milestone, P11 or any later P-milestone, any
+  further macOS run in either repository, merging pull request #1.
+
+## Previous state — P10 done (results and stop); accepted within its scope 2026-12-22
 
 - 2026-12-22: the owner **conditionally accepted P9** (final commit
   `a64211c5ddb7f49db03cb08681f77a4db46163ec`, CI green; G8 and G9 not met; ARM64 goldens
@@ -29,7 +53,8 @@
   pull requests or workflow runs there), P11 or any later milestone, any new macOS run.
   Stop and wait for the owner.
 - DUB MACHINE was cloned read-only into `/home/user/dub-machine` (push URL disabled) for the
-  inspection; that clone is outside this repository and is not part of it.
+  inspection; that clone is outside this repository and is not part of it. (For I1 the owner
+  then authorized one branch there; see the active state above.)
 
 ## Previous state — P9 implemented (conditionally accepted 2026-12-22)
 

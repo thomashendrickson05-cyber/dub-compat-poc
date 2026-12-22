@@ -1,5 +1,40 @@
 # Progress log (newest first)
 
+## 2026-12-22 — P10 accepted; integration I0 and I1 authorized (in DUB MACHINE)
+
+The owner accepted P10 within its documented scope (final commit
+`772999756b674457d71c97e22f2e286ca4fb35e5`), approved the integration plan and authorized
+**integration milestones I0 and I1 only**. I1, a separate experimental plug-in, was built in the
+private DUB MACHINE repository (commit `c7c8307` on its own branch), pinning this repository at
+`7729997`; its evidence and the next agent's handoff are recorded there, not here (DUB MACHINE
+is private). Results that concern this engine:
+
+- The pinned commit was fetched by DUB MACHINE's CMake and verified (commit and clean tree);
+  `tools/scripts/verify_upstream.sh` passed inside that build (GCC 13.3 and Clang 18).
+- Through the plug-in's processor, all 24 valid project fixtures at 48 kHz and 44.1 kHz, four
+  sliced host blocks and the T-MIDI file renders: **56 of 56 bit-identical** to this repository's
+  `compat-render` (deterministic seeds), GCC and Clang, Linux x86-64.
+- 0 audio-thread allocations and frees after warm-up through the plug-in for every valid
+  fixture; ThreadSanitizer run of the plug-in's self-test without a report.
+- F32: a combined link of DUB MACHINE's processor, JUCE plug-in layer and DSP library with this
+  engine (Linux) shared no non-standard symbol and defined none of the 20 global-namespace
+  upstream classes. F32 stays open for the integrated plug-in (I5).
+- Engine-library symbol visibility (built with `-fvisibility=hidden`): a shared object linked
+  from `libvcompat_core.a` and `libvcompat_upstream.a` exports 50 dynamic symbols, none naming
+  `vital::` or `vcompat::` (standard-library instantiations only).
+
+DUB MACHINE's first manual macOS ARM64 run (its commit `c7c8307`) built this engine and repeated
+the combined-link check with the same result (1 shared name, standard library, 0 other; none of
+the 20 classes defined by DUB MACHINE), and 0 audio-thread allocations through the plug-in for
+every valid fixture. Its bit-identity test failed because of a plug-in parameter range in DUB
+MACHINE's own code (a default that a fused multiply-add on ARM64 made differ from exactly
+0 dB), not because of this engine; that was fixed there. The plug-in's export audit and `auval`
+have not run yet; a second macOS run needs the owner's approval.
+
+No code, test, golden, threshold or workflow of this repository changed; every open item of
+`docs/RESULTS.md` section 6 stays open. Not approved: I2 or later, P11 or later, further macOS
+runs, merging pull request #1.
+
 ## 2026-12-22 — P10: results and stop (final results document, go/no-go table)
 
 The owner conditionally accepted P9 (final commit `a64211c5ddb7f49db03cb08681f77a4db46163ec`;

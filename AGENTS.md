@@ -6,8 +6,12 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 
 ## Owner's standing restrictions
 
-- Do **not** modify the original `dub-machine` repository.
-- Do **not** integrate the compatibility engine into DUB MACHINE.
+- Do **not** modify the original `dub-machine` repository, except as the owner authorizes for an
+  integration milestone (I1, 2026-12-22: one new branch there and one manual macOS run; see the
+  I0/I1 entry below). Its `main`, its existing branches and its pull requests stay untouched.
+- Do **not** integrate the compatibility engine into DUB MACHINE beyond what an approved
+  integration milestone allows (I1: a **separate** experimental plug-in only; DUB MACHINE's own
+  plug-in, engine, parameters and identifiers are not changed).
 - Do **not** import proprietary presets, artwork, branding, networking or authentication
   components.
 - Do **not** trigger macOS GitHub Actions workflows, **except** the manual macOS ARM64
@@ -44,9 +48,14 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   milestone (`docs/RESULTS.md`: every test with evidence, the go/no-go table, open problems,
   an independent-review checklist; the results pull request), plus a **read-only** inspection
   of the private DUB MACHINE repository and a proposed integration plan delivered to the
-  owner privately (never committed here). P0–P9 are preserved milestones. Integration, any
-  change to DUB MACHINE, and P11 or any later milestone are **not approved**. Never merge the
-  pull request, never force-push, never begin integration with DUB MACHINE.
+  owner privately (never committed here). P0–P9 are preserved milestones. On 2026-12-22 the
+  owner **accepted P10 within its documented scope**, approved the integration plan and
+  authorized **integration milestones I0 and I1 only**. I1 lives in the private DUB MACHINE
+  repository (record there: its `CODEX_HANDOFF.md` and `PROGRESS.md`), pins this repository at
+  **`772999756b674457d71c97e22f2e286ca4fb35e5`**, and changes nothing in this repository except
+  these records. I2 and later integration milestones, P11 or any later P-milestone, any engine
+  change for integration, and any further macOS run need new approval. Never merge the pull
+  request, never force-push.
 - **P9 rule:** never claim exact compatibility with modern retail Vital versions (1.5 and
   later, or any retail binary) until independently verified. REF-A is the public 1.0.6
   source; cross-architecture differences are reported (T-ARCH), not hidden; exact goldens
@@ -55,12 +64,20 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 - **P7 limitation, keep stated:** DUB MACHINE's own symbols were never checked in an
   integrated build; 20 upstream classes in the global namespace could clash with same-named
   DUB MACHINE classes (F32). P10's read-only check of DUB MACHINE `1670f0a` (its source and
-  its portable DSP library) found no shared name, but its JUCE plug-in layer and a combined
-  link were not checked, so F32 stays open.
+  its portable DSP library) found no shared name. I1 (DUB MACHINE commit `c7c8307`, Linux)
+  then linked DUB MACHINE's processor, its JUCE 8.0.6 plug-in layer and DSP library with this
+  engine in one executable: DUB MACHINE's render was byte-identical with and without the
+  engine, no non-standard symbol was defined by both, and none of the 20 classes was defined
+  by DUB MACHINE. DUB MACHINE's first manual macOS run (ARM64) repeated that combined-link check
+  with the same result; the export audit of the separate experimental plug-in has **not run
+  yet** (that run stopped before it; see DUB MACHINE's `PROGRESS.md`). F32 stays **open for
+  the integrated plug-in** (integration milestone I5), where the check must be repeated.
 - **P10 rule:** DUB MACHINE is private. Never copy its source, documents, parameter lists or
   other details into this public repository; refer to it only by name and commit. Read it
   only when the owner asks, and never commit, branch, open issues or pull requests, or run
-  workflows there.
+  workflows there unless the owner authorizes it for a specific integration milestone (I1:
+  one branch and one manual macOS run). The private research specification and the
+  integration plan are kept in DUB MACHINE, never here.
 - **P8 rule:** parity thresholds come from the specification (section 4.13). Never loosen
   one to make a comparison pass; any calibration change is recorded with the old value,
   the new value, the reason and whether it was made after seeing results. A failed
@@ -203,7 +220,7 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Current P10 state and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
+| `HANDOFF.md` | Current state (P10 accepted; integration I0/I1 authorized, done in DUB MACHINE) and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
 | `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist (sanitizers, T-MULTI, fuzzing) |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding 10M `fuzz_preset` count on a dedicated machine |
