@@ -1,5 +1,66 @@
 # Progress log (newest first)
 
+## 2026-12-22 — P10: results and stop (final results document, go/no-go table)
+
+The owner conditionally accepted P9 (final commit `a64211c5ddb7f49db03cb08681f77a4db46163ec`;
+push run 50978950692 and pull-request run 50978959694, 12 of 12 jobs each) and authorized
+**P10 only**: the specification's "results and stop" milestone, plus a read-only inspection
+of the private DUB MACHINE repository and a proposed integration plan. Integration is not
+approved.
+
+Done:
+
+- `docs/RESULTS.md`:
+  - all 32 catalog tests with status (passed, conditionally accepted, failed, outstanding,
+    untested), evidence and CTest names;
+  - final commits and CI runs of every milestone;
+  - the go/no-go table and the five no-go conditions;
+  - the deliverables checklist, with three deviations: the repository is public; CTest
+    labels group tests by kind, not by ID; `parity.yml` was never run on GitHub;
+  - the evidence-rule check, 15 open problems, the renderer preservation notes, and an
+    independent-review checklist.
+- Go/no-go:
+  - no no-go condition found;
+  - G3, G4, G6 and G10 met; G7 conditionally met;
+  - G1 not met in full (macOS `shim_no_file_access` untested);
+  - G2 not met (`fuzz_preset` 642,803 of 10,000,000);
+  - G5 not met as written (`normalize`, explained, F35);
+  - **G8 and G9 failed**.
+  No result or threshold was changed.
+- F32 updated. Read-only check of DUB MACHINE at
+  `1670f0aaf7d514b203988398ef94d1b0f6e71799`:
+  - none of the 20 global-namespace upstream class names occurs in its `src/` or `tests/`;
+  - its portable DSP library, built out of tree on Linux (GCC 13, Release), shares no
+    non-standard external symbol with `libvcompat_upstream.a` or `libvcompat_core.a`. The
+    only shared symbol is one standard-library template instance.
+  Its JUCE plug-in layer and a combined link were not checked, so **F32 stays open**.
+  Nothing in DUB MACHINE was changed: no commit, branch, issue, pull request or workflow run.
+- New finding F54: CI uploads logs and some JSON, not JUnit XML (`grep -c junit` over the
+  three workflows: 0). The evidence rule is partly met; changing CI is left to the owner.
+- Pull request #1 retitled "Proof-of-concept results for independent review"; still a
+  draft, not merged.
+- The integration architecture and roadmap were delivered to the owner privately. They
+  describe the private DUB MACHINE repository, so they are not in this public repository.
+- The macOS renderer artifact (run 50970839807, expires 2027-03-22) is preserved as is. It
+  cannot be extended from here; `docs/RESULTS.md` section 7 records its SHA-256 and how to
+  rebuild it.
+
+Checks on the P10 tree (documentation-only change; engine and tests unchanged):
+
+```
+$ tools/scripts/verify_upstream.sh
+working tree reproduced exactly; 11 file(s) differ from pristine (all via patches)
+RESULT: PASS
+$ python3 tools/scripts/check_allowlist.py; echo $?          -> 0
+$ python3 tools/scripts/check_build_isolation.py build; echo $?  -> 0
+$ ctest --test-dir build -j4        # GCC 13, Release, kiss_fixed
+100% tests passed, 0 tests failed out of 49
+Total Test time (real) = 261.04 sec
+```
+
+CI for the P10 commit: recorded in the pull request and the final report (recording it
+here would need another commit and another CI run).
+
 ## 2026-12-22 — P9 implemented: native ARM64 (Apple Silicon and Linux ARM64)
 
 Scope: P9 only. The owner accepted P8 within its documented scope (final commit `eb12beb`)

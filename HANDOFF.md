@@ -1,8 +1,37 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P9 implemented, awaiting the owner's review (approved P9 only)
+## Active state — P10 done (results and stop), awaiting the owner's review (approved P10 only)
 
 **Read this section first.**
+
+- 2026-12-22: the owner **conditionally accepted P9** (final commit
+  `a64211c5ddb7f49db03cb08681f77a4db46163ec`, CI green; G8 and G9 not met; ARM64 goldens
+  unreviewed) and authorized **P10 only**: the specification's "results and stop" milestone,
+  plus a **read-only** inspection of the private DUB MACHINE repository and a proposed
+  integration plan.
+- **Done in P10:**
+  - `docs/RESULTS.md`: all 32 catalog tests with status (passed, conditionally accepted,
+    failed, outstanding, untested) and evidence links; the go/no-go table; the no-go
+    conditions; the final deliverables checklist; 15 open problems; the macOS renderer
+    preservation notes; an independent-review checklist.
+  - F32 updated with the read-only DUB MACHINE check (no shared name in its source or
+    portable DSP library at `1670f0a`; still open for an integrated build). New F54: CI
+    uploads logs and JSON, no JUnit XML.
+  - Pull request #1 retitled "Proof-of-concept results for independent review" (still a
+    draft, not merged).
+  - The integration architecture and milestone plan were delivered to the owner
+    **privately** (a file sent in the conversation), because DUB MACHINE is private. It is
+    deliberately **not** in this repository. Ask the owner for it if you need it.
+- **Gate summary:** no no-go condition found. G3, G4, G6, G10 met; G7 conditionally met; G1
+  not met in full (macOS `shim_no_file_access` untested); G2 not met (`fuzz_preset`
+  642,803 of 10M); G5 not met as written (`normalize`, explained); **G8 and G9 failed**.
+- **Not approved:** integration, any change to DUB MACHINE (no commits, branches, issues,
+  pull requests or workflow runs there), P11 or any later milestone, any new macOS run.
+  Stop and wait for the owner.
+- DUB MACHINE was cloned read-only into `/home/user/dub-machine` (push URL disabled) for the
+  inspection; that clone is outside this repository and is not part of it.
+
+## Previous state — P9 implemented (conditionally accepted 2026-12-22)
 
 - 2026-12-22: the owner **accepted P8 within its documented scope** (final commit
   `eb12bebd64e66a71a45d7c4fbac1c114181bef60`) and authorized **P9 only**: native ARM64 for an

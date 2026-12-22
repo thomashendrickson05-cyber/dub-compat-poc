@@ -541,6 +541,23 @@ this is unverified for DUB MACHINE. Options when integrating: check DUB MACHINE'
 with the same intersection check, or seal the engine (one relocatable object with hidden
 symbols made local), which needs the public API marked with default visibility first.
 
+**P10 update (read-only check, 2026-12-22).** With the owner's approval, DUB MACHINE (a
+private repository) was read at `1670f0aaf7d514b203988398ef94d1b0f6e71799`, without any
+change to it. Two checks were made:
+
+- Source: none of the 20 names above occurs anywhere in DUB MACHINE's `src/` or `tests/`.
+  Its portable DSP code declares its classes inside its own namespace.
+- Symbols: DUB MACHINE's portable DSP library was built on Linux (GCC 13, Release, out of
+  tree in a scratch directory) and its externally visible definitions intersected with those
+  of `libvcompat_upstream.a` and `libvcompat_core.a`. The only shared symbol is one
+  standard-library template instance (`std::vector<float>::_M_default_append`), which is
+  defined identically by the standard library and is harmless. No non-standard symbol is shared.
+
+Not checked: DUB MACHINE's JUCE plug-in layer, its tests' global `operator new`/`delete`
+replacement together with the engine (the engine archives define neither, P7 [4c]), and a
+combined plug-in link on macOS. **F32 therefore stays open** until the same intersection
+check (`audit_juce8.py` [4b], [4e]) runs on an integrated build.
+
 ## F33. Problems in the new P7 test tools (ours, fixed)
 
 - `scan_symbols.sh` counted `nm`'s file-name lines, so a build directory named
@@ -1043,7 +1060,18 @@ bit-identical through JUCE 8, then stopped at two failures of our own tools:
 
 Run 50970839807 (`8e2e1b7`) then passed every job. No rule or threshold was relaxed.
 
-## Index: every finding and its status (end of P9)
+## F54. Test results are logs and JSON, not JUnit XML (P10, evidence rule)
+
+The specification's evidence rules ask that each test write machine-readable results
+(JUnit XML or JSON) that CI uploads. Checked in P10: CI uploads JSON for the engine-state
+dumps (`actual-states/*.json`), the benchmark (`bench.json`), the runtime comparison
+(`runtime-comparison.json`), T-ARCH and the parity results (`tests/data/parity/`). For the
+other tests it uploads plain CTest logs (`ctest.log`, `ctest-spec.log`, `ctest-juce8.log`,
+…). No job passes `--output-junit` to CTest. The rule is therefore **partly met**. The fix
+would be one CTest option per job, which changes CI and is not part of P10; it is recorded
+for the owner's decision. No test result is affected.
+
+## Index: every finding and its status (end of P10)
 
 | ID | Finding | Kind | Status |
 |---|---|---|---|
@@ -1078,7 +1106,7 @@ Run 50970839807 (`8e2e1b7`) then passed every job. No rule or threshold was rela
 | F29 | Shim `getIntValue`/`getDoubleValue` differed from real JUCE (11 of 3,232 cases) | Shim bug (ours) | Fixed in P7; 0 differences from JUCE 6.0.5; no effect on sound |
 | F30 | JUCE 6.0.5 and 8.0.6 parse 6 numeric edge cases differently | Observation | Shim follows 6.0.5; listed by every `test_shim` run |
 | F31 | Weak standard-library instantiations shared with JUCE | Integration note | None does floating-point work on Linux GCC/Clang; re-check in DUB MACHINE's build |
-| F32 | 20 upstream classes in the global namespace | Integration note | No clash with JUCE 8.0.6; unverified against DUB MACHINE's own code |
+| F32 | 20 upstream classes in the global namespace | Integration note | No clash with JUCE 8.0.6. P10 read-only check of DUB MACHINE `1670f0a` (source and portable DSP library): no shared name. **Open** until an integrated plug-in build is checked |
 | F33 | False positives and a note mismatch in the new P7 test tools; link edges read as headers (CI, CMake 3.31) | Test tools (ours) | Fixed (the last one after the checkpoint, found by CI) |
 | F34 | Seed history differs between fresh processes of different programs | Measurement note | Deterministic rows bit-identical for all 22 seed-sensitive fixtures; 44 fresh rows failed, explained (P8) |
 | F35 | `normalize`: upstream crashes on oversampling 30; our loader clamps | Upstream crash / deliberate deviation | Tier-1 REF-A threshold **not met** for this fixture (no reference output); explained |
@@ -1100,3 +1128,4 @@ Run 50970839807 (`8e2e1b7`) then passed every job. No rule or threshold was rela
 | F51 | Apple libc++: no float `from_chars`; `to_chars` needs 13.3; different `complex<float>` | Portability (P9) | Fixed (`decimal_number`); package targets 13.3; libc++ goldens unreviewed |
 | F52 | AArch64 `readelf` column broke `juce8_audit` | Test tool (ours, P9) | Fixed in `dd11095`; found by CI |
 | F53 | macOS `nm` "automatically hidden" broke `juce8_audit`; `render_cli` assumed a non-vDSP build | Test tools (ours, P9) | Fixed in `1b3f51d` and `8e2e1b7`; found by manual macOS run 50967580587 |
+| F54 | Test results are logs and JSON, not JUnit XML | Evidence rule (P10) | **Partly met**; CI change not made (owner's decision) |

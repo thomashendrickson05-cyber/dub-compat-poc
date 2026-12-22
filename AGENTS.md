@@ -38,16 +38,29 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   scope** (final commit `eb12beb`, CI green) and explicitly approved **P9 only**: native
   ARM64 (Apple Silicon build, vDSP and KISS FFT, T-DENORM on ARM64, T-ARCH, T-BENCH, all
   suites including T-JUCE8 on macOS, memory and stability, and a downloadable ARM64
-  renderer if feasible; see `docs/P9_COMPLETION.md`). P0–P8 are preserved milestones. P10
-  and later are not approved. Never merge the pull request, never force-push, never begin
-  integration with DUB MACHINE.
+  renderer if feasible; see `docs/P9_COMPLETION.md`). Later on 2026-12-22 the owner
+  **conditionally accepted P9** (final commit `a64211c`, CI green; G8 and G9 not met, ARM64
+  goldens unreviewed) and approved **P10 only**: the specification's "results and stop"
+  milestone (`docs/RESULTS.md`: every test with evidence, the go/no-go table, open problems,
+  an independent-review checklist; the results pull request), plus a **read-only** inspection
+  of the private DUB MACHINE repository and a proposed integration plan delivered to the
+  owner privately (never committed here). P0–P9 are preserved milestones. Integration, any
+  change to DUB MACHINE, and P11 or any later milestone are **not approved**. Never merge the
+  pull request, never force-push, never begin integration with DUB MACHINE.
 - **P9 rule:** never claim exact compatibility with modern retail Vital versions (1.5 and
   later, or any retail binary) until independently verified. REF-A is the public 1.0.6
   source; cross-architecture differences are reported (T-ARCH), not hidden; exact goldens
   for a new platform are committed only after review, and until then that platform's golden
   tests report "skipped", never "passed".
-- **P7 limitation, keep stated:** DUB MACHINE's own symbols were never checked; 20 upstream
-  classes in the global namespace could clash with same-named DUB MACHINE classes (F32).
+- **P7 limitation, keep stated:** DUB MACHINE's own symbols were never checked in an
+  integrated build; 20 upstream classes in the global namespace could clash with same-named
+  DUB MACHINE classes (F32). P10's read-only check of DUB MACHINE `1670f0a` (its source and
+  its portable DSP library) found no shared name, but its JUCE plug-in layer and a combined
+  link were not checked, so F32 stays open.
+- **P10 rule:** DUB MACHINE is private. Never copy its source, documents, parameter lists or
+  other details into this public repository; refer to it only by name and commit. Read it
+  only when the owner asks, and never commit, branch, open issues or pull requests, or run
+  workflows there.
 - **P8 rule:** parity thresholds come from the specification (section 4.13). Never loosen
   one to make a comparison pass; any calibration change is recorded with the old value,
   the new value, the reason and whether it was made after seeing results. A failed
@@ -190,7 +203,7 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Current P9 state and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
+| `HANDOFF.md` | Current P10 state and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
 | `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist (sanitizers, T-MULTI, fuzzing) |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding 10M `fuzz_preset` count on a dedicated machine |
@@ -198,5 +211,6 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/P7_COMPLETION.md` | P7 requirement-to-evidence checklist (JUCE 8.0.6 coexistence, symbol isolation) |
 | `docs/P8_COMPLETION.md` | P8 requirement-to-evidence checklist (reference parity) |
 | `docs/P9_COMPLETION.md` | P9 requirement-to-evidence checklist (native ARM64) |
+| `docs/RESULTS.md` | P10 final results: every test with status and evidence, go/no-go table, deliverables checklist, open problems, independent-review checklist |
 | `docs/PARITY_REPORT.md` | P8 parity report, generated from `tests/data/parity/` by `tools/parity/make_report.py`; never edit its generated part by hand |
 | `reference/README.md` | REF-A test-only reference renderer: provenance, build, scope limit |

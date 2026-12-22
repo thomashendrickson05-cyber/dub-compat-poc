@@ -23,8 +23,9 @@ integrated into DUB MACHINE yet.
 | P6 | Deterministic playback, random seed control, preset round-trip export | **Conditionally accepted** by the owner (final commit `c3f7301`). T-DET, T-ROUNDTRIP, T-MULTI (deterministic clause) and T-DENORM (x86) pass on Linux x86-64. **Condition:** T-DENORM passes only under a rule changed twice after seeing results (both changes recorded); strict compliance with the original every-block wording is not claimed. See `docs/P6_COMPLETION.md`. |
 | P7 | JUCE 8.0.6 coexistence (the engine linked next to real JUCE 8, as DUB MACHINE uses it) | **Accepted within its documented scope (2026-12-22).** T-JUCE8 passes on Linux x86-64: one executable links JUCE 8.0.6 and the engine with no duplicate-symbol warnings and no suppression flags, its renders are bit-identical to `compat-render`, and the engine libraries contain zero `juce::` symbols. Not tested on macOS or ARM64 (P9). See `docs/P7_COMPLETION.md`. |
 | P8 | Reference parity: the engine's output compared with upstream Vital's own code path (REF-A) and with an independent build (REF-B) | **Accepted within its documented scope (2026-12-22).** 173 original presets compared. 155 of the 156 presets in Vital 1.0.6's own format are **bit-identical** to the public Vital 1.0.6 code (REF-A), including the engine state after loading; the one exception is a deliberately broken preset that crashes upstream itself. Against REF-B, 342 of 346 renders meet every spectral threshold; the 4 others are explained. Linux x86-64 only; the retail Vital app was not used. See `docs/PARITY_REPORT.md` and `docs/P8_COMPLETION.md`. |
-| P9 | Native ARM64: Apple Silicon (macOS 15) and Linux ARM64 | **Implemented 2026-12-22; awaiting the owner's review.** Builds and passes every test suite on macOS 15 ARM64 (manual GitHub Actions run) and Linux ARM64, including JUCE 8.0.6 coexistence on macOS (32 of 32 renders bit-identical) and the memory and thread sanitizers (0 reports). The ARM64 sound differs from x86-64 only in tiny last-bit rounding, except two presets whose difference is fully explained; vDSP and KISS FFTs agree within −92 dBFS. **Two performance gates are not met** on GitHub's macOS runner: worst-block CPU load (p99 61 % for the heavy patch, limit 50 %; 101 % during a preset crossfade, limit 75 %) and memory (about 143 MiB per engine, provisional limit 128 MiB). A downloadable macOS ARM64 `compat-render` is an artifact of that run (not notarized). Exact ARM64 goldens are unreviewed, so those tests report "skipped". See `docs/P9_COMPLETION.md`. |
-| P10 and later | Further platforms, integration | **Not approved; not started** |
+| P9 | Native ARM64: Apple Silicon (macOS 15) and Linux ARM64 | **Conditionally accepted (2026-12-22).** Builds and passes every test suite on macOS 15 ARM64 (manual GitHub Actions run) and Linux ARM64, including JUCE 8.0.6 coexistence on macOS (32 of 32 renders bit-identical) and the memory and thread sanitizers (0 reports). The ARM64 sound differs from x86-64 only in tiny last-bit rounding, except two presets whose difference is fully explained; vDSP and KISS FFTs agree within −92 dBFS. **Two performance gates are not met** on GitHub's macOS runner: worst-block CPU load (p99 61 % for the heavy patch, limit 50 %; 101 % during a preset crossfade, limit 75 %) and memory (about 143 MiB per engine, provisional limit 128 MiB). A downloadable macOS ARM64 `compat-render` is an artifact of that run (not notarized). Exact ARM64 goldens are unreviewed, so those tests report "skipped". See `docs/P9_COMPLETION.md`. |
+| P10 | Results and stop: final results document, go/no-go table, review checklist | **Done 2026-12-22; awaiting the owner's review.** See `docs/RESULTS.md`. No no-go condition was found; gates G1 (one macOS sub-check untested), G2 (fuzz count), G5 (one explained preset), G8 (CPU) and G9 (memory) are not fully met. |
+| Later | Integration into DUB MACHINE, further platforms | **Not approved; not started.** An integration plan was given to the owner privately. |
 
 What exists now: the engine compiles without JUCE (P2); presets are loaded, validated and
 upgraded safely (P3); and P4 adds a real-time **engine host** (loads presets on a
@@ -224,9 +225,10 @@ examples). To build from source instead: Xcode command-line tools, CMake and Nin
 and `cmake --build build`.
 
 The owner accepted P4, conditionally accepted P5 (with the `fuzz_preset` count outstanding)
-and P6 (with the T-DENORM condition), accepted P7 and P8 within their documented scope, and
-authorized P9 only. P9 is implemented and awaits review; P10 and later are not approved and
-not started. The original specification was supplied privately and is not in this public
+and P6 (with the T-DENORM condition), accepted P7 and P8 within their documented scope,
+conditionally accepted P9, and authorized P10 only. P10 (the results document,
+`docs/RESULTS.md`) is done and awaits review; integration and anything later are not
+approved and not started. The original specification was supplied privately and is not in this public
 repository.
 
 ## What is in here
@@ -246,6 +248,7 @@ repository.
 | `docs/PARITY_REPORT.md` | The P8 reference parity report (generated) |
 | `docs/P8_COMPLETION.md` | P8 requirement-to-evidence checklist |
 | `docs/P9_COMPLETION.md` | P9 requirement-to-evidence checklist (native ARM64) |
+| `docs/RESULTS.md` | **P10 final results**: every test with status and evidence, go/no-go table, open problems, independent-review checklist |
 | `packaging/macos/README.txt` | README shipped inside the downloadable macOS renderer |
 | `tests/fuzz/` | T-FUZZ targets, replay driver, seed generator, dictionary, corpus and crash reproducers |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist |
