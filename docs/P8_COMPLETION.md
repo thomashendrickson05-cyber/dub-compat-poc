@@ -147,7 +147,9 @@ and note, T-MIDI file, state dump) and with REF-B (spectral metrics; chord and n
 
 ## Regression suites on the final P8 code
 
-P8 changed no file under `src/`, `include/`, `compat/` or `third_party/`. Local:
+P8 changed no file under `src/`, `include/`, `compat/` or `third_party/`. One test was
+corrected after CI found a measurement bug in it (F42: `host_denorm` read the FP register
+between two FP operations under Clang; the check is unchanged). Local, after that fix:
 GCC Release 46/46 and Clang Release 46/46 (`docs/evidence/p8/ctest-gcc.log`,
 `ctest-clang.log`; the builds were incremental because no engine source changed; build
 warnings 0). Sanitizer, fuzz-replay and JUCE 8 suites were not re-run locally in P8; they

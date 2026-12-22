@@ -101,9 +101,20 @@ fuzz smoke, and the three T-JUCE8 jobs); each finished `success` with every job 
 | `35263ca` (checkpoint: final run, report, findings) | 50930665002 | 50930677377 |
 | `10e0043` (P8 documentation) | 50931413597 | 50931421203 |
 
-This entry is added by one more documentation-only commit; its runs are checked the same
-way and reported in the final P8 report. `parity.yml` did not run (dispatch returns 404:
-the workflow is not on the default branch).
+| `9395680` (this CI record) | 50937147386: **failure** (one job) | 50937154066: success |
+
+**Failure on `9395680`, push run:** job "clang / ubuntu-24.04", test `host_denorm`, check
+"host FP control register unchanged after process()": changed in 1 of 33,750 blocks
+(timing part passed: max 1.108x). The pull-request run of the same commit passed. Cause:
+a measurement bug in the test, exposed by Clang's instruction scheduling (F42): the
+"before" read of the register was placed between two FP operations of the timing code, so
+a rare inexact add after the read was preserved by `process()` and seen as a change. Fixed
+in the test (barrier; the check itself is unchanged and now prints the differing bits).
+After the fix (`host_denorm-after-fix.log`): 0 of 33,750 blocks changed in the GCC, Clang,
+Clang ASan+UBSan and GCC ASan trees; full suites GCC 46/46 and Clang 46/46 again. No engine
+code changed. The fix commit and its runs are reported in the final P8 report.
+
+`parity.yml` did not run (dispatch returns 404: the workflow is not on the default branch).
 
 ## 2026-12-21 — P7 implemented: JUCE 8.0.6 coexistence (T-JUCE8)
 

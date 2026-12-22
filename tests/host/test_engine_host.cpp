@@ -1160,7 +1160,7 @@ struct TailRun {
   std::vector<double> cpu, wall, rmsPerSecond;
   Stereo out;
   std::uint64_t registerChanged = 0, ftzMissing = 0, nonFinite = 0;
-  unsigned observed = 0;
+  unsigned observed = 0, changedBits = 0, changedBefore = 0, changedAfter = 0;
 };
 
 constexpr int kDenormBlock = 128;
@@ -1220,15 +1220,26 @@ TailRun renderTail() {
     const unsigned hostState = kDenormHostStates[(b / kDenormBlocksPerSecond) % 2];  // alternate every second
     _mm_setcsr(hostState);
     const auto w0 = Clock::now();
-    const double c0 = threadCpuSeconds();
+    double c0 = threadCpuSeconds();
     // Read the register right next to process(): the timing arithmetic above and below sets the
-    // (sticky) inexact flag itself.
+    // (sticky) inexact flag itself. The empty asm takes c0 as an operand, so its arithmetic is
+    // finished before the read: without it Clang 18 placed the read between the multiply and the
+    // add of threadCpuSeconds(), and an inexact add after the read was then (correctly) preserved
+    // by process() and seen as a change (CI push run 50937147386; docs/UB_REPORT.md F42).
+#if defined(__GNUC__) || defined(__clang__)
+    asm volatile("" : "+x"(c0));
+#endif
     const unsigned before = _mm_getcsr();
     host.process(ptrs, kDenormBlock, nullptr, 0);
     const unsigned after = _mm_getcsr();
     const double c1 = threadCpuSeconds();
     const auto w1 = Clock::now();
-    if (after != before) ++run.registerChanged;
+    if (after != before) {
+      ++run.registerChanged;
+      run.changedBits |= after ^ before;
+      run.changedBefore = before;
+      run.changedAfter = after;
+    }
     const auto observed = static_cast<unsigned>(host.stats().observedFpRegisterInProcess);
     if ((observed & 0x8000u) == 0 || (observed & 0x0040u) == 0) ++run.ftzMissing;
     run.observed = observed;
@@ -1317,9 +1328,15 @@ int testDenorm() {
   }
   bool identical = true;
   std::uint64_t registerChanged = 0, ftzMissing = 0, nonFinite = 0;
+  unsigned changedBits = 0, changedBefore = 0, changedAfter = 0;
   for (const auto& run : runs) {
     identical = identical && sameAudio(run.out, runs[0].out);
     registerChanged += run.registerChanged;
+    changedBits |= run.changedBits;
+    if (run.registerChanged) {
+      changedBefore = run.changedBefore;
+      changedAfter = run.changedAfter;
+    }
     ftzMissing += run.ftzMissing;
     nonFinite += run.nonFinite;
   }
@@ -1355,6 +1372,9 @@ int testDenorm() {
               "FZ+DAZ missing inside process() in %llu blocks; observed in process 0x%04X\n",
               (unsigned long long)registerChanged, kRenders * kDenormTailBlocks, kDenormHostStates[0], kDenormHostStates[1],
               (unsigned long long)ftzMissing, runs[0].observed);
+  if (registerChanged)
+    std::printf("T-DENORM: FP register differences: bits 0x%04X (last change: before 0x%04X, after 0x%04X)\n",
+                changedBits, changedBefore, changedAfter);
   CHECK(nonFinite == 0);
   CHECK_MSG(identical, "the three tail renders are bit-identical (same signal measured)");
   CHECK_MSG(registerChanged == 0, "host FP control register unchanged after process()");

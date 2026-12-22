@@ -1,0 +1,20 @@
+[build] 38: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 136.64 us; last 10 s median 135.34 us (0.990x), p90 143.53 us (1.050x), p99 158.77 us (1.162x), max 201.89 us (1.478x); limit 1.5x = 204.96 us
+[build] 38: T-DENORM: FP register: changed by process() in 0 of 33750 blocks (host states 0x1F80 and 0x9FC0); FZ+DAZ missing inside process() in 0 blocks; observed in process 0x9FE0
+[build] 38: EngineHost denorm: 42 checks, 0 failures
+[build] The following tests passed:
+[build] 100% tests passed, 0 tests failed out of 1
+[build-clang] 38: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 145.50 us; last 10 s median 147.88 us (1.016x), p90 158.33 us (1.088x), p99 184.28 us (1.267x), max 207.69 us (1.427x); limit 1.5x = 218.25 us
+[build-clang] 38: T-DENORM: FP register: changed by process() in 0 of 33750 blocks (host states 0x1F80 and 0x9FC0); FZ+DAZ missing inside process() in 0 blocks; observed in process 0x9FE0
+[build-clang] 38: EngineHost denorm: 42 checks, 0 failures
+[build-clang] The following tests passed:
+[build-clang] 100% tests passed, 0 tests failed out of 1
+[build-asan] 38: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 560.86 us; last 10 s median 582.59 us (1.039x), p90 652.41 us (1.163x), p99 902.05 us (1.608x), max 1097.06 us (1.956x); limit 1.5x = 841.29 us
+[build-asan] 38: T-DENORM: FP register: changed by process() in 0 of 33750 blocks (host states 0x1F80 and 0x9FC0); FZ+DAZ missing inside process() in 0 blocks; observed in process 0x9FE0
+[build-asan] 38: EngineHost denorm: 42 checks, 0 failures
+[build-asan] The following tests passed:
+[build-asan] 100% tests passed, 0 tests failed out of 1
+[build-gcc-asan] 38: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 1968.25 us; last 10 s median 1740.12 us (0.884x), p90 1888.61 us (0.960x), p99 2743.49 us (1.394x), max 3020.85 us (1.535x); limit 1.5x = 2952.37 us
+[build-gcc-asan] 38: T-DENORM: FP register: changed by process() in 0 of 33750 blocks (host states 0x1F80 and 0x9FC0); FZ+DAZ missing inside process() in 0 blocks; observed in process 0x9FE0
+[build-gcc-asan] 38: EngineHost denorm: 42 checks, 0 failures
+[build-gcc-asan] The following tests passed:
+[build-gcc-asan] 100% tests passed, 0 tests failed out of 1

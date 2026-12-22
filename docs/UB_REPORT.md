@@ -695,6 +695,41 @@ retail Vital binaries use on each platform is not verified here; if a retail Lin
 Windows build used the KISS branch, Inharmonic Stretch presets would sound louder there
 than with this engine. No engine change was made.
 
+## F42. `host_denorm` register check read the register mid-arithmetic under Clang (P8, ours, test; fixed)
+
+**Found by CI:** push run 50937147386 (commit `9395680`), job "clang / ubuntu-24.04":
+`host_denorm` failed one check, "host FP control register unchanged after process()",
+in 1 of 33,750 blocks; the timing part passed (last 10 s median 1.003x, max 1.108x). The
+pull-request run of the same commit (50937154066) passed, and so had every earlier run.
+
+**Cause (test, not engine).** The test reads MXCSR immediately before and after
+`EngineHost::process()` and requires the two values to be equal; `process()` saves the
+register at entry and restores it at exit. The disassembly of the Clang 18 test binary
+shows the "before" read (`stmxcsr`) scheduled *between* the multiply and the add of the
+preceding `threadCpuSeconds()` (`mulsd` … `stmxcsr` … `addsd`); GCC keeps program order.
+The compiler may do this because, without FP-environment access enabled, it treats FP
+arithmetic as having no side effects. When the multiply is exact and the add is not, the
+add sets the sticky inexact flag (0x0020) after the "before" read but before `process()`
+saves the register; `process()` then restores exactly what it saved, so "after" carries
+the flag and differs from "before". The multiply `tv_nsec · 1e-9` is exact only when
+`tv_nsec` is a power of two (the mantissa of 1e-9 is odd), and the add is then inexact for
+`tv_sec ≥ 1`: shown by `docs/evidence/p8/inexact-flag-demo.log` (multiply leaves
+`0x1F80`, add gives `0x1FA0`). This explains a rare, timing-dependent failure in the Clang
+tree only. The failed block itself cannot be re-examined, so this is the established
+mechanism, not a replay of that block.
+
+**Fix.** An empty `asm volatile` with the timing value as an operand makes its arithmetic
+complete before the "before" read (verified in the new disassembly: `addsd` now precedes
+`stmxcsr`, and only integer instructions lie between the reads and the call). The check is
+unchanged (exact equality of the whole register, flags included), and the test now prints
+the differing bits if it ever fails again. Re-run after the fix
+(`docs/evidence/p8/host_denorm-after-fix.log`): 0 of 33,750 blocks changed in the GCC,
+Clang, Clang ASan+UBSan and GCC ASan trees. No engine code changed.
+
+The P6 condition is unaffected and still applies: in that re-run the slowest single block
+was above 1.5x in the two ASan trees (1.956x and 1.535x), so the original every-block
+wording would fail; T-DENORM passes only under the recorded rule.
+
 ## Index: every finding and its status (end of P8)
 
 | ID | Finding | Kind | Status |
@@ -740,3 +775,4 @@ than with this engine. No engine change was made.
 | F39 | REF-B output stage and seed base | Method decisions after seeing results | Recorded; no threshold changed |
 | F40 | P3 tier-2/3 fixtures inaudible for unison conversion | Test coverage | 14 fixtures added; all pass REF-B (SLOPPY rules, not retail) |
 | F41 | Upstream KISS inverse reads Inharmonic Stretch's index table (Q1 measured) | Upstream platform difference | Measured: `osc_morph_4` +19.9 LU on the KISS branch; shipped `kiss_fixed` matches REF-B (`juce_dsp`) |
+| F42 | `host_denorm` read MXCSR between two FP operations under Clang | Test measurement bug (ours) | Fixed in P8 (barrier; check unchanged, differing bits now printed); found by CI push run 50937147386 |

@@ -922,4 +922,6 @@ rows of seed-sensitive fixtures are explained by rule (F34) only when the same f
 deterministic rows pass.
 
 **No engine change.** P8 changed no file under `src/`, `include/`, `compat/` or
-`third_party/`; the patches are unchanged (0001–0007) and `verify_upstream.sh` passes.
+`third_party/`; the patches are unchanged (0001–0007) and `verify_upstream.sh` passes. One
+test was corrected (F42: `host_denorm` now finishes its timing arithmetic before reading
+the FP register; the check is unchanged).

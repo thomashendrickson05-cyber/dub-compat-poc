@@ -41,6 +41,10 @@
   156 bit-identical to REF-A (`normalize` crashes upstream, F35). REF-B: 342 of 346 renders
   pass. T-DSP: 66 of 68 rows pass (F36, F37 explained). Tier 2/3 (17): REF-B pass.
 - **No engine change**: nothing under `src/`, `include/`, `compat/`, `third_party/`.
+- **One test fix** (F42): CI found `host_denorm`'s FP-register check reading MXCSR between
+  two FP operations under Clang (1 of 33,750 blocks, push run 50937147386). The test now
+  forces the timing arithmetic to finish first; the check is unchanged and prints the
+  differing bits if it ever fails.
 
 ### How to reproduce P8
 
