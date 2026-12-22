@@ -349,16 +349,24 @@ def main():
         fail(f"compatibility libraries define allocator functions: {allocs}")
     print(f"[4c] allocator replacements defined by the compatibility libraries: {len(allocs)}")
 
-    visible_default, hidden = [], 0
+    visible_default, hidden, auto_hidden = [], 0, set()
     for lib in libs:
         if MACOS:
-            # nm -m: "<address> (<segment>,<section>) [weak] external|private external <name>"
+            # nm -m: "<address> (<segment>,<section>) [weak] external|private external
+            # [automatically hidden] [<annotations>] <name>". "weak external automatically
+            # hidden" is a weak definition the static linker may hide in the final image; it
+            # is still counted as default visibility here (the stricter reading), and each name
+            # is classified like any other (P9: the first macOS run read "automatically" as the
+            # symbol name).
             for line in sh(["nm", "-m", "--defined-only", lib]).stdout.splitlines():
-                m = re.search(r"\) (?:weak )?(private external|external) (?:\[[^\]]*\] )?(\S+)", line)
+                m = re.search(r"\) (?:weak )?(private external|external)( automatically hidden)? "
+                              r"(?:\[[^\]]*\] )*(\S+)$", line)
                 if not m:
                     continue
                 if m.group(1) == "external":
-                    visible_default.append(normal(m.group(2)))
+                    visible_default.append(normal(m.group(3)))
+                    if m.group(2):
+                        auto_hidden.add(normal(m.group(3)))
                 else:
                     hidden += 1
             continue
@@ -386,6 +394,10 @@ def main():
     print(f"[4d] visibility: {hidden} hidden definitions, {len(vd)} default (all standard-library templates: "
           f"{not non_std_default}); dynamic exports of juce8_coexistence: {len(dyn)} symbols, "
           f"{len(leaked)} from the compatibility code")
+    if MACOS:
+        auto_non_std = [d for m, d in zip(vd_mangled, vd) if m in auto_hidden and not is_std(m)]
+        print(f"     of the default ones, {len(auto_hidden)} are weak definitions marked 'automatically hidden' "
+              f"(counted as default), {len(auto_non_std)} of them outside the standard library")
 
     names = demangle(sorted(compat_defs))
     global_classes = set()

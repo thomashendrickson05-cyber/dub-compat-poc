@@ -201,3 +201,23 @@ No factory, commercial, third-party or private presets, wavetables, samples or r
 were used. The full private specification was used for requirements only and is not
 committed.
 
+
+## 12. P9 native ARM64 (2026-12-22)
+
+| File(s) | Origin | Licence |
+|---|---|---|
+| `src/core/decimal_number.{h,cpp}` | written for this project (portable decimal conversion; `std::from_chars` or `strtod_l` in the "C" locale) | AGPL-3.0-only |
+| `tests/unit/test_decimal_number.cpp` | written for this project; its edge-case table was computed with Python's correctly rounded `float()` (command recorded in `PROGRESS.md`) | AGPL-3.0-only |
+| `tests/fp_register.h` | written for this project from the register definitions in the Intel 64 and IA-32 manual (MXCSR) and the Arm Architecture Reference Manual (FPCR); no code copied | AGPL-3.0-only |
+| `tests/unit/test_arch_conversions.cpp` | written for this project; copies the conversion of project patch 0003 (applied to upstream `synth_oscillator.cpp`) to compare it with the unpatched expression | AGPL-3.0-only AND GPL-3.0-or-later |
+| `tests/bench/bench_engine.cpp`, `tools/arch/arch_renders.py`, `tools/arch/arch_compare.py` | written for this project (`arch_compare.py` reuses `tools/parity/compare.py`) | AGPL-3.0-only |
+| `cmake/toolchains/aarch64-linux-gnu.cmake`, `cmake/toolchains/aarch64-linux-gnu-clang.cmake` | written for this project | AGPL-3.0-only |
+| `.github/workflows/macos-arm64.yml` | written for this project (manual dispatch only; its jobs follow the private specification's section 4.14). Also on `main` as commit `99056af`, the owner's one-off approval, so GitHub can dispatch it | AGPL-3.0-only |
+| `packaging/macos/README.txt` | written for this project; shipped in the downloadable macOS package with `LICENSE`, `THIRD_PARTY_LICENSES.md`, this file and the complete corresponding source (`git archive` of the same commit) | AGPL-3.0-only |
+| Portability edits: `tools/scripts/scan_symbols.sh`, `tools/scripts/audit_juce8.py`, `tools/scripts/apply_patches.sh`, `tests/build/check_no_network.sh`, `tests/build/verifier_negative_test.sh`, `tools/common/counting_allocator.h`, `tests/juce8/*`, `tests/host/test_engine_host.cpp`, `tests/unit/test_preset_api.cpp`, `tests/unit/test_fft_patch.cpp`, CMake files, `linux.yml` | project files edited for macOS and AArch64 | unchanged (AGPL-3.0-only; `tests/juce8/` as recorded in section 10) |
+
+P9 vendors nothing new and changes no upstream file or patch. Tools used only to check
+the ARM64 build and never distributed: Ubuntu's `gcc-aarch64-linux-gnu` and
+`g++-aarch64-linux-gnu` 13.3, Clang 18 with the GNU cross sysroot, `qemu-user` 8.2
+(`qemu-aarch64`, `qemu-x86_64`), Clang 19 and LLVM libc++ 18/19 (the libc++ portability
+build), valgrind massif (the memory breakdown).
