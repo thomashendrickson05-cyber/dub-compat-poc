@@ -1,0 +1,247 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# P9: native ARM64 validation on macOS (specification section 4.14, milestone P9).
+#
+# MANUAL DISPATCH ONLY. The owner authorized macOS GitHub Actions runs on 2026-12-22 for
+# P9 validation only (AGENTS.md). Never add a push, pull_request, schedule, label or any
+# other automatic trigger to this file.
+#
+# Jobs:
+#   x86-reference     T-ARCH input: every valid and parity fixture rendered on x86-64 Linux
+#                     (Clang, kiss_fixed FFT), uploaded for the comparison job.
+#   macos             macos-15 (Apple Silicon): build with JUCE 8.0.6 (spec configure line),
+#                     the full suite including T-JUCE8, T-DENORM with FPCR.FZ and T-FFT for
+#                     vDSP, the fx_chain render with --report, T-BENCH, scan_symbols.sh,
+#                     T-ARCH (x86-64 vs ARM64, and vDSP vs KISS FFT on the same Mac), and a
+#                     downloadable compat-render package with its corresponding source.
+#   macos-sanitizers  ASan+UBSan and TSan over the full suite on macos-15.
+# Results are printed in the job logs (TARCH, TBENCH lines) as well as uploaded.
+name: macos-arm64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  x86-reference:
+    name: T-ARCH x86-64 reference renders / clang / ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CC: clang
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
+          clang++ --version; cmake --version
+      - name: Build compat-render (Release, kiss_fixed FFT)
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCOMPAT_BUILD_TESTS=OFF
+          cmake --build build --target compat-render
+      - name: Render the T-ARCH set
+        run: |
+          python3 -I tools/arch/arch_renders.py --compat-render build/compat-render --fixtures tests/fixtures \
+            --out tarch-x86_64 --label linux-x86_64-clang-kiss_fixed --jobs 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tarch-linux-x86_64-clang
+          path: tarch-x86_64
+          retention-days: 14
+          if-no-files-found: error
+
+  macos:
+    name: build, suites, T-JUCE8, T-BENCH, T-ARCH, package / macos-15 arm64
+    runs-on: macos-15
+    needs: x86-reference
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versions
+        run: |
+          sw_vers && uname -m && xcrun clang --version && cmake --version
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          ld -v 2>&1 | head -2 || true
+
+      - name: Install tools
+        run: |
+          command -v ninja >/dev/null || brew install ninja
+          ninja --version; python3 --version
+
+      - name: Verify vendored upstream (hashes, allowlist, licences, patches)
+        run: tools/scripts/verify_upstream.sh
+
+      - name: Configure (spec 4.14; fetches JUCE 8.0.6 for T-JUCE8)
+        run: |
+          set -o pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON 2>&1 | tee configure.log
+          git -C build/_deps/juce-src rev-parse HEAD
+
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build --parallel 3 2>&1 | tee build.log
+          echo "warnings in build log: $(grep -c 'warning:' build.log || true)"
+          echo "warnings outside third_party and JUCE: $(grep 'warning:' build.log | grep -v -e third_party/vital -e _deps/juce-src | grep -c . || true)"
+          file build/compat-render
+
+      - name: T-JUCE8 (render comparison, link and symbol audit)
+        run: ctest --test-dir build -L juce8 -V 2>&1 | tee ctest-juce8.log; exit ${PIPESTATUS[0]}
+
+      - name: Spec suite (ctest -L "unit|integration|stress|juce8")
+        run: ctest --test-dir build -L "unit|integration|stress|juce8" --output-on-failure 2>&1 | tee ctest-spec.log; exit ${PIPESTATUS[0]}
+
+      - name: Full suite (every test except T-BENCH; exact x86-64 goldens report and skip here)
+        run: ctest --test-dir build -LE "juce8|bench" --output-on-failure -V 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
+
+      - name: fx_chain render with --report
+        run: |
+          build/compat-render --preset tests/fixtures/fx_chain.vital --out fx_chain.wav --report fx_chain.json \
+            --notes 48,51,55,58
+          cat fx_chain.json
+
+      - name: T-BENCH (report only; G8 and G9 judged from these numbers)
+        run: ctest --test-dir build -L bench -V 2>&1 | tee ctest-bench.log; exit ${PIPESTATUS[0]}
+
+      - name: T-NET static half and symbol scan
+        run: tools/scripts/scan_symbols.sh build 2>&1 | tee scan-symbols.log; exit ${PIPESTATUS[0]}
+
+      - name: Build compat-render with the KISS FFT (T-ARCH split of FFT and architecture)
+        run: |
+          cmake -S . -B build-kiss -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DVCOMPAT_BUILD_TESTS=OFF -DVCOMPAT_FFT=kiss_fixed
+          cmake --build build-kiss --parallel 3 --target compat-render
+
+      - name: T-ARCH renders (vDSP default build and KISS build)
+        run: |
+          python3 -I tools/arch/arch_renders.py --compat-render build/compat-render --fixtures tests/fixtures \
+            --out tarch-macos-vdsp --label macos-arm64-appleclang-vdsp --jobs 3
+          python3 -I tools/arch/arch_renders.py --compat-render build-kiss/compat-render --fixtures tests/fixtures \
+            --out tarch-macos-kiss --label macos-arm64-appleclang-kiss_fixed --jobs 3
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tarch-linux-x86_64-clang
+          path: tarch-x86_64
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: T-ARCH comparisons (report only; residual above -60 dBFS is investigated)
+        run: |
+          python -m venv venv
+          venv/bin/pip install --quiet -r tools/parity/requirements.txt
+          echo "== architecture and compiler: x86-64 Linux clang (KISS) vs macOS ARM64 Apple clang (KISS)"
+          venv/bin/python -I tools/arch/arch_compare.py tarch-x86_64 tarch-macos-kiss \
+            --out tarch-arch.json --markdown tarch-arch.md | tee tarch-arch.log
+          echo "== FFT backend on the same Mac: KISS (kiss_fixed) vs vDSP"
+          venv/bin/python -I tools/arch/arch_compare.py tarch-macos-kiss tarch-macos-vdsp \
+            --out tarch-fft.json --markdown tarch-fft.md | tee tarch-fft.log
+          echo "== overall: x86-64 Linux clang (KISS) vs macOS ARM64 default build (vDSP)"
+          venv/bin/python -I tools/arch/arch_compare.py tarch-x86_64 tarch-macos-vdsp \
+            --out tarch-overall.json --markdown tarch-overall.md | tee tarch-overall.log
+          cat tarch-arch.md tarch-fft.md tarch-overall.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Package compat-render for download (macOS 11+, arm64, vDSP)
+        run: |
+          set -euo pipefail
+          SHORT=${GITHUB_SHA::7}
+          PKG=compat-render-macos-arm64-$SHORT
+          cmake -S . -B build-pkg -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DVCOMPAT_BUILD_TESTS=OFF
+          cmake --build build-pkg --parallel 3 --target compat-render vcompat-preset
+          mkdir -p dist/$PKG
+          cp build-pkg/compat-render build-pkg/vcompat-preset dist/$PKG/
+          cp LICENSE THIRD_PARTY_LICENSES.md SOURCE_PROVENANCE.md dist/$PKG/
+          cp packaging/macos/README.txt dist/$PKG/README.txt
+          git archive --format=tar.gz --prefix=dub-compat-poc-$SHORT/ -o dist/$PKG/source-$SHORT.tar.gz HEAD
+          echo "$GITHUB_SHA" > dist/$PKG/COMMIT.txt
+          file dist/$PKG/compat-render dist/$PKG/vcompat-preset
+          lipo -archs dist/$PKG/compat-render
+          otool -l dist/$PKG/compat-render | grep -A3 LC_BUILD_VERSION | head -4
+          otool -L dist/$PKG/compat-render
+          codesign -dv dist/$PKG/compat-render 2>&1 | head -4 || true
+          # The packaged binary must render exactly what the tested build renders.
+          dist/$PKG/compat-render --preset tests/fixtures/fx_chain.vital --out pkg_fx_chain.wav --notes 48,51,55,58
+          if cmp -s fx_chain.wav pkg_fx_chain.wav; then echo "package render identical to the tested build: yes"
+          else echo "package render identical to the tested build: NO"; exit 1; fi
+          (cd dist && ditto -c -k --keepParent $PKG $PKG.zip)
+          shasum -a 256 dist/$PKG.zip | tee dist/$PKG.zip.sha256
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64-results
+          path: |
+            configure.log
+            build.log
+            ctest-juce8.log
+            ctest-spec.log
+            ctest.log
+            ctest-bench.log
+            scan-symbols.log
+            fx_chain.json
+            fx_chain.wav
+            build/tests/bench.json
+            build/tests/actual-states/*.json
+            tarch-*.json
+            tarch-*.md
+            tarch-*.log
+          if-no-files-found: warn
+
+      - name: Upload the renderer package
+        uses: actions/upload-artifact@v4
+        with:
+          name: compat-render-macos-arm64
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+          if-no-files-found: error
+
+  macos-sanitizers:
+    name: ${{ matrix.name }} / macos-15 arm64
+    runs-on: macos-15
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: asan-ubsan
+            sanitize: "address;undefined"
+          - name: tsan
+            sanitize: "thread"
+    env:
+      # LeakSanitizer is not available with Apple's toolchain on arm64 macOS; leaks are
+      # checked by the Linux ASan job.
+      ASAN_OPTIONS: abort_on_error=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+      TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions and tools
+        run: |
+          sw_vers && uname -m && xcrun clang --version && cmake --version
+          command -v ninja >/dev/null || brew install ninja
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 "-DVCOMPAT_SANITIZE=${{ matrix.sanitize }}"
+      - name: Build
+        run: cmake --build build --parallel 3
+      - name: Test (full suite except T-BENCH timings; sanitizer reports abort the test)
+        run: ctest --test-dir build -LE bench --output-on-failure -j3 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64-${{ matrix.name }}-logs
+          path: ctest.log
+          if-no-files-found: warn
