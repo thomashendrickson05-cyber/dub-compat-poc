@@ -22,8 +22,9 @@ integrated into DUB MACHINE yet.
 | P5 | Sanitizers (upstream code included), multi-instance stress, fuzzing | **Conditionally accepted** by the owner (final commit `140134f`). **One criterion is still outstanding:** `fuzz_preset` ran 642,803 of the required 10,000,000 executions; it must be finished on a dedicated machine (`docs/FUZZ_PRESET_COMPLETION.md`). See `docs/P5_COMPLETION.md`. |
 | P6 | Deterministic playback, random seed control, preset round-trip export | **Conditionally accepted** by the owner (final commit `c3f7301`). T-DET, T-ROUNDTRIP, T-MULTI (deterministic clause) and T-DENORM (x86) pass on Linux x86-64. **Condition:** T-DENORM passes only under a rule changed twice after seeing results (both changes recorded); strict compliance with the original every-block wording is not claimed. See `docs/P6_COMPLETION.md`. |
 | P7 | JUCE 8.0.6 coexistence (the engine linked next to real JUCE 8, as DUB MACHINE uses it) | **Accepted within its documented scope (2026-12-22).** T-JUCE8 passes on Linux x86-64: one executable links JUCE 8.0.6 and the engine with no duplicate-symbol warnings and no suppression flags, its renders are bit-identical to `compat-render`, and the engine libraries contain zero `juce::` symbols. Not tested on macOS or ARM64 (P9). See `docs/P7_COMPLETION.md`. |
-| P8 | Reference parity: the engine's output compared with upstream Vital's own code path (REF-A) and with an independent build (REF-B) | **Implemented 2026-12-22; awaiting the owner's review.** 173 original presets compared. 155 of the 156 presets in Vital 1.0.6's own format are **bit-identical** to the public Vital 1.0.6 code (REF-A), including the engine state after loading; the one exception is a deliberately broken preset that crashes upstream itself. Against REF-B, 342 of 346 renders meet every spectral threshold; the 4 others are explained. Linux x86-64 only; the retail Vital app was not used. See `docs/PARITY_REPORT.md` and `docs/P8_COMPLETION.md`. |
-| P9 and later | Native ARM64, platforms, integration | **Not approved; not started** |
+| P8 | Reference parity: the engine's output compared with upstream Vital's own code path (REF-A) and with an independent build (REF-B) | **Accepted within its documented scope (2026-12-22).** 173 original presets compared. 155 of the 156 presets in Vital 1.0.6's own format are **bit-identical** to the public Vital 1.0.6 code (REF-A), including the engine state after loading; the one exception is a deliberately broken preset that crashes upstream itself. Against REF-B, 342 of 346 renders meet every spectral threshold; the 4 others are explained. Linux x86-64 only; the retail Vital app was not used. See `docs/PARITY_REPORT.md` and `docs/P8_COMPLETION.md`. |
+| P9 | Native ARM64: Apple Silicon (macOS 15) and Linux ARM64 | **Implemented 2026-12-22; awaiting the owner's review.** Builds and passes every test suite on macOS 15 ARM64 (manual GitHub Actions run) and Linux ARM64, including JUCE 8.0.6 coexistence on macOS (32 of 32 renders bit-identical) and the memory and thread sanitizers (0 reports). The ARM64 sound differs from x86-64 only in tiny last-bit rounding, except two presets whose difference is fully explained; vDSP and KISS FFTs agree within −92 dBFS. **Two performance gates are not met** on GitHub's macOS runner: worst-block CPU load (p99 61 % for the heavy patch, limit 50 %; 101 % during a preset crossfade, limit 75 %) and memory (about 143 MiB per engine, provisional limit 128 MiB). A downloadable macOS ARM64 `compat-render` is an artifact of that run (not notarized). Exact ARM64 goldens are unreviewed, so those tests report "skipped". See `docs/P9_COMPLETION.md`. |
+| P10 and later | Further platforms, integration | **Not approved; not started** |
 
 What exists now: the engine compiles without JUCE (P2); presets are loaded, validated and
 upgraded safely (P3); and P4 adds a real-time **engine host** (loads presets on a
@@ -210,12 +211,21 @@ preset collection was imported or tested here. All bundled fixtures are original
 Options: `-DVCOMPAT_FFT=auto|vdsp|kiss_fixed|kiss_upstream`,
 `-DVCOMPAT_X86_AVX2=ON`, `-DVCOMPAT_BUILD_TESTS=OFF`,
 `-DVCOMPAT_SANITIZE="address;undefined"`. Exact golden tests cover `kiss_fixed` on
-the documented Linux toolchains. Both KISS implementations remain preserved and
-regression-tested. Other platforms/FFT audio comparisons remain unverified.
+the documented Linux x86-64 toolchains (libstdc++); on any other platform they report
+"skipped". Both KISS implementations and Apple vDSP remain preserved and regression-tested.
+P9 compared macOS ARM64 (vDSP and KISS) and Linux ARM64 against x86-64 (T-ARCH,
+`docs/UB_REPORT.md` F47); Windows remains untested.
+
+**On a Mac (Apple Silicon, macOS 13.3 or later):** download the artifact
+`compat-render-macos-arm64` from the manual "macos-arm64" GitHub Actions run listed in
+`docs/P9_COMPLETION.md` and follow the `README.txt` inside (first-run Gatekeeper steps,
+examples). To build from source instead: Xcode command-line tools, CMake and Ninja, then
+`cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64`
+and `cmake --build build`.
 
 The owner accepted P4, conditionally accepted P5 (with the `fuzz_preset` count outstanding)
-and P6 (with the T-DENORM condition), accepted P7 within its documented scope, and
-authorized P8 only. P8 is implemented and awaits review; P9 and later are not approved and
+and P6 (with the T-DENORM condition), accepted P7 and P8 within their documented scope, and
+authorized P9 only. P9 is implemented and awaits review; P10 and later are not approved and
 not started. The original specification was supplied privately and is not in this public
 repository.
 
@@ -235,6 +245,8 @@ repository.
 | `tests/fixtures/parity/`, `tests/data/parity/` | The 149 original parity presets and the per-preset comparison results |
 | `docs/PARITY_REPORT.md` | The P8 reference parity report (generated) |
 | `docs/P8_COMPLETION.md` | P8 requirement-to-evidence checklist |
+| `docs/P9_COMPLETION.md` | P9 requirement-to-evidence checklist (native ARM64) |
+| `packaging/macos/README.txt` | README shipped inside the downloadable macOS renderer |
 | `tests/fuzz/` | T-FUZZ targets, replay driver, seed generator, dictionary, corpus and crash reproducers |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding P5 `fuzz_preset` 10M count |

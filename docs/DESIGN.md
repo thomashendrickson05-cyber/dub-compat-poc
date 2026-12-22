@@ -1032,3 +1032,20 @@ must render fx_chain byte-identically to the tested build, and contains `compat-
 `vcompat-preset`, `LICENSE`, `THIRD_PARTY_LICENSES.md`, `SOURCE_PROVENANCE.md`, a README
 (`packaging/macos/README.txt`: Gatekeeper steps, examples, limits) and `git archive` of the
 same commit as the complete corresponding source (GPL/AGPL distribution).
+
+**Results and outcome.** Manual run 50970839807 (`8e2e1b7`) passed every job; the
+requirement-by-requirement record is `docs/P9_COMPLETION.md`, the findings are F43–F53 in
+`docs/UB_REPORT.md`. No engine code changed in P9; the one loader change is the portable
+decimal reader (F51). Two gates are not met on the specified runner and were not relaxed:
+G8 (heavy p99 61.2 %, crossfade p99 100.6 %) and the provisional G9 (143.3 MiB per engine on
+macOS, up to 154.6 MiB on Linux), both properties of upstream's DSP and its per-voice
+preallocation. On macOS the vDSP and KISS FFTs agree within −92 dBFS in every T-ARCH render;
+the x86-64-to-ARM64 differences come from the architecture (F43–F46).
+
+**Repository structure.** A manual workflow can only be dispatched when its file exists on
+the default branch. With the owner's approval (2026-12-22) `main` received exactly one
+commit, `99056af`, adding `.github/workflows/macos-arm64.yml`; runs are dispatched with
+`ref` set to the P9 branch, so the branch's copy is what runs. Because the branch edited the
+file afterwards, GitHub then saw an add/add conflict and stopped creating pull-request runs;
+`60c36cd` merges `main` into the branch with strategy "ours" (tree unchanged), which ends the
+conflict. `main` was not changed again and the pull request is not merged.

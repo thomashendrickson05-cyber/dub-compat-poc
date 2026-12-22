@@ -1,8 +1,84 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P8 implemented, awaiting the owner's review (approved P8 only)
+## Active state — P9 implemented, awaiting the owner's review (approved P9 only)
 
 **Read this section first.**
+
+- 2026-12-22: the owner **accepted P8 within its documented scope** (final commit
+  `eb12bebd64e66a71a45d7c4fbac1c114181bef60`) and authorized **P9 only**: native ARM64 for an
+  M1 Mac, vDSP and KISS FFT compatibility, cross-platform comparisons, JUCE 8.0.6 on macOS,
+  memory, stability and performance, and a downloadable ARM64 renderer. Manual macOS runs
+  (`workflow_dispatch` only) are authorized **for P9 validation only**. **P10 and later are
+  not approved.** Never merge, never force-push, never touch DUB MACHINE, never integrate,
+  no private or third-party presets, no claim of exact compatibility with retail Vital 1.5+.
+- **`main` has one owner-approved extra commit**, `99056af` (only the macOS workflow file),
+  because GitHub dispatches a manual workflow only when its file is on the default branch.
+  Dispatch with `ref` = `claude/festive-feynman-hlu4ua`; the branch's copy runs. No other
+  change to `main` is approved. `60c36cd` merged `main` into the branch (strategy "ours",
+  tree unchanged) to end the add/add conflict that had stopped pull-request runs. If you edit
+  `macos-arm64.yml` on the branch again, the pull request stays mergeable (the merge is
+  recorded), but **never** push the new copy to `main` without asking the owner.
+- P9 is implemented. Checklist: `docs/P9_COMPLETION.md`. Findings F43–F53:
+  `docs/UB_REPORT.md`. Design: `docs/DESIGN.md` §17. Log: `PROGRESS.md` (P9 entry).
+  Evidence: `docs/evidence/p9/`.
+- Carried forward unchanged: the P5 `fuzz_preset` count (642,803 of 10,000,000;
+  **outstanding**), the P6 T-DENORM condition, F32.
+
+### What P9 delivered
+
+- **macOS 15 ARM64 (run 50970839807, `8e2e1b7`, all four jobs green):** native build with 0
+  warnings in project code; T-JUCE8 (32 of 32 bit-identical, audit PASS); full suite 49 tests
+  (45 passed, 4 skipped); ASan+UBSan and TSan with 0 reports; T-FFT vDSP (2,027 checks, error
+  7.8e-9); T-DENORM on ARM64 (under the P6 rule; FPCR unchanged in 0 of 33,750 blocks); T-DET;
+  T-NET (Accelerate, libc++, libSystem only; network denied at run time); T-BENCH; T-ARCH.
+- **Linux ARM64 (Neoverse-N2) on every push:** GCC and Clang full suites, T-ARCH, T-BENCH,
+  T-JUCE8 (GCC).
+- **T-ARCH (report only, F47):** ARM64 differs from x86-64 below audibility in loudness for
+  all but `osc_warp_3`/`osc_warp_6` (explained: F44, F45); the mechanisms are FMA contraction
+  (F43), `toInt` rounding (F44), out-of-range conversion (F45) and x86 approximate reciprocals
+  (F46, which is also the root cause of F22). On macOS, vDSP against KISS: every render
+  within −92 dBFS.
+- **Gates:** G1 met (macOS: `shim_no_file_access` not run, no `strace`); G6 met; **G8 not
+  met** (heavy p99 61.2 %, crossfade p99 100.6 % on macos-15); **G9 not met** (143.3 MiB
+  macOS, up to 154.6 MiB Linux; provisional 128 MiB). Not relaxed.
+- **Downloadable renderer:** artifact `compat-render-macos-arm64` of run 50970839807
+  (expires 2027-03-22); zip SHA-256 `4578d85f…2f4b`; not notarized; README with the
+  Gatekeeper steps; licences and full source included.
+- **One loader portability fix** (F51, `src/core/decimal_number.cpp`); no engine change.
+
+### How to reproduce P9
+
+- Linux ARM64: `linux.yml` runs on every push (jobs `gcc / ubuntu-24.04-arm`,
+  `clang / ubuntu-24.04-arm`, `T-JUCE8 gcc / JUCE 8.0.6 / ubuntu-24.04-arm`).
+- macOS: only with the owner's authorization, dispatch manually:
+
+```bash
+gh api -X POST repos/thomashendrickson05-cyber/dub-compat-poc/actions/workflows/macos-arm64.yml/dispatches -f ref=claude/festive-feynman-hlu4ua
+```
+
+- Read job logs with `gh api repos/thomashendrickson05-cyber/dub-compat-poc/actions/jobs/JOB_ID/logs`
+  (artifact downloads may be blocked in a cloud container; the logs print every result).
+- Local AArch64: cross toolchains in `cmake/toolchains/`; run under
+  `qemu-aarch64 -L /usr/aarch64-linux-gnu` for renders only, never timing.
+- Decimal table check: `python3 -I tools/scripts/check_decimal_table.py`.
+
+### Known limitations carried forward
+
+- ARM64 exact goldens are unreviewed: reported as skipped, never passed, until the owner
+  reviews them (AGENTS.md P9 rule).
+- REF-A was not built on ARM64; P8's parity results remain x86-64 Linux results.
+- G8 and G9 are not met; any improvement means changing upstream DSP and must keep output
+  bit-identical (outside P9).
+- The renderer is not notarized; the owner's own M1 has not been measured.
+- P5 `fuzz_preset` count outstanding; P6 T-DENORM condition; F32.
+
+**Next steps:**
+1. Wait for the owner's review of P9.
+2. If asked, finish the `fuzz_preset` count with `docs/FUZZ_PRESET_COMPLETION.md`.
+3. Do not start P10 or any later milestone, and do not run macOS workflows beyond P9
+   validation, without approval.
+
+## Previous state — P8 implemented (accepted within its documented scope 2026-12-22)
 
 - 2026-12-22: the owner **accepted P7 within its documented scope** (final commit
   `bd80cd37feb269cb2b7aad4ebb75f1b49009f265`, GitHub Actions push run 50912158161 and pull

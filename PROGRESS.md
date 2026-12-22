@@ -1,5 +1,137 @@
 # Progress log (newest first)
 
+## 2026-12-22 — P9 implemented: native ARM64 (Apple Silicon and Linux ARM64)
+
+Scope: P9 only. The owner accepted P8 within its documented scope (final commit `eb12beb`)
+and authorized manual macOS runs (`workflow_dispatch` only) for P9 validation. Carried
+forward unchanged: the P5 `fuzz_preset` criterion is still **outstanding** (642,803 of
+10,000,000 executions; not passed; `fuzz_preset_read` is not a substitute; procedure in
+`docs/FUZZ_PRESET_COMPLETION.md`); the P6 condition (T-DENORM passes only under the rule
+changed twice after seeing results; strict compliance is not claimed, on ARM64 either);
+F32 (DUB MACHINE's symbols unchecked). Exact compatibility with retail Vital (1.5 and later)
+is **not** claimed. Checklist: `docs/P9_COMPLETION.md`. Design: `docs/DESIGN.md` §17.
+Findings F43–F53: `docs/UB_REPORT.md`. Evidence: `docs/evidence/p9/`.
+
+### Baseline check
+
+`eb12bebd64e66a71a45d7c4fbac1c114181bef60` was the remote head when P9 started; GitHub
+Actions on it: push run 50943582111 and pull-request run 50943588871, both `success`.
+
+### Repository structure (owner-approved)
+
+GitHub refused to dispatch `macos-arm64.yml` (HTTP 404: a manual workflow must exist on the
+default branch). As instructed, this was reported and the owner's approval requested; the
+owner chose "add the file to main". `main` received exactly one commit, `99056af`, adding
+only `.github/workflows/macos-arm64.yml` (identical to the branch's copy at that time).
+Runs are dispatched with `ref` set to the P9 branch. The branch then edited the file again,
+which GitHub treats as an add/add merge conflict, and pull-request runs stopped for
+`d7f0646`–`8e2e1b7`; `60c36cd` merges `main` into the branch with strategy "ours" (tree
+before and after `915c21c1d82b078df13093d4f51660bfff3e28e2`), and the pull request became
+mergeable again: push run 50975170430 and pull-request run 50975179677 on `60c36cd`, both
+`success` (12 jobs each). `main` was not changed again.
+
+### What was built
+
+- Native ARM64 support in tests and tools: FPCR checks (`tests/fp_register.h`), T-DENORM on
+  ARM64, `test_fft_vdsp`, `test_arch_conversions`, `bench_engine` (T-BENCH), `tools/arch/`
+  (T-ARCH), Mach-O support in `scan_symbols.sh` and `audit_juce8.py`, `sandbox-exec` for
+  T-NET on macOS, BSD `patch` and `perl -pi` portability, AArch64 cross toolchain files.
+- Golden policy: exact goldens are reviewed for x86-64 Linux with libstdc++ only; any other
+  platform reports the comparison and exits 77 (skipped, never passed).
+- Loader portability (F51): `src/core/decimal_number.{h,cpp}`; Apple's libc++ lacks
+  floating-point `std::from_chars`. `tools/scripts/check_decimal_table.py` recomputes the
+  test's edge-case table with Python's `float()`:
+
+```text
+$ python3 -I tools/scripts/check_decimal_table.py
+43 rows checked, 0 mismatches
+```
+
+- CI: `linux.yml` gained `gcc / ubuntu-24.04-arm`, `clang / ubuntu-24.04-arm` and
+  `T-JUCE8 gcc / JUCE 8.0.6 / ubuntu-24.04-arm` (every push); `macos-arm64.yml` (manual only).
+- macOS package: `packaging/macos/README.txt` and the package step (deployment target 13.3).
+- No engine change: nothing under `include/`, `compat/` or `third_party/`; patches unchanged.
+
+### Manual macOS runs
+
+| Run | Commit | Result |
+|---|---|---|
+| 50964576019 | `568e134` | cancelled after both sanitizer jobs failed to compile `json_value.cpp` (no float `from_chars`, F51) |
+| 50967580587 | `d7f0646` | failure in two of our test tools (F53); build, `juce8_selftest`, 32/32 JUCE 8 renders passed |
+| 50969858323 | `1b3f51d` | cancelled (would hit the `render_cli` failure fixed in `8e2e1b7`) |
+| **50970839807** | `8e2e1b7` | **success**, all four jobs: https://github.com/thomashendrickson05-cyber/dub-compat-poc/actions/runs/50970839807 |
+
+Real output from run 50970839807 (excerpts; full excerpt file
+`docs/evidence/p9/macos-arm64-run-50970839807.log`):
+
+```text
+ProductVersion:		15.8.3
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+warnings in build log: 2
+warnings outside third_party and JUCE: 0
+51: juce8_coexistence selftest: 59 checks, 0 failures
+52: T-JUCE8 render comparison: 32 of 32 renders bit-identical to compat-render
+53:      of the default ones, 4 are weak definitions marked 'automatically hidden' (counted as default), 0 of them outside the standard library
+53: RESULT: PASS
+100% tests passed out of 28        (specification label set; shim_no_file_access skipped)
+100% tests passed out of 49        (full suite; preset_load, preset_upgrade, fixture_reproducibility, shim_no_file_access skipped)
+20: T-FFT (vdsp, upstream Accelerate branch): 2027 checks, 0 failures
+19: T-ARCH conversions: 82 checks, 0 failures
+42: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 123.21 us; last 10 s median 123.75 us (1.004x), p90 128.96 us (1.047x), p99 132.54 us (1.076x), max 147.96 us (1.201x); limit 1.5x = 184.81 us
+42: T-DENORM: FP register (FPCR): changed by process() in 0 of 33750 blocks (host states 0x0000 and 0x1000000); flush bits 0x1000000 missing inside process() in 0 blocks; observed in process 0x1000000
+35: alloc: counting mode operator_new; fixtures with measured allocations: 0
+47: render_tests det: 0 failure(s)
+27: network probe inside the sandbox: denied: [Errno 1] Operation not permitted
+  otool -L compat-render: /System/Library/Frameworks/Accelerate.framework/Versions/A/Accelerate /usr/lib/libc++.1.dylib /usr/lib/libSystem.B.dylib
+18: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 61.2% (limit 50%), crossfade p99 = 100.6% (limit 75%); G9 largest first-engine resident growth = 143.3 MiB (provisional limit 128 MiB)
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 32, "<=-60dBFS": 57, "<=-90dBFS": 3, "identical": 2, "investigate": 252}, "compared": 346, "problems": 0}    (x86-64 KISS vs macOS KISS)
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 293, "<=-60dBFS": 15, "<=-90dBFS": 30, "identical": 8, "investigate": 0}, "compared": 346, "problems": 0}  (macOS KISS vs macOS vDSP)
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 33, "<=-60dBFS": 57, "<=-90dBFS": 2, "identical": 2, "investigate": 252}, "compared": 346, "problems": 0}    (x86-64 vs macOS vDSP)
+package render identical to the tested build: yes
+4578d85f2872011554f95eb7de45192fceea3bbb9f1641c0943868f0f7ba2f4b  dist/compat-render-macos-arm64-8e2e1b7.zip
+asan-ubsan: 100% tests passed out of 49 (4 skipped), 0 sanitizer reports
+tsan:       100% tests passed out of 49 (5 skipped: the 4 above and host_alloc), 0 reports
+```
+
+(The text in parentheses was added here to label the lines.)
+
+### Linux ARM64 and x86-64 CI
+
+`8e2e1b7`, push run 50970841337, all 12 jobs `success`: GCC and Clang on x86-64 49 of 49;
+GCC and Clang on ARM64 49 tests each, 3 skipped (unreviewed goldens); ASan+UBSan,
+UBSan-blocking and TSan 48 of 48 (TSan skips `host_alloc`); T-JUCE8 on x86-64 (GCC, Clang,
+ASan+UBSan) and on ARM64 (GCC: selftest 59/0, 32 of 32 bit-identical, audit PASS); fuzz
+smoke. Earlier P9 runs and their failures (F52: AArch64 `readelf` column) are listed in
+`docs/P9_COMPLETION.md`. Excerpts: `docs/evidence/p9/linux-arm64-ci.log`.
+
+### Results against the gates
+
+- G1 (T-BUILD, T-SHIM, T-JUCE8, T-NET on Linux and ARM64): met on Linux x86-64 and ARM64;
+  on macOS met except `shim_no_file_access`, **not run** (no `strace`; `dtruss` needs SIP off).
+- G6 (T-DET on both platforms): **met**.
+- G8 (macos-15, 48 kHz/128: heavy p99 ≤ 50 %, crossfade p99 ≤ 75 %): **not met**, 61.2 % and
+  100.6 % (F49).
+- G9 (≤ 128 MiB per engine, provisional): **not met**, 143.3 MiB on macOS, up to 154.6 MiB on
+  Linux (F48).
+
+### Downloadable renderer
+
+Artifact `compat-render-macos-arm64` of run 50970839807 (on the run's page, expires
+2027-03-22): `compat-render-macos-arm64-8e2e1b7.zip`, SHA-256
+`4578d85f2872011554f95eb7de45192fceea3bbb9f1641c0943868f0f7ba2f4b`. Thin arm64, macOS 13.3 or
+later, not notarized, with licences, provenance and the full source of `8e2e1b7`.
+
+### Local checks
+
+- `tools/scripts/verify_upstream.sh`: `RESULT: PASS` before every P9 commit.
+- Local x86-64 GCC and Clang, final tree: `100% tests passed, 0 tests failed out of 48` for
+  each (`ctest -LE bench`; GCC 212 s, Clang 228 s).
+- Local libc++ builds (Clang 18 + libc++ 18, Clang 19 + libc++ 19): build with no warning in
+  project code; the three exact goldens are skipped (F51); `test_decimal_number` 107 checks,
+  0 failures on the `strtod_l` path; GCC/libstdc++ 161 checks, 0 failures, 0 disagreements.
+- Cross-built AArch64 renders under `qemu-aarch64` are bit-identical to the native ARM64 CI
+  renders for all 346 T-ARCH renders (F50).
+
 ## 2026-12-22 — P8 implemented: reference parity (T-PARITY)
 
 Scope: P8 only. The owner accepted P7 within its documented scope (final commit

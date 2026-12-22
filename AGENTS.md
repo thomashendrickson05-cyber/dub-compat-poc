@@ -19,6 +19,8 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   in P9: on 2026-12-22 the owner approved **one** commit to `main`, `99056af`, which adds only
   `.github/workflows/macos-arm64.yml` (identical to the P9 branch's file) so the manual run can
   be dispatched with `ref` set to the P9 branch. No other change to `main` is approved.
+  (`60c36cd` merged `main` into the P9 branch with strategy "ours", tree unchanged, only to
+  end the pull request's add/add conflict on that file; it did not change `main`.)
 - Do **not** begin a milestone without the owner's approval. The owner accepted P4
   (final commit `1fa77c0`) and, on 2026-12-21, **conditionally accepted P5** (final
   commit `140134f`, CI green) and explicitly approved **P6 only** (deterministic

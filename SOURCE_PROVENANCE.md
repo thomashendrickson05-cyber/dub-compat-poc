@@ -207,7 +207,8 @@ committed.
 | File(s) | Origin | Licence |
 |---|---|---|
 | `src/core/decimal_number.{h,cpp}` | written for this project (portable decimal conversion; `std::from_chars` or `strtod_l` in the "C" locale) | AGPL-3.0-only |
-| `tests/unit/test_decimal_number.cpp` | written for this project; its edge-case table was computed with Python's correctly rounded `float()` (command recorded in `PROGRESS.md`) | AGPL-3.0-only |
+| `tests/unit/test_decimal_number.cpp` | written for this project; its edge-case table was computed with Python's correctly rounded `float()` (rechecked by `tools/scripts/check_decimal_table.py`) | AGPL-3.0-only |
+| `tools/scripts/check_decimal_table.py` | written for this project: recomputes the edge-case table's expected bits and statuses with Python's `float()` | AGPL-3.0-only |
 | `tests/fp_register.h` | written for this project from the register definitions in the Intel 64 and IA-32 manual (MXCSR) and the Arm Architecture Reference Manual (FPCR); no code copied | AGPL-3.0-only |
 | `tests/unit/test_arch_conversions.cpp` | written for this project; copies the conversion of project patch 0003 (applied to upstream `synth_oscillator.cpp`) to compare it with the unpatched expression | AGPL-3.0-only AND GPL-3.0-or-later |
 | `tests/bench/bench_engine.cpp`, `tools/arch/arch_renders.py`, `tools/arch/arch_compare.py` | written for this project (`arch_compare.py` reuses `tools/parity/compare.py`) | AGPL-3.0-only |

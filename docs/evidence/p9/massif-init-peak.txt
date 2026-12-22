@@ -1,0 +1,18 @@
+# valgrind massif heap profile behind UB_REPORT F48 (local, x86-64 GCC Release build, valgrind 3.22)
+# command: valgrind --tool=massif --threshold=2.0 build/compat-render --preset tests/fixtures/init.vital --out <scratch>.wav --notes 60 --length 0.2 --tail 0
+# ms_print excerpt: peak snapshot 90 and its top-level allocation sites (paths shortened)
+
+--------------------------------------------------------------------------------
+  n        time(i)         total(B)   useful-heap(B) extra-heap(B)    stacks(B)
+--------------------------------------------------------------------------------
+ 90    645,661,749      147,675,088      146,253,559     1,421,529            0
+99.04% (146,253,559B) (heap allocation functions) malloc/new/new[], --alloc-fns, etc.
+->37.77% (55,771,152B) 0x29FB16: vital::SynthOscillator::clone() const 
+->24.14% (35,651,584B) 0x232093: vital::CombFilter::CombFilter(vital::CombFilter const&) 
+->12.90% (19,044,055B) in 570 places, all below massif's threshold (2.00%)
+->05.68% (8,388,864B) 0x22CDDD: vital::Reverb::setupBuffersForSampleRate(int) 
+->05.68% (8,388,608B) 0x2059B3: vital::DelayModule::setSampleRate(int) 
+->05.68% (8,388,608B) 0x20750E: vital::DelayModule::setOversampleAmount(int) 
+->02.84% (4,194,304B) 0x23CFB6: vital::Reverb::Reverb() 
+->02.22% (3,280,656B) 0x264124: vital::OscillatorModule::init() 
+->02.13% (3,145,728B) 0x23BE78: vital::CombFilter::CombFilter(int) 

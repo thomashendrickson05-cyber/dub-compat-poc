@@ -4,8 +4,8 @@
 // Apple's libc++ has no floating-point std::from_chars, so the reader uses strtod_l in the "C"
 // locale there (src/core/decimal_number.cpp). This test checks:
 //  1. a table of edge cases against expected bit patterns computed independently (Python's
-//     correctly rounded float(); command in the commit that added this file), on every platform
-//     and for every implementation present;
+//     correctly rounded float(); recheck with: python3 -I tools/scripts/check_decimal_table.py),
+//     on every platform and for every implementation present;
 //  2. round trips: random finite doubles printed with %.17g and with std::to_chars parse back
 //     to the same bits;
 //  3. where std::from_chars exists (libstdc++): both implementations agree bit for bit and in
