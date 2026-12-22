@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Linked CLI acceptance tests. Goldens are read-only unless --record is explicit."""
+"""Linked CLI acceptance tests. Goldens are read-only unless --record is explicit.
+
+--unreviewed-platform NAME (P9): exact goldens exist only for reviewed platforms (x86-64
+Linux, kiss_fixed). On any other platform every independent check still runs and must
+pass, the exact comparison with the reviewed x86-64 golden is reported, and the test exits
+77 (CTest "skipped"), never 0: an exact result is not claimed for a platform whose goldens
+have not been reviewed (AGENTS.md, P9 rule)."""
 import argparse
 import base64
 import hashlib
@@ -9,7 +15,10 @@ import math
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
+
+SKIPPED = 77
 
 
 def run(cli, command, path=None, expected=0):
@@ -68,8 +77,15 @@ def main():
     parser.add_argument("--golden-overrides", type=Path, action="append", default=[])
     parser.add_argument("--generator", type=Path)
     parser.add_argument("--record", action="store_true")
+    parser.add_argument("--unreviewed-platform", default=None)
     args = parser.parse_args()
     assert not (args.record and args.golden_overrides), "recording needs an explicit destination directory"
+    assert not (args.record and args.unreviewed_platform), "goldens are recorded only for reviewed platforms"
+    unreviewed = args.unreviewed_platform
+    def skipped(summary):
+        print(f"{summary}; platform {unreviewed}: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed",
+              flush=True)
+        sys.exit(SKIPPED)
     def golden_path(name):
         for directory in args.golden_overrides:
             if (directory / name).is_file():
@@ -90,10 +106,16 @@ def main():
             expected = {p.relative_to(args.fixtures): p for p in args.fixtures.rglob("*") if p.is_file()}
             actual = {p.relative_to(target): p for p in target.rglob("*") if p.is_file()}
             assert set(expected) == set(actual)
-            for path in expected: assert expected[path].read_bytes() == actual[path].read_bytes(), path
+            differing = sorted(str(path) for path in expected if expected[path].read_bytes() != actual[path].read_bytes())
+            if not unreviewed:
+                assert not differing, differing
         for entry in (args.fixtures / "SHA256SUMS").read_text().splitlines():
             digest, file = entry.split("  ", 1)
             assert hashlib.sha256((args.fixtures / file).read_bytes()).hexdigest() == digest
+        if unreviewed:
+            print("REPRODUCIBILITY_DIAGNOSTIC " + json.dumps({"files": len(expected), "differing": differing}), flush=True)
+            skipped(f"fixture reproducibility: {len(expected) - len(differing)} of {len(expected)} generated files "
+                    "byte-identical to the committed fixtures")
         print("fixture reproducibility: all bytes and SHA256SUMS match")
         return
     if args.mode in ("validate", "linked"):
@@ -137,7 +159,9 @@ def main():
         if args.record:
             golden.parent.mkdir(parents=True, exist_ok=True)
             golden.write_bytes(data)
-        assert data == golden.read_bytes(), "upgraded document differs from golden"
+        golden_equal = data == golden.read_bytes()
+        if not unreviewed:
+            assert golden_equal, "upgraded document differs from golden"
         before = json.loads(path.read_text())
         # Independently check every changed control in this legacy conversion.
         expected = dict(before["settings"])
@@ -149,6 +173,9 @@ def main():
         assert report["upgrade_steps"] == ["upstream checks before " + version for version in ["0.7.1", "0.7.5", "0.7.6", "0.8.1", "0.9.0"]]
         render, _ = run(args.cli, "render-check", path)
         assert render["finite"] and render["samples"] == 7200 and render["peak"] > 0
+        if unreviewed:
+            skipped("T-UPGRADE: independently checked transformations and finite audio passed; upgraded document "
+                    f"{'equals' if golden_equal else 'DIFFERS FROM'} the x86-64 golden")
         print("T-UPGRADE: exact golden, independently checked transformations, finite audio")
         return
     specs, _ = run(args.cli, "controls")
@@ -195,6 +222,10 @@ def main():
             assert upgraded["settings"]["osc_1_level"] == 0
             report, _ = run(args.cli, "inspect", path)
             assert {"control.clamped", "control.indexed_snapped"} <= {i["code"] for i in report["issues"]}
+    if unreviewed:
+        skipped(f"T-LOAD: independent controls/sample hashes and finite renders passed for {len(manifest['valid'])} "
+                f"fixtures; {len(manifest['valid']) - len(mismatches)} of {len(manifest['valid'])} engine states equal "
+                f"the x86-64 golden (differing: {', '.join(mismatches) or 'none'})")
     assert not mismatches, (mismatches, "engine states differ from golden; actual-states contains diagnostics")
     print(f"T-LOAD: {len(manifest['valid'])} exact state goldens, independent controls/sample hashes, finite renders")
 

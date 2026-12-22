@@ -47,9 +47,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#if defined(__x86_64__) || defined(_M_X64)
-#include <xmmintrin.h>
-#endif
+#include "fp_register.h"  // tests/: MXCSR (x86-64) or FPCR (AArch64), P9
 
 std::string namesCheckSummary();  // coexistence_names.cpp
 std::string makeShimVectors(const std::string& source, const std::string& generatedBy);  // shim_vectors.cpp
@@ -63,24 +61,14 @@ static_assert(JUCE_MAJOR_VERSION == 8 && JUCE_MINOR_VERSION == 0 && JUCE_BUILDNU
 
 namespace {
 
-  constexpr unsigned kFtzDaz = 0x8040u;  // x86 MXCSR flush-to-zero | denormals-are-zero
+  // Flush-to-zero bits: x86 MXCSR FTZ|DAZ (0x8040), AArch64 FPCR.FZ (bit 24); P9 added AArch64.
+  constexpr std::uint64_t kFtzDaz = vtest::kFpFlushBits;
+  using FpValue = std::uint64_t;
 
   // Read and written directly (JUCE 8 keeps its own accessors private), so the checks are
   // independent of both JUCE and the shim.
-  unsigned fpRegister() {
-#if defined(__x86_64__) || defined(_M_X64)
-    return _mm_getcsr();
-#else
-    return 0;
-#endif
-  }
-  void setFpRegister(unsigned value) {
-#if defined(__x86_64__) || defined(_M_X64)
-    _mm_setcsr(value);
-#else
-    (void) value;
-#endif
-  }
+  FpValue fpRegister() { return vtest::readFpRegister(); }
+  void setFpRegister(FpValue value) { vtest::writeFpRegister(value); }
 
   // ------------------------------------------------------------------ helpers
   std::vector<std::uint8_t> readFileBytes(const std::string& path) {
@@ -146,8 +134,8 @@ namespace {
 
       vcompat::EngineHost& host() { return host_; }
       bool prepared() const { return prepared_; }
-      unsigned fpBeforeEngine() const { return fpBeforeEngine_; }
-      unsigned fpAfterEngine() const { return fpAfterEngine_; }
+      FpValue fpBeforeEngine() const { return fpBeforeEngine_; }
+      FpValue fpAfterEngine() const { return fpAfterEngine_; }
       std::uint64_t skippedLongMessages() const { return skippedLongMessages_; }
       std::uint64_t droppedEvents() const { return droppedEvents_; }
 
@@ -155,7 +143,7 @@ namespace {
       vcompat::EngineHost host_;
       std::vector<vcompat::MidiEvent> events_;
       bool prepared_ = false;
-      unsigned fpBeforeEngine_ = 0, fpAfterEngine_ = 0;
+      FpValue fpBeforeEngine_ = 0, fpAfterEngine_ = 0;
       std::uint64_t skippedLongMessages_ = 0, droppedEvents_ = 0;
   };
 
@@ -215,7 +203,7 @@ namespace {
     std::vector<float> left, right;
     std::uint64_t allocationsAfterWarmup = 0, freesAfterWarmup = 0, allocationsWarmup = 0;
     std::uint64_t juceMidiEvents = 0, blocks = 0, skippedLongMessages = 0, droppedEvents = 0;
-    unsigned fpOutside = 0, fpInside = 0, fpAfterEngine = 0, fpAfterBlock = 0;
+    FpValue fpOutside = 0, fpInside = 0, fpAfterEngine = 0, fpAfterBlock = 0;
     bool fpNestingOk = true;
     vcompat::HostStats stats;
     std::string loadStatus;
@@ -273,21 +261,21 @@ namespace {
         ++next;
         ++r.juceMidiEvents;
       }
-      const unsigned outside = fpRegister();
+      const FpValue outside = fpRegister();
       {
         vcompat_alloc::AudioScope scope;
         processor.processBlock(buffer, midi);
       }
-      const unsigned afterBlock = fpRegister();
+      const FpValue afterBlock = fpRegister();
       if (r.blocks == 0) {
         r.fpOutside = outside;
         r.fpInside = processor.fpBeforeEngine();
         r.fpAfterEngine = processor.fpAfterEngine();
         r.fpAfterBlock = afterBlock;
       }
-#if defined(__x86_64__) || defined(_M_X64)
-      // ScopedNoDenormals sets FTZ|DAZ; EngineHost must hand the register back unchanged;
-      // ScopedNoDenormals restores the caller's value.
+#if VTEST_HAVE_FP_REGISTER
+      // ScopedNoDenormals sets FTZ|DAZ (AArch64: FZ); EngineHost must hand the register back
+      // unchanged; ScopedNoDenormals restores the caller's value.
       if ((processor.fpBeforeEngine() & kFtzDaz) != kFtzDaz || processor.fpAfterEngine() != processor.fpBeforeEngine() ||
           afterBlock != outside)
         r.fpNestingOk = false;
@@ -373,14 +361,15 @@ namespace {
     bool sumOk = true;
     for (int i = 0; i < 37; ++i) sumOk = sumOk && a[i] == static_cast<float>(i) + 0.5f;
     CHECK(sumOk);
-#if defined(__x86_64__) || defined(_M_X64)
-    const unsigned original = fpRegister();
+#if VTEST_HAVE_FP_REGISTER
+    const FpValue original = fpRegister();
     juce::FloatVectorOperations::disableDenormalisedNumberSupport(true);
-    const unsigned disabled = fpRegister();
+    const FpValue disabled = fpRegister();
     juce::FloatVectorOperations::disableDenormalisedNumberSupport(false);
-    const unsigned enabled = fpRegister();
+    const FpValue enabled = fpRegister();
     setFpRegister(original);
-    std::printf("FloatVectorOperations: MXCSR original 0x%04X, disabled 0x%04X, enabled 0x%04X\n", original, disabled, enabled);
+    std::printf("FloatVectorOperations: %s original 0x%04llX, disabled 0x%04llX, enabled 0x%04llX\n", VTEST_FP_REGISTER_NAME,
+                (unsigned long long)original, (unsigned long long)disabled, (unsigned long long)enabled);
     CHECK((disabled & kFtzDaz) == kFtzDaz);  // the same mask the shim uses (compat/shim)
     CHECK((enabled & kFtzDaz) == 0);
     CHECK(fpRegister() == original);
@@ -438,9 +427,10 @@ namespace {
     CHECK(finite);
     CHECK(peak > 0.01f);
     CHECK(r.stats.midiNoteOn == 4 && r.stats.midiNoteOff == 4);
-    std::printf("processor: FP register outside 0x%04X, inside processBlock 0x%04X, after EngineHost::process 0x%04X, "
-                "after processBlock 0x%04X; nesting %s\n", r.fpOutside, r.fpInside, r.fpAfterEngine, r.fpAfterBlock,
-                r.fpNestingOk ? "ok in every block" : "BROKEN");
+    std::printf("processor: FP register (%s) outside 0x%04llX, inside processBlock 0x%04llX, after EngineHost::process "
+                "0x%04llX, after processBlock 0x%04llX; nesting %s\n", VTEST_FP_REGISTER_NAME,
+                (unsigned long long)r.fpOutside, (unsigned long long)r.fpInside, (unsigned long long)r.fpAfterEngine,
+                (unsigned long long)r.fpAfterBlock, r.fpNestingOk ? "ok in every block" : "BROKEN");
     CHECK(r.fpNestingOk);
     std::printf("processor: allocation counting %s; allocations in processBlock during warm-up %llu, after warm-up %llu "
                 "(frees %llu)\n", vcompat_alloc::mode(), static_cast<unsigned long long>(r.allocationsWarmup),
@@ -452,11 +442,11 @@ namespace {
 
     // The same with the host thread already in FTZ|DAZ (ScopedNoDenormals then changes
     // nothing, and the engine must still leave the register as it found it).
-#if defined(__x86_64__) || defined(_M_X64)
-    const unsigned original = fpRegister();
+#if VTEST_HAVE_FP_REGISTER
+    const FpValue original = fpRegister();
     juce::FloatVectorOperations::disableDenormalisedNumberSupport(true);
     const RenderResult r2 = renderThroughProcessor(s);
-    const unsigned stillSet = fpRegister();
+    const FpValue stillSet = fpRegister();
     setFpRegister(original);
     CHECK(r2.ok && r2.fpNestingOk);
     CHECK((stillSet & kFtzDaz) == kFtzDaz);

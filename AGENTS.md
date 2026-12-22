@@ -10,7 +10,12 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 - Do **not** integrate the compatibility engine into DUB MACHINE.
 - Do **not** import proprietary presets, artwork, branding, networking or authentication
   components.
-- Do **not** trigger macOS GitHub Actions workflows.
+- Do **not** trigger macOS GitHub Actions workflows, **except** the manual macOS ARM64
+  workflow (`.github/workflows/macos-arm64.yml`, `on: workflow_dispatch` only), which the
+  owner authorized on 2026-12-22 for **P9 validation only**. Never give a macOS workflow an
+  automatic trigger (push, pull request, schedule, label). If GitHub refuses to run a manual
+  workflow because its file is not on the default branch, report it and ask the owner before
+  changing the repository structure (for example adding anything to `main`).
 - Do **not** begin a milestone without the owner's approval. The owner accepted P4
   (final commit `1fa77c0`) and, on 2026-12-21, **conditionally accepted P5** (final
   commit `140134f`, CI green) and explicitly approved **P6 only** (deterministic
@@ -24,8 +29,18 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   `bd80cd3`, CI green) and explicitly approved **P8 only**: reference parity (REF-A and
   REF-B test-only builds, `parity.yml` on manual dispatch, T-PARITY with
   `docs/PARITY_REPORT.md`, T-LOAD against REF-A's state dump, the T-DSP rows; see
-  `docs/P8_COMPLETION.md`). P0–P7 are preserved milestones. P9 and later are not approved.
-  Never merge the pull request.
+  `docs/P8_COMPLETION.md`). On 2026-12-22 the owner **accepted P8 within its documented
+  scope** (final commit `eb12beb`, CI green) and explicitly approved **P9 only**: native
+  ARM64 (Apple Silicon build, vDSP and KISS FFT, T-DENORM on ARM64, T-ARCH, T-BENCH, all
+  suites including T-JUCE8 on macOS, memory and stability, and a downloadable ARM64
+  renderer if feasible; see `docs/P9_COMPLETION.md`). P0–P8 are preserved milestones. P10
+  and later are not approved. Never merge the pull request, never force-push, never begin
+  integration with DUB MACHINE.
+- **P9 rule:** never claim exact compatibility with modern retail Vital versions (1.5 and
+  later, or any retail binary) until independently verified. REF-A is the public 1.0.6
+  source; cross-architecture differences are reported (T-ARCH), not hidden; exact goldens
+  for a new platform are committed only after review, and until then that platform's golden
+  tests report "skipped", never "passed".
 - **P7 limitation, keep stated:** DUB MACHINE's own symbols were never checked; 20 upstream
   classes in the global namespace could clash with same-named DUB MACHINE classes (F32).
 - **P8 rule:** parity thresholds come from the specification (section 4.13). Never loosen
@@ -155,8 +170,8 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   allows; the P0-P2 work is on `claude/festive-feynman-hlu4ua` because the session that
   produced it could only push there. See `docs/DESIGN.md`, deviations.)
 - Linux CI (`.github/workflows/linux.yml`) runs on push and pull request.
-- Any future macOS workflow must be `on: workflow_dispatch` only, and must not be run
-  without the owner's approval.
+- Any macOS workflow must be `on: workflow_dispatch` only. `macos-arm64.yml` may be run for
+  P9 validation (owner's authorization of 2026-12-22); any other macOS run needs new approval.
 
 ## Where things are documented
 
@@ -169,12 +184,13 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 | `docs/DESIGN.md` | Architecture, shim surface, patches, deviations from the handoff, findings |
 | `docs/UB_REPORT.md` | Undefined-behaviour and floating-point findings |
 | `docs/evidence/` | Raw build and test logs for the latest milestone |
-| `HANDOFF.md` | Current P8 state and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
+| `HANDOFF.md` | Current P9 state and next steps, the outstanding P5 fuzz item, the P6 T-DENORM condition, accepted P3/P4 and conditionally accepted P5/P6 baselines, historical handoff and restrictions |
 | `docs/P4_COMPLETION.md` | P4 requirement-to-evidence checklist |
 | `docs/P5_COMPLETION.md` | P5 requirement-to-evidence checklist (sanitizers, T-MULTI, fuzzing) |
 | `docs/FUZZ_PRESET_COMPLETION.md` | How to finish the outstanding 10M `fuzz_preset` count on a dedicated machine |
 | `docs/P6_COMPLETION.md` | P6 requirement-to-evidence checklist (determinism, seed control, round trip, denormals) |
 | `docs/P7_COMPLETION.md` | P7 requirement-to-evidence checklist (JUCE 8.0.6 coexistence, symbol isolation) |
 | `docs/P8_COMPLETION.md` | P8 requirement-to-evidence checklist (reference parity) |
+| `docs/P9_COMPLETION.md` | P9 requirement-to-evidence checklist (native ARM64) |
 | `docs/PARITY_REPORT.md` | P8 parity report, generated from `tests/data/parity/` by `tools/parity/make_report.py`; never edit its generated part by hand |
 | `reference/README.md` | REF-A test-only reference renderer: provenance, build, scope limit |

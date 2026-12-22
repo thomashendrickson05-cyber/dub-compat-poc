@@ -5,6 +5,13 @@
 # engine closure compiles without JUCE. See README.md and PROGRESS.md.
 cmake_minimum_required(VERSION 3.22)
 project(dub_compat_poc VERSION 0.1.0 LANGUAGES C CXX)
+# P9: Apple's linker warns about a static library named twice on a link line ("ignoring
+# duplicate libraries"), and juce8_coexistence links with -fatal_warnings. CMake 3.29+
+# (CMP0156 NEW) de-duplicates libraries where the linker resolves them in any order, as
+# Apple's does. Set for Apple only: Linux link lines stay exactly as before.
+if(APPLE AND POLICY CMP0156)
+  cmake_policy(SET CMP0156 NEW)
+endif()
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

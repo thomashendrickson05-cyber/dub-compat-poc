@@ -2,9 +2,7 @@
 #include "vcompat/preset.h"
 #include "../test_support.h"
 #include <limits>
-#if defined(__SSE__)
-#include <xmmintrin.h>
-#endif
+#include "../fp_register.h"
 #if __has_include("JuceHeader.h") || __has_include("sound_engine.h") || __has_include("json/json.h")
 #error "private engine headers leaked through vcompat_core"
 #endif
@@ -19,14 +17,11 @@ int main() {
   auto engine = buildEngine(*document, report);
   CHECK(engine != nullptr); CHECK(report.ok());
   CHECK(!dumpEngineState(*engine).empty());
-#if defined(__SSE__)
-  const auto before = _mm_getcsr();
-#endif
+  // renderCheck restores the caller's FP control register exactly (MXCSR or FPCR).
+  const auto before = vtest::readFpRegister();
   auto render = renderCheck(*engine, {60, 64, 67}, 0.02, 0.02);
   CHECK(render.finite); CHECK(render.samples == 1920); CHECK(render.peak > 0); CHECK(render.rms > 0);
-#if defined(__SSE__)
-  CHECK(_mm_getcsr() == before);
-#endif
+  CHECK(vtest::readFpRegister() == before);
   CHECK(!renderCheck(*engine, {128}, 0.01, 0.01).finite);
   CHECK(!renderCheck(*engine, {60}, std::numeric_limits<double>::infinity(), 0.01).finite);
   for (double rate : {0.0, 999.0, 384001.0, 48000.5, std::numeric_limits<double>::quiet_NaN()}) {

@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 // Verification of local patch 0004-fft-thread-safe-kiss (upstream
-// src/common/fourier_transform.h, KISS FFT branch). Compiled twice:
+// src/common/fourier_transform.h, KISS FFT branch) and, on Apple, of upstream's
+// unchanged vDSP branch. Compiled two or three times:
 //   VCOMPAT_FFT_KISS_FIXED=1  -> test_fft_kiss_fixed     (the Linux default)
 //   VCOMPAT_FFT_KISS_FIXED=0  -> test_fft_kiss_upstream  (upstream arithmetic)
+//   VCOMPAT_TEST_FFT_VDSP=1   -> test_fft_vdsp           (Apple only, P9: Accelerate vDSP)
 // Each result is compared with a double-precision DFT.
 //
-// This is the numeric part of the handoff's T-FFT for the two KISS modes. The vDSP
-// mode can only run on macOS (milestone P9) and remains open. The concurrent-use
-// part (T-TSAN, P5) is testConcurrentTransforms, run under ThreadSanitizer.
+// This is the numeric part of the handoff's T-FFT. kiss_fixed was defined (P2) as the
+// vDSP branch's packing contract, so the vDSP variant is held to the same expectations:
+// Nyquist kept in data[N], the caller's upper half untouched by the forward transform.
+// The concurrent-use part (T-TSAN, P5) is testConcurrentTransforms, run under
+// ThreadSanitizer.
 
 #include "JuceHeader.h"
 #include "fourier_transform.h"
@@ -24,6 +28,14 @@
 #ifndef VCOMPAT_FFT_KISS_FIXED
 #error "VCOMPAT_FFT_KISS_FIXED must be defined"
 #endif
+#ifndef VCOMPAT_TEST_FFT_VDSP
+#define VCOMPAT_TEST_FFT_VDSP 0
+#endif
+#if VCOMPAT_TEST_FFT_VDSP && (!defined(__APPLE__) || VCOMPAT_FFT_FORCE_KISS)
+#error "the vDSP variant needs Apple and VCOMPAT_FFT_FORCE_KISS=0"
+#endif
+// Backends that keep the Nyquist bin and follow the vDSP packing contract.
+#define VCOMPAT_TEST_KEEPS_NYQUIST (VCOMPAT_FFT_KISS_FIXED || VCOMPAT_TEST_FFT_VDSP)
 
 namespace {
   constexpr int kBits = 11;
@@ -102,7 +114,7 @@ namespace {
                 "Nyquist exactly 0 in %d frames, upper half untouched in %d frames\n",
                 kFrames, worst, worst_nyquist, nyquist_zeroed, upper_untouched_count);
     CHECK(worst <= 1e-4);
-#if VCOMPAT_FFT_KISS_FIXED
+#if VCOMPAT_TEST_KEEPS_NYQUIST
     CHECK(worst_nyquist <= 1e-4);                 // Nyquist kept
     CHECK(nyquist_zeroed == 0);
     CHECK(upper_untouched_count == kFrames);      // vDSP contract: caller's upper half untouched
@@ -122,7 +134,7 @@ namespace {
     CHECK(forwardError(dc, &nyquist, &untouched) <= 1e-6);
     CHECK(std::abs(nyquist) <= 1e-3f);
     CHECK(forwardError(nyq, &nyquist, &untouched) <= 1e-6);
-#if VCOMPAT_FFT_KISS_FIXED
+#if VCOMPAT_TEST_KEEPS_NYQUIST
     CHECK(std::abs(nyquist - N) <= 1e-3f * N);
 #else
     CHECK(nyquist == 0.0f);
@@ -167,7 +179,7 @@ namespace {
         CHECK(upper_zero);
         std::printf("inverse (nyquist %s, unread slots %s): max error %.3g (signal peak %.3g)\n",
                     with_nyquist ? "set" : "zero", dirty ? "dirty" : "clean", err, scale);
-#if VCOMPAT_FFT_KISS_FIXED
+#if VCOMPAT_TEST_KEEPS_NYQUIST
         CHECK(err <= 1e-5 * std::max(1.0, scale));
 #else
         if (!with_nyquist && !dirty)
@@ -187,7 +199,7 @@ namespace {
       data[i] = x[i] = dist(rng);
     vital::FourierTransform* t = vital::FFT<kBits>::transform();
     t->transformRealForward(data.data());
-#if !VCOMPAT_FFT_KISS_FIXED
+#if !VCOMPAT_TEST_KEEPS_NYQUIST
     for (int i = N + 2; i < 2 * N; ++i)   // upstream leaves the mirror spectrum here; callers clear it
       data[i] = 0.0f;
 #endif
@@ -196,7 +208,7 @@ namespace {
     for (int i = 0; i < N; ++i)
       err = std::max(err, double(std::abs(data[i] - x[i])));
     std::printf("round trip: max error %.3g\n", err);
-#if VCOMPAT_FFT_KISS_FIXED
+#if VCOMPAT_TEST_KEEPS_NYQUIST
     CHECK(err <= 1e-5);
 #else
     CHECK(err > 1e-4);   // the Nyquist bin is lost by the upstream forward transform
@@ -210,7 +222,15 @@ namespace {
     std::thread thread([&] { other = vital::FFT<kBits>::transform(); });
     thread.join();
     CHECK(a == b);
+#if VCOMPAT_TEST_FFT_VDSP
+    // Upstream's vDSP branch keeps one process-wide instance: it holds only a read-only
+    // FFTSetup and works in place on the caller's data (no scratch buffer), so sharing it
+    // is safe; testConcurrentTransforms checks that (and runs under TSan on macOS).
+    CHECK(other == a);
+    std::printf("vDSP: one shared FourierTransform per size (no scratch buffer)\n");
+#else
     CHECK(other != nullptr && other != a);   // one instance (and scratch buffer) per thread
+#endif
   }
 
   // T-TSAN (P5): two threads transform different random frames through the process's
@@ -258,7 +278,9 @@ int main() {
   testRoundTrip();
   testThreadLocalSingleton();
   testConcurrentTransforms();
-#if VCOMPAT_FFT_KISS_FIXED
+#if VCOMPAT_TEST_FFT_VDSP
+  return TEST_SUMMARY("T-FFT (vdsp, upstream Accelerate branch)");
+#elif VCOMPAT_TEST_KEEPS_NYQUIST
   return TEST_SUMMARY("patch 0004 (kiss_fixed)");
 #else
   return TEST_SUMMARY("patch 0004 (kiss_upstream)");

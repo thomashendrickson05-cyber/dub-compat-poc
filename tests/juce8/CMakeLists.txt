@@ -20,10 +20,12 @@ target_link_libraries(juce8_coexistence
     vcompat_core vcompat_upstream
   PUBLIC
     juce::juce_recommended_config_flags)
-# Any linker warning fails the link (GNU ld and lld); audit_juce8.py also re-runs the link
-# and requires empty linker output.
+# Any linker warning fails the link (GNU ld and lld; Apple ld: -fatal_warnings, P9);
+# audit_juce8.py also re-runs the link and requires empty linker output.
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   target_link_options(juce8_coexistence PRIVATE -Wl,--fatal-warnings)
+elseif(APPLE)
+  target_link_options(juce8_coexistence PRIVATE -Wl,-fatal_warnings)
 endif()
 # Our files build with warnings as errors; JUCE's own module sources keep JUCE's flags.
 set_source_files_properties(coexistence.cpp coexistence_names.cpp shim_vectors.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")

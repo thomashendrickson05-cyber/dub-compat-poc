@@ -5,8 +5,15 @@
 Usage: audit_juce8.py BUILD_DIR JUCE8_EXECUTABLE
 
 Needs a Ninja build tree configured with -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON (GNU or LLVM
-binutils on Linux). Every check prints what it measured; any failure makes the exit
-status non-zero.
+binutils on Linux; on macOS, P9, Apple's ld and LLVM nm). Every check prints what it
+measured; any failure makes the exit status non-zero.
+
+macOS (Mach-O) differences, P9: symbol names carry one leading underscore, which is removed
+before any comparison (and added back for the canary's assembler label); the whole-archive
+probe uses -Wl,-force_load,ARCHIVE per archive; Apple's ld reports a duplicate strong symbol
+as "duplicate symbol"; linker warnings are fatal with -Wl,-fatal_warnings; visibility is
+read with nm -m ("private external" = hidden) instead of readelf; dynamic exports of the
+executable are its external defined symbols (nm -g --defined-only).
 
  [1] Compile commands (compile_commands.json):
      - compatibility-library objects (vcompat_core_safe, vcompat_core_engine,
@@ -52,6 +59,7 @@ import subprocess
 import sys
 import tempfile
 
+MACOS = sys.platform == "darwin"
 BUILD = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ""
 EXE = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else ""
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -79,8 +87,15 @@ def sh(args, **kw):
 def demangle(names):
     if not names:
         return []
-    out = sh(["c++filt"], input="\n".join(names) + "\n").stdout.splitlines()
+    # -n: never strip a leading underscore (names are already normalized; LLVM's c++filt
+    # strips one by default on Darwin).
+    out = sh(["c++filt", "-n"], input="\n".join(names) + "\n").stdout.splitlines()
     return out if len(out) == len(names) else list(names)
+
+
+def normal(name):
+    """Mach-O symbol names carry one leading underscore; ELF names do not."""
+    return name[1:] if MACOS and name.startswith("_") else name
 
 
 # Standard-library entities by mangled name: std:: (St), __gnu_cxx::, __cxxabiv1::, including
@@ -122,13 +137,15 @@ def include_dirs(args):
 
 
 def defined_globals(paths):
-    """{mangled name: nm type} of externally visible defined symbols (weak and unique included)."""
+    """{mangled name: nm type} of externally visible defined symbols (weak and unique included).
+    On macOS hidden ("private external") symbols are included as well: like hidden ELF
+    symbols they still resolve across objects in a static link."""
     out = sh(["nm", "-g", "--defined-only"] + list(paths)).stdout
     result = {}
     for line in out.splitlines():
         parts = line.split()
         if len(parts) >= 3 and len(parts[1]) == 1:
-            result[parts[2]] = parts[1]
+            result[normal(parts[2])] = parts[1]
     return result
 
 
@@ -153,7 +170,8 @@ def main():
         fail("JUCE_SOURCE_DIR not in CMakeCache.txt (configure with -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON)")
         return 1
     print(f"JUCE sources: {juce_dir}")
-    print(f"linker: {sh(['ld', '--version']).stdout.splitlines()[0]}")
+    version = sh(["ld", "-v"]) if MACOS else sh(["ld", "--version"])
+    print(f"linker: {((version.stdout or '') + (version.stderr or '')).strip().splitlines()[0]}")
 
     # ---------------------------------------------------------------- [1]
     commands = json.load(open(os.path.join(BUILD, "compile_commands.json")))
@@ -183,8 +201,8 @@ def main():
                         fail(f"T-JUCE8 source sees a private compatibility include directory: {src}: {d}")
         else:
             continue
-        if src.endswith(".c"):
-            continue  # C sources (JUCE's bundled SheenBidi) have no C++ standard
+        if src.endswith((".c", ".m")):
+            continue  # C / Objective-C sources (JUCE's bundled SheenBidi) have no C++ standard
         if std[-1:] not in (["-std=c++17"], ["-std=gnu++17"]):
             fail(f"not C++17 ({std}): {src}")
     print(f"[1] compile commands: {n_compat} compatibility objects (no JUCE include directory or definition, hidden "
@@ -208,6 +226,8 @@ def main():
         fail("-ffast-math on the juce8_coexistence link line")
     if sys.platform.startswith("linux") and "-Wl,--fatal-warnings" not in link_args:
         fail("-Wl,--fatal-warnings missing from the juce8_coexistence link line (tests/juce8/CMakeLists.txt)")
+    if MACOS and "-Wl,-fatal_warnings" not in link_args:
+        fail("-Wl,-fatal_warnings missing from the juce8_coexistence link line (tests/juce8/CMakeLists.txt)")
     bad = [a for a in link_args if SUPPRESSION.search(a)]
     if bad:
         fail(f"duplicate-definition or warning suppression on the link line: {bad}")
@@ -229,7 +249,10 @@ def main():
             if wrap:
                 args = [a for a in args if a not in libs_on_line]
                 pos = i + 2
-                args[pos:pos] = ["-Wl,--whole-archive"] + libs_on_line + ["-Wl,--no-whole-archive"]
+                if MACOS:
+                    args[pos:pos] = ["-Wl,-force_load," + lib for lib in libs_on_line]
+                else:
+                    args[pos:pos] = ["-Wl,--whole-archive"] + libs_on_line + ["-Wl,--no-whole-archive"]
             args += extra_args
             return sh(args, cwd=BUILD)
 
@@ -253,21 +276,30 @@ def main():
             fail("no strong vcompat:: function found for the negative control")
         else:
             canary_src = os.path.join(tmp, "canary.cpp")
+            label = ("_" if MACOS else "") + strong[0]
             with open(canary_src, "w") as f:
-                f.write(f'extern "C" void vcompat_audit_canary() __asm__("{strong[0]}");\n'
+                f.write(f'extern "C" void vcompat_audit_canary() __asm__("{label}");\n'
                         'extern "C" void vcompat_audit_canary() {}\n')
             canary_obj = os.path.join(tmp, "canary.o")
-            cc = sh([link_args[0], "-c", canary_src, "-o", canary_obj])
+            arch = []
+            if MACOS:  # same target as the link (e.g. -arch arm64 from CMAKE_OSX_ARCHITECTURES)
+                for j, a in enumerate(link_args):
+                    if a in ("-arch", "-isysroot", "-target") and j + 1 < len(link_args):
+                        arch += [a, link_args[j + 1]]
+                    elif a.startswith(("-mmacosx-version-min=", "--target=")):
+                        arch.append(a)
+            cc = sh([link_args[0], *arch, "-c", canary_src, "-o", canary_obj])
             if cc.returncode:
                 fail(f"canary compile failed: {cc.stderr[:500]}")
             else:
                 p = relink([canary_obj], "negative", True)
                 out = p.stdout + p.stderr
-                detected = p.returncode != 0 and "multiple definition" in out
+                message = "duplicate symbol" if MACOS else "multiple definition"
+                detected = p.returncode != 0 and message in out
                 if not detected:
                     fail(f"negative control: duplicate {strong[0]} not reported (exit {p.returncode}): {out[:500]}")
                 print(f"[3c] negative control (redefined {demangle([strong[0]])[0]}): exit {p.returncode}, "
-                      f"'multiple definition' reported: {detected}")
+                      f"'{message}' reported: {detected}")
 
     # ---------------------------------------------------------------- [4]
     libs = [os.path.join(BUILD, lib) for lib in COMPAT_LIBS]
@@ -319,6 +351,17 @@ def main():
 
     visible_default, hidden = [], 0
     for lib in libs:
+        if MACOS:
+            # nm -m: "<address> (<segment>,<section>) [weak] external|private external <name>"
+            for line in sh(["nm", "-m", "--defined-only", lib]).stdout.splitlines():
+                m = re.search(r"\) (?:weak )?(private external|external) (?:\[[^\]]*\] )?(\S+)", line)
+                if not m:
+                    continue
+                if m.group(1) == "external":
+                    visible_default.append(normal(m.group(2)))
+                else:
+                    hidden += 1
+            continue
         for line in sh(["readelf", "-sW", lib]).stdout.splitlines():
             p = line.split()
             if len(p) >= 8 and p[4] in ("GLOBAL", "WEAK") and p[6] != "UND":
@@ -331,7 +374,10 @@ def main():
     non_std_default = [d for m, d in zip(vd_mangled, vd) if not is_std(m)]
     for d in non_std_default:
         fail(f"default-visibility symbol outside the standard library: {d}")
-    dyn = sh(["nm", "-D", "--defined-only", "-C", EXE]).stdout.splitlines()
+    if MACOS:  # a Mach-O executable's exports are its external defined symbols
+        dyn = sh(["nm", "-g", "--defined-only", "-C", EXE]).stdout.splitlines()
+    else:
+        dyn = sh(["nm", "-D", "--defined-only", "-C", EXE]).stdout.splitlines()
     leaked = [l for l in dyn if re.search(r"\b(vital|vcompat|vcompat_shim|nlohmann)::", l)]
     for l in leaked:
         fail(f"juce8_coexistence exports a compatibility symbol dynamically: {l}")

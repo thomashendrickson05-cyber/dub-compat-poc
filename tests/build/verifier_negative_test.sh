@@ -17,9 +17,10 @@ for case in pristine-edit extra-file excluded-component unpatched-edit license-h
     pristine-edit)      echo "// x" >> "$v/pristine/src/common/tuning.h" ;;
     extra-file)         touch "$v/src/synthesis/framework/extra.cpp" ;;
     excluded-component) touch "$v/src/common/synth_base.cpp" ;;
-    unpatched-edit)     sed -i 's/kMaxBufferSize = 128/kMaxBufferSize = 256/' "$v/src/synthesis/framework/common.h" ;;
-    license-header)     sed -i '1,8s/either version 3 of the License, or/either version 2/' "$v/src/common/tuning.cpp" ;;
-    bad-patch-header)   sed -i '0,/^Reason:/s/^Reason:/Why:/' "$(ls "$v"/patches/*.patch | head -1)" ;;
+    # perl, not sed -i: GNU and BSD/macOS sed disagree on -i (P9 runs this on macOS too).
+    unpatched-edit)     perl -pi -e 's/kMaxBufferSize = 128/kMaxBufferSize = 256/' "$v/src/synthesis/framework/common.h" ;;
+    license-header)     perl -pi -e 's/either version 3 of the License, or/either version 2/ if $. <= 8' "$v/src/common/tuning.cpp" ;;
+    bad-patch-header)   perl -pi -e '$done = s/^Reason:/Why:/ unless $done' "$(ls "$v"/patches/*.patch | head -1)" ;;
   esac
   if "$d/tools/scripts/verify_upstream.sh" > "$d.log" 2>&1; then
     echo "FAIL: verification passed although '$case' was tampered with"; status=1

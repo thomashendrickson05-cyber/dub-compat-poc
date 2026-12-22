@@ -74,7 +74,14 @@ namespace vcompat_alloc {
 
 namespace vcompat_alloc {
   namespace {
+#if defined(__APPLE__)
+    // Darwin has one thread-local model (TLV descriptors); the ELF initial-exec hint does
+    // not apply there (P9). Counting is operator_new mode on macOS, so the first-access
+    // allocation dyld makes for a thread's TLV block (malloc) is not counted and cannot recurse.
+    thread_local bool tlInAudio = false;
+#else
     __attribute__((tls_model("initial-exec"))) thread_local bool tlInAudio = false;
+#endif
     Counters gCounters;
     inline void noteAlloc(std::size_t n) {
       if (tlInAudio) {

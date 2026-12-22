@@ -38,9 +38,7 @@
 
 #include <time.h>
 
-#if defined(__x86_64__) || defined(_M_X64)
-#include <xmmintrin.h>
-#endif
+#include "../fp_register.h"
 
 #include "chunk_scheduler.h"
 #include "vcompat/engine_host.h"
@@ -213,18 +211,24 @@ void testLifecycle() {
     CHECK(!host.setBpm(5000));
     CHECK(host.setBpm(90));
 
-    // FP control register: restored after process; FTZ/DAZ set inside (x86).
-#if defined(__x86_64__) || defined(_M_X64)
-    const unsigned saved = _mm_getcsr();
-    for (unsigned mode : {0x1f80u, 0x1f80u | 0x6000u, 0x1f80u | 0x2000u}) {
-      _mm_setcsr(mode);
+    // FP control register: restored after process; flush-to-zero set inside
+    // (x86 MXCSR FTZ|DAZ, AArch64 FPCR.FZ; tests/fp_register.h).
+#if VTEST_HAVE_FP_REGISTER
+    const std::uint64_t saved = vtest::readFpRegister();
+    for (std::uint64_t mode : vtest::kFpHostModes) {
+      vtest::writeFpRegister(mode);
       run(host, out, 0, 300);
-      const unsigned after = _mm_getcsr();
-      CHECK_MSG(after == mode, "MXCSR not restored");
-      _mm_setcsr(saved);
+      const std::uint64_t after = vtest::readFpRegister();
+      CHECK_MSG(after == mode, VTEST_FP_REGISTER_NAME " not restored");
+      vtest::writeFpRegister(saved);
       const auto observed = host.stats().observedFpRegisterInProcess;
-      CHECK((observed & 0x8040u) == 0x8040u);  // FZ | DAZ while processing
+      CHECK((observed & vtest::kFpFlushBits) == vtest::kFpFlushBits);  // flush-to-zero while processing
+      // The host's other control bits (rounding mode) are kept inside process().
+      constexpr std::uint64_t kIgnore = vtest::kFpFlushBits | vtest::kFpStatusFlagBits;
+      CHECK((observed & ~kIgnore & 0xFFFFFFFFu) == (mode & ~kIgnore & 0xFFFFFFFFu));
     }
+    std::printf("lifecycle: %s restored after process() for 3 host modes; flush bits 0x%llX set inside\n",
+                VTEST_FP_REGISTER_NAME, (unsigned long long)vtest::kFpFlushBits);
 #endif
 
     // Variable host block sizes, including 0, 1, the 128 boundary and > maxBlock.
@@ -1142,6 +1146,7 @@ void testMultiDeterministic(int rounds, int requestsPerLoader, bool small) {
 std::vector<std::pair<std::string, double>> gDenormOverrides;
 std::string gDenormDump;
 
+#if VTEST_HAVE_FP_REGISTER
 double threadCpuSeconds() {
   timespec ts{};
   clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
@@ -1155,19 +1160,19 @@ double percentile(std::vector<double> v, double q) {
   return v[i];
 }
 
-#if defined(__x86_64__) || defined(_M_X64)
 struct TailRun {
   std::vector<double> cpu, wall, rmsPerSecond;
   Stereo out;
   std::uint64_t registerChanged = 0, ftzMissing = 0, nonFinite = 0;
-  unsigned observed = 0, changedBits = 0, changedBefore = 0, changedAfter = 0;
+  std::uint64_t observed = 0, changedBits = 0, changedBefore = 0, changedAfter = 0;
 };
 
 constexpr int kDenormBlock = 128;
 constexpr double kDenormRate = 48000;
 constexpr int kDenormBlocksPerSecond = static_cast<int>(kDenormRate / kDenormBlock);  // 375
 constexpr int kDenormTailBlocks = 30 * kDenormBlocksPerSecond;
-constexpr unsigned kDenormHostStates[2] = {0x1F80u, 0x1F80u | 0x8040u};  // default; host already has FZ+DAZ
+// Default; host already has flush-to-zero (x86 FTZ+DAZ, AArch64 FZ).
+constexpr std::uint64_t kDenormHostStates[2] = {vtest::kFpDefault, vtest::kFpDefault | vtest::kFpFlushBits};
 
 TailRun renderTail() {
   TailRun run;
@@ -1215,10 +1220,10 @@ TailRun renderTail() {
   run.wall.assign(kDenormTailBlocks, 0.0);
   run.rmsPerSecond.assign(30, 0.0);
   run.out.resize(static_cast<size_t>(kDenormTailBlocks) * kDenormBlock);
-  const unsigned original = _mm_getcsr();
+  const std::uint64_t original = vtest::readFpRegister();
   for (int b = 0; b < kDenormTailBlocks; ++b) {
-    const unsigned hostState = kDenormHostStates[(b / kDenormBlocksPerSecond) % 2];  // alternate every second
-    _mm_setcsr(hostState);
+    const std::uint64_t hostState = kDenormHostStates[(b / kDenormBlocksPerSecond) % 2];  // alternate every second
+    vtest::writeFpRegister(hostState);
     const auto w0 = Clock::now();
     double c0 = threadCpuSeconds();
     // Read the register right next to process(): the timing arithmetic above and below sets the
@@ -1226,12 +1231,11 @@ TailRun renderTail() {
     // finished before the read: without it Clang 18 placed the read between the multiply and the
     // add of threadCpuSeconds(), and an inexact add after the read was then (correctly) preserved
     // by process() and seen as a change (CI push run 50937147386; docs/UB_REPORT.md F42).
-#if defined(__GNUC__) || defined(__clang__)
-    asm volatile("" : "+x"(c0));
-#endif
-    const unsigned before = _mm_getcsr();
+    // (AArch64 FPCR has no exception flags; the barrier is kept for the same ordering.)
+    VTEST_FP_VALUE_BARRIER(c0);
+    const std::uint64_t before = vtest::readFpRegister();
     host.process(ptrs, kDenormBlock, nullptr, 0);
-    const unsigned after = _mm_getcsr();
+    const std::uint64_t after = vtest::readFpRegister();
     const double c1 = threadCpuSeconds();
     const auto w1 = Clock::now();
     if (after != before) {
@@ -1240,8 +1244,8 @@ TailRun renderTail() {
       run.changedBefore = before;
       run.changedAfter = after;
     }
-    const auto observed = static_cast<unsigned>(host.stats().observedFpRegisterInProcess);
-    if ((observed & 0x8000u) == 0 || (observed & 0x0040u) == 0) ++run.ftzMissing;
+    const std::uint64_t observed = host.stats().observedFpRegisterInProcess;
+    if ((observed & vtest::kFpFlushBits) != vtest::kFpFlushBits) ++run.ftzMissing;
     run.observed = observed;
     run.cpu[static_cast<size_t>(b)] = c1 - c0;
     run.wall[static_cast<size_t>(b)] = std::chrono::duration<double>(w1 - w0).count();
@@ -1254,7 +1258,7 @@ TailRun renderTail() {
       run.rmsPerSecond[static_cast<size_t>(b / kDenormBlocksPerSecond)] += double(l) * l + double(r) * r;
     }
   }
-  _mm_setcsr(original);
+  vtest::writeFpRegister(original);
   return run;
 }
 
@@ -1302,7 +1306,7 @@ void printPerSecond(const char* label, const std::vector<double>& t) {
 #endif
 
 int testDenorm() {
-#if defined(__x86_64__) || defined(_M_X64)
+#if VTEST_HAVE_FP_REGISTER
   constexpr int kRenders = 3;
   std::vector<TailRun> runs;
   for (int r = 0; r < kRenders; ++r) runs.push_back(renderTail());
@@ -1328,7 +1332,7 @@ int testDenorm() {
   }
   bool identical = true;
   std::uint64_t registerChanged = 0, ftzMissing = 0, nonFinite = 0;
-  unsigned changedBits = 0, changedBefore = 0, changedAfter = 0;
+  std::uint64_t changedBits = 0, changedBefore = 0, changedAfter = 0;
   for (const auto& run : runs) {
     identical = identical && sameAudio(run.out, runs[0].out);
     registerChanged += run.registerChanged;
@@ -1368,22 +1372,23 @@ int testDenorm() {
     if (v > 0) std::printf(" %d:%.1f", sec, 20 * std::log10(v));
     else std::printf(" %d:silent", sec);
   }
-  std::printf("\nT-DENORM: FP register: changed by process() in %llu of %d blocks (host states 0x%04X and 0x%04X); "
-              "FZ+DAZ missing inside process() in %llu blocks; observed in process 0x%04X\n",
-              (unsigned long long)registerChanged, kRenders * kDenormTailBlocks, kDenormHostStates[0], kDenormHostStates[1],
-              (unsigned long long)ftzMissing, runs[0].observed);
+  std::printf("\nT-DENORM: FP register (%s): changed by process() in %llu of %d blocks (host states 0x%04llX and 0x%04llX); "
+              "flush bits 0x%llX missing inside process() in %llu blocks; observed in process 0x%04llX\n",
+              VTEST_FP_REGISTER_NAME, (unsigned long long)registerChanged, kRenders * kDenormTailBlocks,
+              (unsigned long long)kDenormHostStates[0], (unsigned long long)kDenormHostStates[1],
+              (unsigned long long)vtest::kFpFlushBits, (unsigned long long)ftzMissing, (unsigned long long)runs[0].observed);
   if (registerChanged)
-    std::printf("T-DENORM: FP register differences: bits 0x%04X (last change: before 0x%04X, after 0x%04X)\n",
-                changedBits, changedBefore, changedAfter);
+    std::printf("T-DENORM: FP register differences: bits 0x%04llX (last change: before 0x%04llX, after 0x%04llX)\n",
+                (unsigned long long)changedBits, (unsigned long long)changedBefore, (unsigned long long)changedAfter);
   CHECK(nonFinite == 0);
   CHECK_MSG(identical, "the three tail renders are bit-identical (same signal measured)");
   CHECK_MSG(registerChanged == 0, "host FP control register unchanged after process()");
-  CHECK_MSG(ftzMissing == 0, "FZ (and DAZ) set during processing");
+  CHECK_MSG(ftzMissing == 0, "flush-to-zero (x86 FTZ+DAZ, AArch64 FZ) set during processing");
   CHECK_MSG(w.lastMedian <= 1.5 * w.base, "median block time in the last 10 s <= 1.5 x median of the first 2 s");
   CHECK_MSG(w.lastP90 <= 1.5 * w.base, "90th percentile block time in the last 10 s <= 1.5 x median of the first 2 s");
   return 0;
 #else
-  std::printf("T-DENORM is specified for x86 (MXCSR); not run on this architecture\n");
+  std::printf("T-DENORM needs MXCSR (x86-64) or FPCR (AArch64) access; not run on this architecture\n");
   return 77;
 #endif
 }

@@ -20,9 +20,23 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 cp -R "$VDIR/pristine/src" "$VDIR/pristine/third_party" "$STAGE/"
 
+# GNU patch (Linux) with the long options used since P1. macOS (P9) ships a BSD patch
+# without --no-backup-if-mismatch: use Homebrew's gpatch when present, else the BSD
+# short options of the same meaning (batch, forward, no fuzz, quiet; BSD patch makes no
+# backups unless -b is given). Any .orig/.rej file still fails the run below.
+PATCH_BIN=patch
+PATCH_ARGS=(-p1 --batch --forward --fuzz=0 --no-backup-if-mismatch --quiet)
+if ! patch --version 2>/dev/null | grep -q "GNU patch"; then
+  if command -v gpatch >/dev/null; then
+    PATCH_BIN=gpatch
+  else
+    PATCH_ARGS=(-p1 -t -N -F 0 -s)
+  fi
+fi
+
 shopt -s nullglob
 for p in "$VDIR"/patches/*.patch; do
-  if ! patch -p1 --batch --forward --fuzz=0 --no-backup-if-mismatch --quiet -d "$STAGE" < "$p"; then
+  if ! "$PATCH_BIN" "${PATCH_ARGS[@]}" -d "$STAGE" < "$p"; then
     echo "FAILED to apply $(basename "$p")" >&2
     exit 1
   fi
