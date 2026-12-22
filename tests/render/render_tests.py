@@ -213,11 +213,13 @@ def mode_cli(cli, preset_cli, fixtures, work):
           "unknown settings object kept")
     run(cli, ["--preset", init, "--export", exported, "--deterministic", "--seed-base", "5"], 0)
     run(cli, ["--preset", exported, "--out", out] + short, 0)
-    p = run(cli, ["--preset", init, "--out", out, "--fft", "vdsp"], 4)
-    check("does not match this build" in p.stderr, "fft mismatch message")
-    run(cli, ["--preset", init, "--out", out, "--fft", "nonsense"], 4)
     run(cli, ["--preset", init, "--out", out, "--length", "0.1", "--tail", "0", "--report", work / "fft.json"], 0)
     backend = json.loads((work / "fft.json").read_text())["fft_backend"]
+    # A backend this build does not use (P9: on macOS the build's backend is vdsp).
+    other = "kiss_fixed" if backend == "vdsp" else "vdsp"
+    p = run(cli, ["--preset", init, "--out", out, "--fft", other], 4)
+    check("does not match this build" in p.stderr, f"fft mismatch message (build {backend}, requested {other})")
+    run(cli, ["--preset", init, "--out", out, "--fft", "nonsense"], 4)
     run(cli, ["--preset", init, "--out", out, "--fft", backend, "--length", "0.1", "--tail", "0"], 0)
     bad_values = [["--rate", "44100.5"], ["--rate", "500"], ["--rate", "nan"], ["--block", "0"], ["--block", "12x"],
                   ["--bpm", "0"], ["--length", "0"], ["--length", "-1"], ["--length", "inf"], ["--tail", "-0.1"],
