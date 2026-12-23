@@ -1,0 +1,60 @@
+UpdateCTestConfiguration  from :/workspace/dub-compat-poc/build-clang/DartConfiguration.tcl
+Test project /workspace/dub-compat-poc/build-clang
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 5
+    Start  5: preset_load
+
+5: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "load" "/workspace/dub-compat-poc/build-clang/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures" "--goldens" "/workspace/dub-compat-poc/tests/goldens/clang"
+5: Working Directory: /workspace/dub-compat-poc/build-clang/tests
+5: Test timeout computed to be: 180
+5: T-LOAD: 24 exact state goldens, independent controls/sample hashes, finite renders
+1/4 Test  #5: preset_load ......................   Passed   12.58 sec
+test 6
+    Start  6: preset_upgrade
+
+6: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "upgrade" "/workspace/dub-compat-poc/build-clang/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures" "--goldens" "/workspace/dub-compat-poc/tests/goldens/clang"
+6: Working Directory: /workspace/dub-compat-poc/build-clang/tests
+6: Test timeout computed to be: 180
+6: T-UPGRADE: exact golden, independently checked transformations, finite audio
+2/4 Test  #6: preset_upgrade ...................   Passed    0.32 sec
+test 7
+    Start  7: fixture_reproducibility
+
+7: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "reproducibility" "/workspace/dub-compat-poc/build-clang/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures" "--generator" "/workspace/dub-compat-poc/tools/fixtures/make_fixtures.py"
+7: Working Directory: /workspace/dub-compat-poc/build-clang/tests
+7: Test timeout computed to be: 180
+7: generated 24 valid, 82 malformed and tier-4 fixture
+7: fixture reproducibility: all bytes and SHA256SUMS match
+3/4 Test  #7: fixture_reproducibility ..........   Passed    0.36 sec
+test 22
+    Start 22: build_isolation
+
+22: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tools/scripts/check_build_isolation.py" "/workspace/dub-compat-poc/build-clang"
+22: Working Directory: /workspace/dub-compat-poc/build-clang/tests
+22: Test timeout computed to be: 10000000
+22: [1] include paths: 29 compile commands, 24 directories scanned (including 7 built-in), no JUCE
+22: [2] header deps: 39 objects, 719 distinct headers; JuceHeader.h resolved to: compat/shim/JuceHeader.h
+22: [3] -ffast-math: 10 compile commands (upstream and engine wrappers only), 0 link commands
+22: [4] shim include path used by 15 sources: compat/shim/vcompat_shim.cpp, src/core/engine/builder.cpp, src/core/engine/catalog.cpp, src/core/engine/default_document.cpp, src/core/engine/dump.cpp, src/core/engine/json_bridge.cpp, src/core/engine/render_check.cpp, src/core/engine/upgrade.cpp, tests/unit/test_engine_link_smoke.cpp, tests/unit/test_fft_patch.cpp, tests/unit/test_preset_engine_boundary.cpp, tests/unit/test_preset_primitives.cpp, tests/unit/test_shim.cpp, third_party/vital/src/unity_build/common.cpp, third_party/vital/src/unity_build/synthesis.cpp
+22: [5] safe/engine separation: 9 safe objects checked
+22: RESULT: PASS
+4/4 Test #22: build_isolation ..................   Passed    0.26 sec
+
+The following tests passed:
+	preset_load
+	preset_upgrade
+	fixture_reproducibility
+	build_isolation
+
+100% tests passed out of 4
+
+Label Time Summary:
+build     =   0.26 sec*proc (1 test)
+preset    =  13.25 sec*proc (3 tests)
+
+Total Test time (real) =  13.52 sec

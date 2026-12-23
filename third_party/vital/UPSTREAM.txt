@@ -1,0 +1,26 @@
+Upstream project : Vital synthesizer source code, by Matt Tytel
+Repository       : https://github.com/mtytel/vital
+Commit           : 636ca0ef517a4db087a6a08a6a8a5e704e21f836  (HEAD of main, 2022-04-20)
+Content          : a single snapshot of Vital 1.0.6. All engine code arrived in commit
+                   047d5111ff628842b7c8a4fe3d993c9cace5afe5 ("Initial commit.", 2021-02-10);
+                   the 15 later commits change only README.md (checked with
+                   `git diff --name-only 047d511 636ca0e` on 2026-12-19).
+License          : GPL-3.0-or-later (every vendored source file carries the grant
+                   "either version 3 of the License, or (at your option) any later
+                   version"); full text in ./LICENSE (blob f288702d2fa16d3cdf0035b15a9fcbc552cd88e7).
+                   Bundled third-party files keep their own licences: nlohmann/json 3.1.2
+                   (MIT, header of third_party/json/json.h), KISS FFT (BSD-3-Clause,
+                   third_party/kissfft/COPYING).
+Retrieved        : 2026-12-19, by tools/scripts/fetch_upstream.sh (blobless partial clone,
+                   checkout of the needed paths at the commit above, copy of exactly the
+                   files in MANIFEST.tsv with git-blob-SHA-1 verification).
+HEAD re-check    : `git ls-remote https://github.com/mtytel/vital HEAD` on 2026-12-19
+                   returned 636ca0ef517a4db087a6a08a6a8a5e704e21f836 (unchanged).
+Layout           : pristine/   exact upstream bytes (never edited) - the reference copy
+                   patches/    local changes, applied in order (each with Reason/Upstream/Test)
+                   src/, third_party/  pristine + patches; what the build compiles
+                   MANIFEST.tsv every vendored file with its git blob SHA-1 and line count
+Upstream terms   : see pristine/README.md. In particular: do not use the names "Vital",
+                   "Vital Audio", "Tytel" or "Matt Tytel" to market or name binaries; do not
+                   connect to vital.audio services; do not distribute the presets that come
+                   with free Vital. This repository uses the name only for attribution.

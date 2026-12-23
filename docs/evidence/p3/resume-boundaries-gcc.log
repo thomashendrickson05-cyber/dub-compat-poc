@@ -1,0 +1,26 @@
+UpdateCTestConfiguration  from :/workspace/dub-compat-poc/build-gcc/DartConfiguration.tcl
+Test project /workspace/dub-compat-poc/build-gcc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 11
+    Start 11: preset_boundaries
+
+11: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/boundaries.py" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures/init.vital"
+11: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+11: Test timeout computed to be: 180
+11: boundary decisions: 22 linked cases passed
+1/1 Test #11: preset_boundaries ................   Passed    4.62 sec
+
+The following tests passed:
+	preset_boundaries
+
+100% tests passed out of 1
+
+Label Time Summary:
+preset    =   4.62 sec*proc (1 test)
+
+Total Test time (real) =   4.63 sec

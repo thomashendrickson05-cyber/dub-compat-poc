@@ -1,0 +1,25 @@
+{
+  "purpose": "P4 recovery audit: GCC 13 preset_load failed only because this CPU model was absent from the exact CPU profile list",
+  "os": "Ubuntu 24.04.5",
+  "compiler": "GCC 13.3.0",
+  "commit": "cc33d2c68c105e6b4c42c69e0df350520e7e5988",
+  "cpu": {
+    "vendor_id": "GenuineIntel",
+    "cpu family": "6",
+    "model": "207",
+    "model name": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 wbnoinvd arat avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid cldemote movdiri movdir64b fsrm md_clear serialize tsxldtrk amx_bf16 avx512_fp16 amx_tile amx_int8 arch_capabilities"
+  },
+  "current_state_sha256": "7b828b37af0e68dfcede72e10a42ba8a5fa1f691385d348d07579c7adcea1035",
+  "goldens": {
+    "tests/goldens/ubuntu-24.04/gcc-intel-697xp-c/wavetable_modifiers.state.json": "7b828b37af0e68dfcede72e10a42ba8a5fa1f691385d348d07579c7adcea1035",
+    "tests/goldens/ubuntu-24.04/gcc/wavetable_modifiers.state.json": "6db173491567d9b4d12f821a18e3f2a6357e575bb90301ddced97588fcc073f7"
+  },
+  "glibc_tunables_tried": [
+    "glibc.cpu.hwcaps=-AVX512F",
+    "glibc.cpu.hwcaps=-FMA,-AVX2",
+    "glibc.cpu.hwcaps=-AVX512F,-FMA,-AVX2"
+  ],
+  "glibc_tunables_effect": "none: state hash unchanged, so the difference is not (only) glibc libm ifunc selection; root cause not identified",
+  "conclusion": "exact match with the existing observed-Intel override; model added to the exact list; no golden changed; no tolerance introduced"
+}

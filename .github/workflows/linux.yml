@@ -1,0 +1,313 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Linux CI (P0-P9): Release builds with GCC and Clang, the sanitizer builds of T-ASAN,
+# T-UBSAN and T-TSAN (upstream code included), a short libFuzzer smoke run (T-FUZZ),
+# T-JUCE8 (P7): the compatibility libraries linked next to JUCE 8.0.6 in one executable,
+# and (P9) native ARM64 Linux builds on GitHub's ubuntu-24.04-arm runners with the
+# cross-architecture comparison T-ARCH against the x86-64 renders of the same commit.
+# T-BENCH (label "bench", report only) runs in the plain Release jobs only.
+# The only macOS workflow is .github/workflows/macos-arm64.yml: workflow_dispatch only,
+# authorized by the owner for P9 validation (AGENTS.md); this file never runs macOS.
+name: linux
+
+on:
+  push:
+    branches: [main, "claude/**", "poc/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: ${{ matrix.compiler }} / ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      CC: ${{ matrix.compiler == 'gcc' && 'gcc' || 'clang' }}
+      CXX: ${{ matrix.compiler == 'gcc' && 'g++' || 'clang++' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build strace
+          cmake --version; ninja --version; $CXX --version; python3 --version; strace -V | head -1
+
+      - name: Verify vendored upstream (hashes, allowlist, licences, patches)
+        run: tools/scripts/verify_upstream.sh
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1 | tee configure.log
+
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build 2>&1 | tee build.log
+          echo "warnings in build log: $(grep -c 'warning:' build.log || true)"
+
+      - name: Allow unprivileged user namespaces (T-NET runs compat-render under unshare -rn)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Test (all, including build isolation, symbol scan and T-BENCH)
+        run: ctest --test-dir build --output-on-failure -V 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
+
+      - name: T-ARCH x86-64 render set (input of the ARM64 comparison)
+        run: |
+          python3 -I tools/arch/arch_renders.py --compat-render build/compat-render --fixtures tests/fixtures \
+            --out tarch --label "linux-x86_64-${{ matrix.compiler }}" --jobs 4
+      - name: Upload T-ARCH x86-64 renders
+        uses: actions/upload-artifact@v4
+        with:
+          name: tarch-linux-x86_64-${{ matrix.compiler }}
+          path: tarch
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Diagnose GCC exact-golden differences on the same runtime
+        if: failure() && matrix.compiler == 'gcc'
+        run: |
+          git fetch --no-tags origin c0d686c922469fb476a94685f1e73c8e5e5d633e --depth=1
+          git worktree add --detach build-reference c0d686c922469fb476a94685f1e73c8e5e5d633e
+          cmake -S build-reference -B build-reference-out -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCOMPAT_BUILD_TESTS=OFF
+          cmake --build build-reference-out -j2 --target vcompat-preset
+          python3 -I tests/preset/compare_runtime.py build-reference-out/vcompat-preset build/vcompat-preset tests/fixtures/wavetable_modifiers.vital tests/goldens/ubuntu-24.04/gcc/wavetable_modifiers.state.json
+
+      - name: Upstream warning census (-Wall -Wextra, informational, not gated)
+        if: always()
+        run: |
+          cmake -S . -B build-wall -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCOMPAT_BUILD_TESTS=OFF -DCMAKE_CXX_FLAGS="-Wall -Wextra" > /dev/null
+          cmake --build build-wall --target vcompat_upstream > wall.log 2>&1 || true
+          echo "total: $(grep -c 'warning:' wall.log || true)"
+          grep -oE '\[-W[a-z0-9=-]+\]' wall.log | sort | uniq -c | sort -rn || true
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.compiler }}
+          path: |
+            configure.log
+            build.log
+            ctest.log
+            wall.log
+            runtime-comparison.json
+            build/tests/actual-states/*.json
+            build/tests/bench.json
+          if-no-files-found: warn
+
+  sanitizers:
+    name: ${{ matrix.name }} / clang / ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: asan-ubsan
+            sanitize: "address;undefined"
+          - name: ubsan-blocking
+            sanitize: "undefined;float-cast-overflow"
+          - name: tsan
+            sanitize: "thread"
+    env:
+      CC: clang
+      CXX: clang++
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+      TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build strace
+          clang++ --version
+      - name: Allow ThreadSanitizer's memory layout (Ubuntu 24.04 kernel ASLR)
+        if: matrix.name == 'tsan'
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DVCOMPAT_SANITIZE=${{ matrix.sanitize }}"
+      - name: Build
+        run: cmake --build build
+      - name: Allow unprivileged user namespaces (T-NET runs compat-render under unshare -rn)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Test (full suite except T-BENCH timings; sanitizer reports abort the test)
+        run: ctest --test-dir build -LE bench --output-on-failure -j2 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.name }}
+          path: |
+            ctest.log
+            build/tests/actual-states/*.json
+          if-no-files-found: warn
+
+  juce8:
+    # T-JUCE8 (handoff R6, test catalog 5.1): JUCE 8.0.6 at 51a8a6d (DUB MACHINE's pin) is
+    # fetched from github.com by cmake/Juce8.cmake into the build directory (never committed)
+    # and linked with vcompat_core and vcompat_upstream into tests/juce8's executable. Then
+    # the whole suite runs in that tree, T-JUCE8 included (render comparison, link and
+    # symbol audit, scan_symbols.sh).
+    name: T-JUCE8 ${{ matrix.compiler }}${{ matrix.sanitize && ' asan-ubsan' || '' }} / JUCE 8.0.6 / ${{ matrix.runner || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            build_type: Release
+          - compiler: clang
+            build_type: Release
+          - compiler: clang
+            build_type: RelWithDebInfo
+            sanitize: "address;undefined"
+          # P9 (G1 on ARM64): JUCE 8.0.6 coexistence on native ARM64 Linux; FP checks use FPCR.
+          - compiler: gcc
+            build_type: Release
+            runner: ubuntu-24.04-arm
+    env:
+      CC: ${{ matrix.compiler == 'gcc' && 'gcc' || 'clang' }}
+      CXX: ${{ matrix.compiler == 'gcc' && 'g++' || 'clang++' }}
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools and JUCE's Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build strace pkg-config \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev \
+            libfreetype-dev libfontconfig1-dev libasound2-dev
+          cmake --version; $CXX --version; ld --version | head -1
+      - name: Allow unprivileged user namespaces (T-NET runs compat-render under unshare -rn)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Verify vendored upstream (hashes, allowlist, licences, patches)
+        run: tools/scripts/verify_upstream.sh
+      - name: Configure (fetches JUCE 8.0.6)
+        run: |
+          set -o pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON \
+            ${{ matrix.sanitize && format('"-DVCOMPAT_SANITIZE={0}"', matrix.sanitize) || '' }} 2>&1 | tee configure.log
+          git -C build/_deps/juce-src rev-parse HEAD
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build 2>&1 | tee build.log
+          echo "warnings in build log: $(grep -c 'warning:' build.log || true)"
+      - name: T-JUCE8 (render comparison, link and symbol audit)
+        run: ctest --test-dir build -L juce8 -V 2>&1 | tee ctest-juce8.log; exit ${PIPESTATUS[0]}
+      - name: Full suite in the JUCE tree
+        run: ctest --test-dir build -LE "juce8|bench" --output-on-failure -j2 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-juce8-${{ matrix.compiler }}${{ matrix.sanitize && '-asan-ubsan' || '' }}${{ matrix.runner && '-arm64' || '' }}
+          path: |
+            configure.log
+            build.log
+            ctest-juce8.log
+            ctest.log
+          if-no-files-found: warn
+
+  linux-arm64:
+    # P9: native ARM64 Linux (GitHub's ubuntu-24.04-arm runner, Neoverse cores). Full suite
+    # (exact x86-64 goldens are reported and "skipped" here, never passed: AGENTS.md P9
+    # rule), T-DENORM with FPCR.FZ, T-BENCH (report only), then T-ARCH: the same fixtures
+    # rendered here and compared with the x86-64 renders of the same compiler from the
+    # build-test job (report only; residual above -60 dBFS is investigated).
+    name: ${{ matrix.compiler }} / ubuntu-24.04-arm
+    runs-on: ubuntu-24.04-arm
+    needs: build-test
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    env:
+      CC: ${{ matrix.compiler == 'gcc' && 'gcc' || 'clang' }}
+      CXX: ${{ matrix.compiler == 'gcc' && 'g++' || 'clang++' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build strace libsndfile1
+          uname -m; lscpu | head -20; cmake --version; ninja --version; $CXX --version; python3 --version
+      - name: Verify vendored upstream (hashes, allowlist, licences, patches)
+        run: tools/scripts/verify_upstream.sh
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release 2>&1 | tee configure.log
+      - name: Build
+        run: |
+          set -o pipefail
+          cmake --build build 2>&1 | tee build.log
+          echo "warnings in build log: $(grep -c 'warning:' build.log || true)"
+      - name: Allow unprivileged user namespaces (T-NET runs compat-render under unshare -rn)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Test (all; exact x86-64 goldens report and skip on this platform)
+        run: ctest --test-dir build --output-on-failure -V 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
+      - name: T-ARCH ARM64 render set
+        run: |
+          python3 -I tools/arch/arch_renders.py --compat-render build/compat-render --fixtures tests/fixtures \
+            --out tarch-arm64 --label "linux-aarch64-${{ matrix.compiler }}" --jobs 4
+      - uses: actions/download-artifact@v4
+        with:
+          name: tarch-linux-x86_64-${{ matrix.compiler }}
+          path: tarch-x86_64
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: T-ARCH comparison (report only)
+        run: |
+          python -m venv venv
+          venv/bin/pip install --quiet -r tools/parity/requirements.txt
+          venv/bin/python -I tools/arch/arch_compare.py tarch-x86_64 tarch-arm64 --out tarch-report.json \
+            --markdown tarch-summary.md | tee tarch.log
+          cat tarch-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload logs and T-ARCH report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-linux-arm64-${{ matrix.compiler }}
+          path: |
+            configure.log
+            build.log
+            ctest.log
+            tarch.log
+            tarch-report.json
+            tarch-summary.md
+            build/tests/bench.json
+            build/tests/actual-states/*.json
+          if-no-files-found: warn
+
+  fuzz-smoke:
+    name: fuzz smoke / clang / ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CC: clang
+      CXX: clang++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build
+      - name: Configure (ASan + UBSan + libFuzzer)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DVCOMPAT_SANITIZE=address;undefined" -DVCOMPAT_BUILD_FUZZERS=ON -DVCOMPAT_BUILD_TESTS=ON
+      - name: Build fuzz targets
+        run: cmake --build build --target fuzz_preset fuzz_base64_lfo
+      - name: fuzz_base64_lfo (200,000 executions from the committed corpus)
+        run: |
+          mkdir -p work/lfo && cp tests/fuzz/corpus/fuzz_base64_lfo/* work/lfo/
+          build/tests/fuzz_base64_lfo -dict=tests/fuzz/preset.dict -runs=200000 -print_final_stats=1 work/lfo
+      - name: fuzz_preset (5 minutes from the committed corpus and fixtures)
+        run: |
+          mkdir -p work/preset && cp tests/fuzz/corpus/fuzz_preset/* work/preset/
+          build/tests/fuzz_preset -dict=tests/fuzz/preset.dict -max_total_time=300 -timeout=120 -rss_limit_mb=4096 -print_final_stats=1 work/preset tests/fixtures

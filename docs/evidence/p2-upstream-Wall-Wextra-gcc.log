@@ -1,0 +1,1149 @@
+[1/4] Building CXX object CMakeFiles/vcompat_shim_obj.dir/compat/shim/vcompat_shim.cpp.o
+[2/4] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/common.cpp.o
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/common.h:41,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/line_generator.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/line_generator.cpp:17,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:19:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h: In static member function 'static uint32_t vital::poly_int::sum(simd_type)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h:226:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  226 |       for (int i = 0; i < kSize; ++i)
+      |                       ~~^~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/line_generator.cpp:18:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h: In member function 'vital::poly_float vital::utils::RandomGenerator::polyNext()':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h:64:29: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   64 |           for (int i = 0; i < poly_float::kSize; ++i)
+      |                           ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h: In member function 'vital::poly_float vital::utils::RandomGenerator::polyVoiceNext()':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h:71:29: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   71 |           for (int i = 0; i < poly_float::kSize; i += 2) {
+      |                           ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h: In member function 'vital::poly_float vital::utils::RandomGenerator::polyNext(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h:81:29: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   81 |           for (int i = 0; i < poly_float::kSize; ++i) {
+      |                           ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'bool vital::utils::isFinite(vital::poly_float)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:401:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  401 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'vital::poly_float vital::utils::gather(const vital::mono_float*, const vital::poly_int&)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:448:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  448 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'void vital::utils::adjacentGather(const vital::mono_float*, const vital::poly_int&, vital::poly_float&, vital::poly_float&)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:457:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  457 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'vital::poly_float vital::utils::gatherSeparate(const vital::mono_float* const*, const vital::poly_int&)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:466:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  466 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'void vital::utils::adjacentGatherSeparate(const vital::mono_float* const*, const vital::poly_int&, vital::poly_float&, vital::poly_float&)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:476:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  476 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'vital::poly_float vital::utils::getCycleOffsetFromSeconds(double, vital::poly_float)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:599:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  599 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/synth_types.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/synth_module.h:19,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/synth_engine/sound_engine.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:23:
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.h: At global scope:
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.h:58:7: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+   58 |       const bool isParameter(const std::string& name) const {
+      |       ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.h:129:14: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+  129 |       static const mono_float getParameterRange(const std::string& name) {
+      |              ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.h:133:14: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+  133 |       static const bool isParameter(const std::string& name) {
+      |              ^~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/synth_types.h:21:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h: In member function 'virtual void vital::Processor::processWithInput(const vital::poly_float*, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:142:55: warning: unused parameter 'audio_in' [-Wunused-parameter]
+  142 |       virtual void processWithInput(const poly_float* audio_in, int num_samples) { VITAL_ASSERT(false); }
+      |                                     ~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:142:69: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  142 |       virtual void processWithInput(const poly_float* audio_in, int num_samples) { VITAL_ASSERT(false); }
+      |                                                                 ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h: In member function 'virtual void vital::Processor::reset(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:151:36: warning: unused parameter 'reset_mask' [-Wunused-parameter]
+  151 |       virtual void reset(poly_mask reset_mask) { }
+      |                          ~~~~~~~~~~^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Clamp::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:401:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  401 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::LowerBound::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:416:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  416 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::UpperBound::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:432:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  432 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Add::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:449:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  449 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Multiply::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:466:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  466 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Interpolate::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:489:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  489 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Square::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:505:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  505 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Cube::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:519:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  519 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Quart::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:533:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  533 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Quadratic::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:548:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  548 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Cubic::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:564:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  564 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Quartic::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:580:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  580 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Root::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:597:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  597 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::ExponentialScale::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:617:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  617 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::VariableAdd::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:639:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  639 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::FrequencyToPhase::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:661:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  661 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::FrequencyToSamples::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:677:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  677 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::TimeToSamples::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:693:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  693 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::MagnitudeScale::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:709:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  709 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::MidiScale::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:725:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  725 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::BilinearInterpolate::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:753:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  753 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/synth_module.h: In member function 'virtual void vital::SynthModule::correctToTime(double)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/synth_module.h:101:41: warning: unused parameter 'seconds' [-Wunused-parameter]
+  101 |       virtual void correctToTime(double seconds) { }
+      |                                  ~~~~~~~^~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:26:
+/home/user/dub-compat-poc/third_party/vital/src/common/tuning.cpp: In static member function 'static int Tuning::noteToMidiKey(const vcompat_shim::String&)':
+/home/user/dub-compat-poc/third_party/vital/src/common/tuning.cpp:117:23: warning: array subscript has type 'char' [-Wchar-subscripts]
+  117 |   int offset = kScale[note_in_scale];
+      |                       ^~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/tuning.cpp: In member function 'void Tuning::loadScalaFile(const vcompat_shim::StringArray&)':
+/home/user/dub-compat-poc/third_party/vital/src/common/tuning.cpp:173:22: warning: comparison of integer expressions of different signedness: 'std::vector<float>::size_type' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  173 |     if (scale.size() >= scale_length + 1)
+      |         ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/tuning.cpp:196:21: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<float>::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+  196 |   for (int i = 0; i < scale.size() - 1; ++i)
+      |                   ~~^~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/tuning.cpp: In member function 'void Tuning::loadKeyboardMapFile(vcompat_shim::File)':
+/home/user/dub-compat-poc/third_party/vital/src/common/tuning.cpp:237:36: warning: comparison of integer expressions of different signedness: 'std::vector<int>::size_type' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  237 |       if (keyboard_mapping_.size() >= map_size)
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.h:19,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:25,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:29:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::transformAndWrapBuffer(FourierTransform*, mono_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:38:23: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   38 |     for (int i = 0; i < poly_float::kSize; ++i) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::passthroughMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:55:38: warning: unused parameter 'shift' [-Wunused-parameter]
+   55 |                                float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                ~~~~~~^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:55:82: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+   55 |                                float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::shepardMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:73:78: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+   73 |                            float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                            ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::phaseMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:182:82: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  182 |                          float phase_shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::smearMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:219:76: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  219 |                          float smear, int last_harmonic, const poly_float* data_buffer) {
+      |                                                          ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::lowPassMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:245:81: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  245 |                            float cutoff_t, int last_harmonic, const poly_float* data_buffer) {
+      |                                                               ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::highPassMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:275:82: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  275 |                             float cutoff_t, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::evenOddVocodeMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:309:84: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  309 |                                  float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                  ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::harmonicScaleMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:351:84: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  351 |                                  float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                  ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::inharmonicScaleMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:391:85: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  391 |                                    float mult, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                   ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:27:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h: At global scope:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h:69:20: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+   69 |       force_inline const KeyState last_key_state() { return last_key_state_; }
+      |                    ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h:70:20: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+   70 |       force_inline const KeyState key_state() { return key_state_; }
+      |                    ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:151:20: warning: 'virtual void vital::Processor::reset(vital::poly_mask)' was hidden [-Woverloaded-virtual=]
+  151 |       virtual void reset(poly_mask reset_mask) { }
+      |                    ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h:347:28: note:   by 'vital::Output* vital::VoiceHandler::reset()'
+  347 |       force_inline Output* reset() { return &reset_; }
+      |                            ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+  349 |   };
+      |   ^
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:349:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+  370 |   };
+      |   ^
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:370:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+  397 |   };
+      |   ^
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:397:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:416:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+  416 |   };
+      |   ^
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:416:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:416:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:416:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:416:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:416:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:416:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:416:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+  459 |   };
+      |   ^
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:459:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+  520 |   };
+      |   ^
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:520:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:533:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+  533 |   };
+      |   ^
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:533:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:533:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:533:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:533:3: warning: missing initializer for member 'vital::ValueDetails::local_description' [-Wmissing-field-initializers]
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_component.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_group.h:21,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_creator.h:21,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/load_save.cpp:23,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:30:
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_keyframe.h: In member function 'virtual void WavetableKeyframe::smoothInterpolate(const WavetableKeyframe*, const WavetableKeyframe*, const WavetableKeyframe*, const WavetableKeyframe*, float)':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_keyframe.h:50:61: warning: unused parameter 'prev_keyframe' [-Wunused-parameter]
+   50 |     virtual void smoothInterpolate(const WavetableKeyframe* prev_keyframe,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_keyframe.h:51:61: warning: unused parameter 'from_keyframe' [-Wunused-parameter]
+   51 |                                    const WavetableKeyframe* from_keyframe,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_keyframe.h:52:61: warning: unused parameter 'to_keyframe' [-Wunused-parameter]
+   52 |                                    const WavetableKeyframe* to_keyframe,
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_keyframe.h:53:61: warning: unused parameter 'next_keyframe' [-Wunused-parameter]
+   53 |                                    const WavetableKeyframe* next_keyframe, float t) { }
+      |                                    ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_keyframe.h:53:82: warning: unused parameter 't' [-Wunused-parameter]
+   53 |                                    const WavetableKeyframe* next_keyframe, float t) { }
+      |                                                                            ~~~~~~^
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_component.h: In member function 'int WavetableComponent::indexOf(WavetableKeyframe*) const':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_component.h:58:25: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableKeyframe> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   58 |       for (int i = 0; i < keyframes_.size(); ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:40:
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_creator.cpp: In member function 'int WavetableCreator::getGroupIndex(WavetableGroup*)':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_creator.cpp:37:21: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableGroup> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   37 |   for (int i = 0; i < groups_.size(); ++i) {
+      |                   ~~^~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_creator.cpp: In member function 'void WavetableCreator::moveDown(int)':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_creator.cpp:52:26: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableGroup> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   52 |   if (index < 0 || index >= groups_.size() - 1)
+      |                    ~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_creator.cpp: In member function 'void WavetableCreator::removeGroup(int)':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_creator.cpp:59:26: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableGroup> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   59 |   if (index < 0 || index >= groups_.size())
+      |                    ~~~~~~^~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:43:
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_group.cpp: In member function 'int WavetableGroup::getComponentIndex(WavetableComponent*)':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_group.cpp:24:21: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableComponent> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   24 |   for (int i = 0; i < components_.size(); ++i) {
+      |                   ~~^~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_group.cpp: In member function 'void WavetableGroup::moveDown(int)':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_group.cpp:39:26: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableComponent> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   39 |   if (index < 0 || index >= components_.size() - 1)
+      |                    ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_group.cpp: In member function 'void WavetableGroup::removeComponent(int)':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_group.cpp:46:26: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableComponent> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   46 |   if (index < 0 || index >= components_.size())
+      |                    ~~~~~~^~~~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:45:
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_component.cpp: In member function 'virtual json WavetableComponent::stateToJson()':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_component.cpp:58:21: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableKeyframe> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   58 |   for (int i = 0; i < keyframes_.size(); ++i)
+      |                   ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_component.cpp: In member function 'WavetableKeyframe* WavetableComponent::getFrameAtPosition(int)':
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/wavetable_component.cpp:122:26: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<std::unique_ptr<WavetableKeyframe> >::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+  122 |   if (index < 0 || index >= keyframes_.size())
+      |                    ~~~~~~^~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = centsToRatio]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:62:31:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   56 |       for (int i = 0; i < poly_float::kSize; ++i)
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = noteOffsetToRatio]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:66:36:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = ratioToMidiTranspose]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:70:39:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = midiCentsToFrequency]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:74:39:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = midiNoteToFrequency]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:78:38:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = frequencyToMidiNote]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:82:38:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = frequencyToMidiCents]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:86:39:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = magnitudeToDb]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:89:88:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = dbToMagnitude]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:90:88:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = tanf]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:91:69:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = sinf]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:92:69:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = cosf]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:93:69:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: At global scope:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:443:15: warning: 'void vital::randomAmplitudeMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  443 |   static void randomAmplitudeMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:389:15: warning: 'void vital::inharmonicScaleMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  389 |   static void inharmonicScaleMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:349:15: warning: 'void vital::harmonicScaleMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  349 |   static void harmonicScaleMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:307:15: warning: 'void vital::evenOddVocodeMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  307 |   static void evenOddVocodeMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:273:15: warning: 'void vital::highPassMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  273 |   static void highPassMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:243:15: warning: 'void vital::lowPassMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  243 |   static void lowPassMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:217:15: warning: 'void vital::smearMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  217 |   static void smearMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:180:15: warning: 'void vital::phaseMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  180 |   static void phaseMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:132:15: warning: 'void vital::wavetableSkewMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+  132 |   static void wavetableSkewMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:71:15: warning: 'void vital::shepardMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)' defined but not used [-Wunused-function]
+   71 |   static void shepardMorph(const Wavetable::WavetableData* wavetable_data,
+      |               ^~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/linkwitz_riley_filter.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/compressor.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:19:
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_constants.h:85:30: warning: 'vital::constants::SourceDestination vital::constants::toggleFilter2(SourceDestination, bool)' defined but not used [-Wunused-function]
+   85 |     static SourceDestination toggleFilter2(SourceDestination current_destination, bool on) {
+      |                              ^~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_constants.h:70:30: warning: 'vital::constants::SourceDestination vital::constants::toggleFilter1(SourceDestination, bool)' defined but not used [-Wunused-function]
+   70 |     static SourceDestination toggleFilter1(SourceDestination current_destination, bool on) {
+      |                              ^~~~~~~~~~~~~
+[3/4] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/synthesis.cpp.o
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/common.h:41,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:19,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/fir_halfband_decimator.h:19,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/fir_halfband_decimator.cpp:17,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:17:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h: In static member function 'static uint32_t vital::poly_int::sum(simd_type)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h:226:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  226 |       for (int i = 0; i < kSize; ++i)
+      |                       ~~^~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:20:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h: In member function 'vital::poly_float vital::utils::RandomGenerator::polyNext()':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h:64:29: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   64 |           for (int i = 0; i < poly_float::kSize; ++i)
+      |                           ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h: In member function 'vital::poly_float vital::utils::RandomGenerator::polyVoiceNext()':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h:71:29: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   71 |           for (int i = 0; i < poly_float::kSize; i += 2) {
+      |                           ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h: In member function 'vital::poly_float vital::utils::RandomGenerator::polyNext(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/utils.h:81:29: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   81 |           for (int i = 0; i < poly_float::kSize; ++i) {
+      |                           ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'bool vital::utils::isFinite(vital::poly_float)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:401:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  401 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'vital::poly_float vital::utils::gather(const vital::mono_float*, const vital::poly_int&)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:448:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  448 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'void vital::utils::adjacentGather(const vital::mono_float*, const vital::poly_int&, vital::poly_float&, vital::poly_float&)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:457:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  457 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'vital::poly_float vital::utils::gatherSeparate(const vital::mono_float* const*, const vital::poly_int&)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:466:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  466 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'void vital::utils::adjacentGatherSeparate(const vital::mono_float* const*, const vital::poly_int&, vital::poly_float&, vital::poly_float&)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:476:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  476 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In function 'vital::poly_float vital::utils::getCycleOffsetFromSeconds(double, vital::poly_float)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:599:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  599 |       for (int i = 0; i < poly_float::kSize; ++i) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h: In member function 'virtual void vital::Processor::processWithInput(const vital::poly_float*, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:142:55: warning: unused parameter 'audio_in' [-Wunused-parameter]
+  142 |       virtual void processWithInput(const poly_float* audio_in, int num_samples) { VITAL_ASSERT(false); }
+      |                                     ~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:142:69: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  142 |       virtual void processWithInput(const poly_float* audio_in, int num_samples) { VITAL_ASSERT(false); }
+      |                                                                 ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h: In member function 'virtual void vital::Processor::reset(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:151:36: warning: unused parameter 'reset_mask' [-Wunused-parameter]
+  151 |       virtual void reset(poly_mask reset_mask) { }
+      |                          ~~~~~~~~~~^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/fir_halfband_decimator.cpp: In member function 'virtual void vital::FirHalfbandDecimator::reset(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/fir_halfband_decimator.cpp:116:46: warning: unused parameter 'reset_mask' [-Wunused-parameter]
+  116 |   void FirHalfbandDecimator::reset(poly_mask reset_mask) {
+      |                                    ~~~~~~~~~~^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/formant_filter.cpp:21,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:22:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Clamp::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:401:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  401 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::LowerBound::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:416:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  416 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::UpperBound::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:432:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  432 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Add::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:449:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  449 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Multiply::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:466:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  466 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Interpolate::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:489:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  489 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Square::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:505:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  505 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Cube::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:519:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  519 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Quart::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:533:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  533 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Quadratic::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:548:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  548 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Cubic::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:564:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  564 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Quartic::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:580:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  580 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::Root::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:597:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  597 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::ExponentialScale::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:617:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  617 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::VariableAdd::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:639:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  639 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::FrequencyToPhase::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:661:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  661 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::FrequencyToSamples::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:677:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  677 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::TimeToSamples::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:693:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  693 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::MagnitudeScale::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:709:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  709 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::MidiScale::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:725:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  725 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h: In member function 'virtual void vital::cr::BilinearInterpolate::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.h:753:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  753 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:26:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/comb_filter.cpp: In member function 'virtual void vital::CombFilter::reset(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/comb_filter.cpp:124:23: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  124 |     for (int i = 1; i < poly_float::kSize; ++i)
+      |                     ~~^~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:27:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/vocal_tract.cpp: In member function 'virtual void vital::VocalTract::reset(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/vocal_tract.cpp:24:36: warning: unused parameter 'reset_mask' [-Wunused-parameter]
+   24 |   void VocalTract::reset(poly_mask reset_mask) {
+      |                          ~~~~~~~~~~^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/vocal_tract.cpp: In member function 'virtual void vital::VocalTract::processWithInput(const vital::poly_float*, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/vocal_tract.cpp:36:55: warning: unused parameter 'audio_in' [-Wunused-parameter]
+   36 |   void VocalTract::processWithInput(const poly_float* audio_in, int num_samples) {
+      |                                     ~~~~~~~~~~~~~~~~~~^~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/vocal_tract.cpp:36:69: warning: unused parameter 'num_samples' [-Wunused-parameter]
+   36 |   void VocalTract::processWithInput(const poly_float* audio_in, int num_samples) {
+      |                                                                 ~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:30:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/iir_halfband_decimator.cpp: In member function 'virtual void vital::IirHalfbandDecimator::reset(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/iir_halfband_decimator.cpp:66:46: warning: unused parameter 'reset_mask' [-Wunused-parameter]
+   66 |   void IirHalfbandDecimator::reset(poly_mask reset_mask) {
+      |                                    ~~~~~~~~~~^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.h:19,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:17,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:34:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::transformAndWrapBuffer(FourierTransform*, mono_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:38:23: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   38 |     for (int i = 0; i < poly_float::kSize; ++i) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::passthroughMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:55:38: warning: unused parameter 'shift' [-Wunused-parameter]
+   55 |                                float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                ~~~~~~^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:55:82: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+   55 |                                float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::shepardMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:73:78: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+   73 |                            float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                            ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::phaseMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:182:82: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  182 |                          float phase_shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::smearMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:219:76: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  219 |                          float smear, int last_harmonic, const poly_float* data_buffer) {
+      |                                                          ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::lowPassMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:245:81: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  245 |                            float cutoff_t, int last_harmonic, const poly_float* data_buffer) {
+      |                                                               ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::highPassMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:275:82: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  275 |                             float cutoff_t, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::evenOddVocodeMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:309:84: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  309 |                                  float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                  ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::harmonicScaleMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:351:84: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  351 |                                  float shift, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                  ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h: In function 'void vital::inharmonicScaleMorph(const Wavetable::WavetableData*, int, poly_float*, FourierTransform*, float, int, const poly_float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:391:85: warning: unused parameter 'data_buffer' [-Wunused-parameter]
+  391 |                                    float mult, int last_harmonic, const poly_float* data_buffer) {
+      |                                                                   ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp: In function 'vital::poly_int vital::{anonymous}::pulseWidthPhase(vital::poly_int, vital::poly_float, vital::poly_int, const vital::poly_float*, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:112:91: warning: unused parameter 'distortion_phase' [-Wunused-parameter]
+  112 |     force_inline poly_int pulseWidthPhase(poly_int phase, poly_float distortion, poly_int distortion_phase,
+      |                                                                                  ~~~~~~~~~^~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp: In function 'vital::poly_float vital::{anonymous}::localTransposeSnap(vital::poly_float, vital::poly_float, float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:184:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  184 |       for (int i = 0; i < poly_float::kSize; ++i)
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp: In function 'vital::poly_float vital::{anonymous}::globalTransposeSnap(vital::poly_float, vital::poly_float, float*)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:199:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  199 |       for (int i = 0; i < poly_float::kSize; ++i)
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp: In constructor 'vital::SynthOscillator::VoiceBlock::VoiceBlock()':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:527:23: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  527 |     for (int i = 0; i < poly_int::kSize; ++i) {
+      |                     ~~^~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp: In member function 'void vital::SynthOscillator::convertVoiceChannels(int, vital::poly_float*, vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:927:96: warning: unused parameter 'active_mask' [-Wunused-parameter]
+  927 |   void SynthOscillator::convertVoiceChannels(int num_samples, poly_float* audio_out, poly_mask active_mask) {
+      |                                                                                      ~~~~~~~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp: In member function 'void vital::SynthOscillator::loadVoiceBlock(VoiceBlock&, int, vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:960:43: warning: comparison of integer expressions of different signedness: 'long unsigned int' and 'int' [-Wsign-compare]
+  960 |       if ((index + 1) * poly_float::kSize > active_oscillators_) {
+      |           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:35:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/sample_source.cpp: In function 'void vital::{anonymous}::upsample(const vital::mono_float*, vital::mono_float*, int, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/sample_source.cpp:180:88: warning: unused parameter 'dest_size' [-Wunused-parameter]
+  180 |     void upsample(const mono_float* original, mono_float* dest, int original_size, int dest_size) {
+      |                                                                                    ~~~~^~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/sample_source.cpp: In member function 'virtual void vital::SampleSource::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/sample_source.cpp:417:23: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  417 |     for (int i = 0; i < poly_float::kSize; ++i) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:37:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/wavetable.cpp: In member function 'void vital::Wavetable::setNumFrames(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/wavetable.cpp:63:13: warning: 'void* memcpy(void*, const void*, size_t)' writing to an object of non-trivially copyable type 'struct vital::poly_float'; use copy-assignment or copy-initialization instead [-Wclass-memaccess]
+   63 |       memcpy(data_->frequency_amplitudes[i], old_data->frequency_amplitudes[i], frequency_size);
+      |       ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h:437:10: note: 'struct vital::poly_float' declared here
+  437 |   struct poly_float {
+      |          ^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/wavetable.cpp:64:13: warning: 'void* memcpy(void*, const void*, size_t)' writing to an object of non-trivially copyable type 'struct vital::poly_float'; use copy-assignment or copy-initialization instead [-Wclass-memaccess]
+   64 |       memcpy(data_->normalized_frequencies[i], old_data->normalized_frequencies[i], frequency_size);
+      |       ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h:437:10: note: 'struct vital::poly_float' declared here
+  437 |   struct poly_float {
+      |          ^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/wavetable.cpp:65:13: warning: 'void* memcpy(void*, const void*, size_t)' writing to an object of non-trivially copyable type 'struct vital::poly_float'; use copy-assignment or copy-initialization instead [-Wclass-memaccess]
+   65 |       memcpy(data_->phases[i], old_data->phases[i], frequency_size);
+      |       ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h:437:10: note: 'struct vital::poly_float' declared here
+  437 |   struct poly_float {
+      |          ^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/wavetable.cpp:79:15: warning: 'void* memcpy(void*, const void*, size_t)' writing to an object of non-trivially copyable type 'struct vital::poly_float'; use copy-assignment or copy-initialization instead [-Wclass-memaccess]
+   79 |         memcpy(data_->frequency_amplitudes[i + old_num_frames], last_old_amplitudes, frequency_size);
+      |         ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h:437:10: note: 'struct vital::poly_float' declared here
+  437 |   struct poly_float {
+      |          ^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/wavetable.cpp:80:15: warning: 'void* memcpy(void*, const void*, size_t)' writing to an object of non-trivially copyable type 'struct vital::poly_float'; use copy-assignment or copy-initialization instead [-Wclass-memaccess]
+   80 |         memcpy(data_->normalized_frequencies[i + old_num_frames], last_old_normalized, frequency_size);
+      |         ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h:437:10: note: 'struct vital::poly_float' declared here
+  437 |   struct poly_float {
+      |          ^~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/wavetable.cpp:81:15: warning: 'void* memcpy(void*, const void*, size_t)' writing to an object of non-trivially copyable type 'struct vital::poly_float'; use copy-assignment or copy-initialization instead [-Wclass-memaccess]
+   81 |         memcpy(data_->phases[i + old_num_frames], last_old_phases, frequency_size);
+      |         ~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_values.h:437:10: note: 'struct vital::poly_float' declared here
+  437 |   struct poly_float {
+      |          ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/feedback.cpp:17,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:39:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/feedback.h: In member function 'virtual void vital::cr::Feedback::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/feedback.h:52:26: warning: unused parameter 'num_samples' [-Wunused-parameter]
+   52 |         void process(int num_samples) override {
+      |                      ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/feedback.h: In member function 'virtual void vital::cr::Feedback::refreshOutput(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/feedback.h:58:32: warning: unused parameter 'num_samples' [-Wunused-parameter]
+   58 |         void refreshOutput(int num_samples) override {
+      |                            ~~~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/feedback.h: In member function 'virtual void vital::cr::Feedback::reset(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/feedback.h:62:30: warning: unused parameter 'reset_mask' [-Wunused-parameter]
+   62 |         void reset(poly_mask reset_mask) override {
+      |                    ~~~~~~~~~~^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/synth_types.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/synth_module.h:19,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h:22,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.cpp:17,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:40:
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.h: At global scope:
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.h:58:7: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+   58 |       const bool isParameter(const std::string& name) const {
+      |       ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.h:129:14: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+  129 |       static const mono_float getParameterRange(const std::string& name) {
+      |              ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.h:133:14: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+  133 |       static const bool isParameter(const std::string& name) {
+      |              ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/synth_module.h: In member function 'virtual void vital::SynthModule::correctToTime(double)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/synth_module.h:101:41: warning: unused parameter 'seconds' [-Wunused-parameter]
+  101 |       virtual void correctToTime(double seconds) { }
+      |                                  ~~~~~~~^~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h: At global scope:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h:69:20: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+   69 |       force_inline const KeyState last_key_state() { return last_key_state_; }
+      |                    ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h:70:20: warning: type qualifiers ignored on function return type [-Wignored-qualifiers]
+   70 |       force_inline const KeyState key_state() { return key_state_; }
+      |                    ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:151:20: warning: 'virtual void vital::Processor::reset(vital::poly_mask)' was hidden [-Woverloaded-virtual=]
+  151 |       virtual void reset(poly_mask reset_mask) { }
+      |                    ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.h:347:28: note:   by 'vital::Output* vital::VoiceHandler::reset()'
+  347 |       force_inline Output* reset() { return &reset_; }
+      |                            ^~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.cpp: In member function 'virtual vital::Output* vital::VoiceHandler::registerOutput(vital::Output*, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.cpp:847:60: warning: unused parameter 'index' [-Wunused-parameter]
+  847 |   Output* VoiceHandler::registerOutput(Output* output, int index) {
+      |                                                        ~~~~^~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:41:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.cpp: In member function 'bool vital::Processor::inputMatchesBufferSize(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.cpp:44:15: warning: comparison of integer expressions of different signedness: 'int' and 'std::vector<vital::Input*>::size_type' {aka 'long unsigned int'} [-Wsign-compare]
+   44 |     if (input >= inputs_->size())
+      |         ~~~~~~^~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.cpp: In member function 'virtual void vital::Processor::registerInput(vital::Input*, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.cpp:215:28: warning: comparison of integer expressions of different signedness: 'std::vector<vital::Input*>::size_type' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  215 |     while (inputs_->size() <= index)
+      |            ~~~~~~~~~~~~~~~~^~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.cpp: In member function 'virtual vital::Output* vital::Processor::registerOutput(vital::Output*, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.cpp:225:29: warning: comparison of integer expressions of different signedness: 'std::vector<vital::Output*>::size_type' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  225 |     while (outputs_->size() <= index)
+      |            ~~~~~~~~~~~~~~~~~^~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/synth_module.cpp:21,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:42:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/utilities/value_switch.h: In member function 'virtual void vital::ValueSwitch::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/utilities/value_switch.h:34:32: warning: unused parameter 'num_samples' [-Wunused-parameter]
+   34 |       virtual void process(int num_samples) override { }
+      |                            ~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:43:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.cpp: In member function 'virtual void vital::TempoChooser::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.cpp:323:23: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+  323 |     for (int i = 0; i < poly_float::kSize; ++i)
+      |                     ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/operators.cpp:316:34: warning: unused parameter 'num_samples' [-Wunused-parameter]
+  316 |   void TempoChooser::process(int num_samples) {
+      |                              ~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:44:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor_router.cpp: In member function 'virtual bool vital::ProcessorRouter::isPolyphonic(const vital::Processor*) const':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor_router.cpp:270:55: warning: unused parameter 'processor' [-Wunused-parameter]
+  270 |   bool ProcessorRouter::isPolyphonic(const Processor* processor) const {
+      |                                      ~~~~~~~~~~~~~~~~~^~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor_router.cpp: In member function 'void vital::ProcessorRouter::getDependencies(const vital::Processor*) const':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor_router.cpp:402:26: warning: comparison of integer expressions of different signedness: 'size_t' {aka 'long unsigned int'} and 'int' [-Wsign-compare]
+  402 |     for (size_t i = 0; i < dependency_inputs_->size(); ++i) {
+      |                        ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:45:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/value.cpp: In member function 'virtual void vital::cr::Value::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/value.cpp:52:31: warning: unused parameter 'num_samples' [-Wunused-parameter]
+   52 |   void cr::Value::process(int num_samples) {
+      |                           ~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:46:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/modulators/trigger_random.cpp: In member function 'virtual void vital::TriggerRandom::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/modulators/trigger_random.cpp:28:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   28 |       for (int i = 0; i < poly_float::kSize; i += 2) {
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/modulators/trigger_random.cpp:25:35: warning: unused parameter 'num_samples' [-Wunused-parameter]
+   25 |   void TriggerRandom::process(int num_samples) {
+      |                               ~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:49:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/modulators/line_map.cpp: In member function 'virtual void vital::LineMap::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/modulators/line_map.cpp:25:29: warning: unused parameter 'num_samples' [-Wunused-parameter]
+   25 |   void LineMap::process(int num_samples) {
+      |                         ~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:54:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/utilities/legato_filter.cpp: In member function 'virtual void vital::LegatoFilter::process(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/utilities/legato_filter.cpp:24:34: warning: unused parameter 'num_samples' [-Wunused-parameter]
+   24 |   void LegatoFilter::process(int num_samples) {
+      |                              ~~~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:55:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/utilities/portamento_slope.cpp: In member function 'void vital::PortamentoSlope::processBypass(int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/utilities/portamento_slope.cpp:25:43: warning: unused parameter 'start' [-Wunused-parameter]
+   25 |   void PortamentoSlope::processBypass(int start) {
+      |                                       ~~~~^~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:78:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/compressor.cpp: In member function 'virtual void vital::Compressor::reset(vital::poly_mask)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/compressor.cpp:143:36: warning: unused parameter 'reset_mask' [-Wunused-parameter]
+  143 |   void Compressor::reset(poly_mask reset_mask) {
+      |                          ~~~~~~~~~~^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:81:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/synth_engine/sound_engine.cpp: In member function 'virtual void vital::SoundEngine::allNotesOff(int, int)':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/synth_engine/sound_engine.cpp:276:37: warning: unused parameter 'sample' [-Wunused-parameter]
+  276 |   void SoundEngine::allNotesOff(int sample, int channel) {
+      |                                 ~~~~^~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = centsToRatio]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:62:31:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   56 |       for (int i = 0; i < poly_float::kSize; ++i)
+      |                       ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = noteOffsetToRatio]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:66:36:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = ratioToMidiTranspose]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:70:39:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = midiCentsToFrequency]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:74:39:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = midiNoteToFrequency]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:78:38:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = frequencyToMidiNote]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:82:38:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = frequencyToMidiCents]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:86:39:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = magnitudeToDb]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:89:88:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = dbToMagnitude]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:90:88:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = tanf]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:91:69:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = sinf]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:92:69:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h: In instantiation of 'vital::poly_float vital::utils::map(vital::poly_float) [with vital::mono_float (* func)(vital::mono_float) = cosf]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:93:69:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:56:25: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/synth_filter.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/digital_svf.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/digital_svf.cpp:17,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:18:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/lookup_table.h: In instantiation of 'vital::OneDimLookup<function, resolution>::OneDimLookup(float) [with vital::mono_float (* function)(vital::mono_float) = vital::DigitalSvf::computeSvfOnePoleFilterCoefficient; long unsigned int resolution = 2048]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/digital_svf.cpp:22:54:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/lookup_table.h:30:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+   30 |         for (int i = 0; i < resolution + kExtraValues; ++i) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/comb_filter.h:22,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/synth_filter.cpp:19,
+                 from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:21:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'vital::MemoryTemplate<kChannels>::MemoryTemplate(int) [with long unsigned int kChannels = 4]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:119:45:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:37:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+   37 |         for (int i = 0; i < kChannels; ++i) {
+      |                         ~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'vital::MemoryTemplate<kChannels>::MemoryTemplate(const vital::MemoryTemplate<kChannels>&) [with long unsigned int kChannels = 4]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:120:51:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:44:27: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   44 |         for (int i = 0; i < poly_float::kSize; ++i) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'vital::MemoryTemplate<kChannels>::MemoryTemplate(int) [with long unsigned int kChannels = 2]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:138:51:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:37:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+   37 |         for (int i = 0; i < kChannels; ++i) {
+      |                         ~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'vital::MemoryTemplate<kChannels>::MemoryTemplate(const vital::MemoryTemplate<kChannels>&) [with long unsigned int kChannels = 2]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:139:63:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:44:27: warning: comparison of integer expressions of different signedness: 'int' and 'const size_t' {aka 'const long unsigned int'} [-Wsign-compare]
+   44 |         for (int i = 0; i < poly_float::kSize; ++i) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/lookup_table.h: In instantiation of 'vital::OneDimLookup<function, resolution>::OneDimLookup(float) [with vital::mono_float (* function)(vital::mono_float) = vital::SynthFilter::computeOnePoleFilterCoefficient; long unsigned int resolution = 2048]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/synth_filter.cpp:35:53:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/lookup_table.h:30:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+   30 |         for (int i = 0; i < resolution + kExtraValues; ++i) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'void vital::MemoryTemplate<kChannels>::push(vital::poly_float) [with long unsigned int kChannels = 4]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/comb_filter.cpp:48:19:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:58:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+   58 |         for (int i = 0; i < kChannels; ++i) {
+      |                         ~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'void vital::MemoryTemplate<kChannels>::clearMemory(int, vital::poly_mask) [with long unsigned int kChannels = 4; vital::poly_mask = vital::poly_int]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/comb_filter.cpp:128:25:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:71:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+   71 |         for (int p = 0; p < kChannels; ++p) {
+      |                         ~~^~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor_router.h:20,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/formant_manager.h:19,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/formant_filter.h:21,
+                 from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/synth_filter.cpp:23:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/circular_queue.h: In instantiation of 'const vital::CircularQueue<T>::iterator vital::CircularQueue<T>::iterator::operator--(int) [with T = int]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/voice_handler.cpp:611:13:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/circular_queue.h:65:54: warning: unused parameter 'i' [-Wunused-parameter]
+   65 |           force_inline const iterator operator--(int i) {
+      |                                                  ~~~~^
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'void vital::MemoryTemplate<kChannels>::push(vital::poly_float) [with long unsigned int kChannels = 2]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/modules/equalizer_module.cpp:157:26:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:58:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+   58 |         for (int i = 0; i < kChannels; ++i) {
+      |                         ~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'void vital::MemoryTemplate<kChannels>::clearAll() [with long unsigned int kChannels = 2]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/delay.cpp:38:22:   required from 'void vital::Delay<MemoryType>::hardReset() [with MemoryType = vital::StereoMemory]'
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/modules/delay_module.h:34:60:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:85:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+   85 |         for (int c = 0; c < kChannels; ++c)
+      |                         ~~^~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h: In instantiation of 'void vital::MemoryTemplate<kChannels>::clearAll() [with long unsigned int kChannels = 4]':
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/delay.cpp:38:22:   required from 'void vital::Delay<MemoryType>::hardReset() [with MemoryType = vital::Memory]'
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/modules/chorus_module.cpp:77:30:   required from here
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/lookups/memory.h:85:27: warning: comparison of integer expressions of different signedness: 'int' and 'long unsigned int' [-Wsign-compare]
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/fir_halfband_decimator.h:20:
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_constants.h: At global scope:
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_constants.h:85:30: warning: 'vital::constants::SourceDestination vital::constants::toggleFilter2(SourceDestination, bool)' defined but not used [-Wunused-function]
+   85 |     static SourceDestination toggleFilter2(SourceDestination current_destination, bool on) {
+      |                              ^~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/src/common/synth_constants.h:70:30: warning: 'vital::constants::SourceDestination vital::constants::toggleFilter1(SourceDestination, bool)' defined but not used [-Wunused-function]
+   70 |     static SourceDestination toggleFilter1(SourceDestination current_destination, bool on) {
+      |                              ^~~~~~~~~~~~~
+[4/4] Linking CXX static library libvcompat_upstream.a

@@ -1,0 +1,9 @@
+PASS osc_basic.vital          T-MIDI file, block 300           frames=125000/125000 peak=+1.0 dBFS residual=-inf dBFS bit_identical=True
+PASS osc_basic.vital          T-MIDI file, block 128           frames=125000/125000 peak=+0.7 dBFS residual=-inf dBFS bit_identical=True
+PASS osc_basic.vital          T-MIDI file, block 1             frames=125000/125000 peak=+0.6 dBFS residual=-inf dBFS bit_identical=True
+PASS osc_basic.vital          chord C3 Eb3 G3 Bb3, block 256   frames=72000/72000 peak=-0.4 dBFS residual=-inf dBFS bit_identical=True
+PASS osc_three_unison.vital   T-MIDI file, block 300           frames=125000/125000 peak=+6.4 dBFS residual=-inf dBFS bit_identical=True
+PASS osc_three_unison.vital   T-MIDI file, block 128           frames=125000/125000 peak=+6.4 dBFS residual=-inf dBFS bit_identical=True
+PASS osc_three_unison.vital   T-MIDI file, block 1             frames=125000/125000 peak=+6.4 dBFS residual=-inf dBFS bit_identical=True
+PASS osc_three_unison.vital   chord C3 Eb3 G3 Bb3, block 256   frames=72000/72000 peak=+6.4 dBFS residual=-inf dBFS bit_identical=True
+REF-A null test: 8/8 cases within -90.0 dBFS

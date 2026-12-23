@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Reference parity (P8, specification section 4.13): builds the compatibility engine
+# twice (default FFT and -DVCOMPAT_FFT=kiss_upstream), REF-A (reference/: upstream Vital
+# 1.0.6 + its JUCE 6.0.5 without juce_dsp) and REF-B (sloppy-synth 4ad82b2's sloppy-render,
+# unmodified), all outside the repository tree, then runs T-PARITY over every valid and
+# parity fixture and uploads the per-fixture JSON results and the generated report.
+#
+# Manual dispatch only: it fetches and compiles two JUCE 6.0.5 trees and takes far longer
+# than the push CI. REF-A and REF-B are test-only: never linked into an engine target,
+# never installed, never shipped (AGENTS.md).
+name: parity
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    name: T-PARITY / gcc / ubuntu-24.04
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CC: gcc
+      CXX: g++
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools and JUCE 6.0.5's Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build pkg-config python3-venv \
+            libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libxcomposite-dev \
+            libfreetype-dev libfontconfig1-dev libasound2-dev
+          cmake --version; $CXX --version
+      - name: Verify vendored upstream (hashes, allowlist, licences, patches)
+        run: tools/scripts/verify_upstream.sh
+      - name: Build the compatibility engine (default FFT and kiss_upstream FFT)
+        run: |
+          set -o pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --target compat-render vcompat-preset 2>&1 | tee build.log
+          cmake -S . -B build-kissup -G Ninja -DCMAKE_BUILD_TYPE=Release -DVCOMPAT_FFT=kiss_upstream
+          cmake --build build-kissup --target compat-render vcompat-preset 2>&1 | tee build-kissup.log
+      - name: Build REF-A (outside the repository)
+        run: |
+          set -o pipefail
+          reference/prepare_refa.sh "$RUNNER_TEMP/refa-src"
+          cmake -S reference -B "$RUNNER_TEMP/build-refa" -G Ninja -DCMAKE_BUILD_TYPE=Release -DREFA_SOURCE_DIR="$RUNNER_TEMP/refa-src"
+          cmake --build "$RUNNER_TEMP/build-refa" --target ref-render 2>&1 | tee build-refa.log
+      - name: Build REF-B (outside the repository, unmodified)
+        run: |
+          set -o pipefail
+          reference/prepare_refb.sh "$RUNNER_TEMP/refb" 2>&1 | tee build-refb.log
+      - name: Python environment (exact pins)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet -r tools/parity/requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" -I -c "import sys; sys.path.insert(0, 'tools/parity'); import compare; ok, lufs = compare.self_test(); print('BS.1770 self-test', ok, lufs); sys.exit(0 if ok else 1)"
+      - name: T-PARITY (REF-A null, REF-B spectral, T-LOAD dumps, T-DSP)
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/venv/bin/python" -I tools/parity/run_parity.py \
+            --compat-upstream-fft build-kissup/compat-render --compat-default build/compat-render \
+            --preset-cli build/vcompat-preset --preset-cli-upstream-fft build-kissup/vcompat-preset \
+            --ref-a "$RUNNER_TEMP/build-refa/ref-render" \
+            --ref-b "$RUNNER_TEMP/refb/build/sloppy-render" --fixtures tests/fixtures \
+            --work "$RUNNER_TEMP/parity-work" --out parity-results --jobs 4 2>&1 | tee parity.log
+      - name: Report and gate (every failure must be a recorded, explained one)
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/venv/bin/python" -I tools/parity/make_report.py parity-results \
+            --explained tools/parity/explained.json --header tools/parity/report_header.md \
+            --out PARITY_REPORT.generated.md --gate 2>&1 | tee gate.log
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parity-results
+          path: |
+            parity-results/
+            PARITY_REPORT.generated.md
+            build.log
+            build-kissup.log
+            build-refa.log
+            build-refb.log
+            parity.log
+            gate.log
+          if-no-files-found: warn

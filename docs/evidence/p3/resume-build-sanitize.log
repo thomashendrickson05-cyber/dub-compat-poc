@@ -1,0 +1,15 @@
+[0/1] Re-running CMake...
+-- vcompat: sanitizers enabled: address,undefined
+-- vcompat: 87 upstream closure .cpp files, compiled through /workspace/dub-compat-poc/third_party/vital/src/unity_build/common.cpp;/workspace/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp
+-- vcompat: FFT backend kiss_fixed
+-- vcompat: exact golden profile debian-13/clang
+-- Configuring done (0.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/dub-compat-poc/build-sanitize
+[1/8] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/validator.cpp.o
+[2/8] Linking CXX static library src/core/libvcompat_core.a
+[3/8] Linking CXX executable tests/test_preset_api
+[4/8] Linking CXX executable vcompat-preset
+[5/8] Linking CXX executable tests/test_preset_primitives
+[6/8] Linking CXX executable tests/test_preset_engine_boundary
+[7/8] Linking CXX executable tests/test_core_no_shim_leak

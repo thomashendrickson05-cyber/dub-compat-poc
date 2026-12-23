@@ -1,0 +1,4 @@
+$ test_engine_host crossfade /home/user/dub-compat-poc/tests/fixtures
+counting allocator: none
+EngineHost crossfade: 976 checks, 0 failures
+exit 0

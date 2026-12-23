@@ -1,0 +1,6 @@
+-- vcompat: sanitizers enabled: address,undefined
+-- vcompat: 87 upstream closure .cpp files, compiled through /workspace/dub-compat-poc/third_party/vital/src/unity_build/common.cpp;/workspace/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp
+-- vcompat: FFT backend kiss_fixed
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspace/dub-compat-poc/build-sanitize

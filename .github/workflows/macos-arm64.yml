@@ -83,7 +83,10 @@ jobs:
             -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DVCOMPAT_BUILD_JUCE8_COEXISTENCE=ON 2>&1 | tee configure.log
           git -C build/_deps/juce-src rev-parse HEAD
 
+      # Every check after the build runs even if an earlier check failed, so one run reports
+      # everything; the job still fails, and the package is built only if every test passed.
       - name: Build
+        id: build
         run: |
           set -o pipefail
           cmake --build build --parallel 3 2>&1 | tee build.log
@@ -92,33 +95,49 @@ jobs:
           file build/compat-render
 
       - name: T-JUCE8 (render comparison, link and symbol audit)
+        id: juce8
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ctest --test-dir build -L juce8 -V 2>&1 | tee ctest-juce8.log; exit ${PIPESTATUS[0]}
 
       - name: Spec suite (ctest -L "unit|integration|stress|juce8")
+        id: spec
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ctest --test-dir build -L "unit|integration|stress|juce8" --output-on-failure 2>&1 | tee ctest-spec.log; exit ${PIPESTATUS[0]}
 
       - name: Full suite (every test except T-BENCH; exact x86-64 goldens report and skip here)
+        id: full
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ctest --test-dir build -LE "juce8|bench" --output-on-failure -V 2>&1 | tee ctest.log; exit ${PIPESTATUS[0]}
 
       - name: fx_chain render with --report
+        id: fx
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           build/compat-render --preset tests/fixtures/fx_chain.vital --out fx_chain.wav --report fx_chain.json \
             --notes 48,51,55,58
           cat fx_chain.json
 
       - name: T-BENCH (report only; G8 and G9 judged from these numbers)
+        id: bench
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ctest --test-dir build -L bench -V 2>&1 | tee ctest-bench.log; exit ${PIPESTATUS[0]}
 
       - name: T-NET static half and symbol scan
+        id: net
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: tools/scripts/scan_symbols.sh build 2>&1 | tee scan-symbols.log; exit ${PIPESTATUS[0]}
 
       - name: Build compat-render with the KISS FFT (T-ARCH split of FFT and architecture)
+        id: kiss
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           cmake -S . -B build-kiss -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 -DVCOMPAT_BUILD_TESTS=OFF -DVCOMPAT_FFT=kiss_fixed
           cmake --build build-kiss --parallel 3 --target compat-render
 
       - name: T-ARCH renders (vDSP default build and KISS build)
+        id: tarch
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.kiss.outcome == 'success' }}
         run: |
           python3 -I tools/arch/arch_renders.py --compat-render build/compat-render --fixtures tests/fixtures \
             --out tarch-macos-vdsp --label macos-arm64-appleclang-vdsp --jobs 3
@@ -126,15 +145,18 @@ jobs:
             --out tarch-macos-kiss --label macos-arm64-appleclang-kiss_fixed --jobs 3
 
       - uses: actions/download-artifact@v4
+        if: ${{ !cancelled() && steps.tarch.outcome == 'success' }}
         with:
           name: tarch-linux-x86_64-clang
           path: tarch-x86_64
 
       - uses: actions/setup-python@v5
+        if: ${{ !cancelled() && steps.tarch.outcome == 'success' }}
         with:
           python-version: "3.13"
 
       - name: T-ARCH comparisons (report only; residual above -60 dBFS is investigated)
+        if: ${{ !cancelled() && steps.tarch.outcome == 'success' }}
         run: |
           python -m venv venv
           venv/bin/pip install --quiet -r tools/parity/requirements.txt
@@ -149,13 +171,17 @@ jobs:
             --out tarch-overall.json --markdown tarch-overall.md | tee tarch-overall.log
           cat tarch-arch.md tarch-fft.md tarch-overall.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Package compat-render for download (macOS 11+, arm64, vDSP)
+      # Deployment target 13.3: the first macOS whose libc++ provides std::to_chars for double
+      # (used by the preset writer); Apple's headers refuse it for older targets.
+      - name: Package compat-render for download (macOS 13.3+, arm64, vDSP)
+        id: package
+        if: ${{ !cancelled() && steps.juce8.outcome == 'success' && steps.spec.outcome == 'success' && steps.full.outcome == 'success' && steps.fx.outcome == 'success' && steps.bench.outcome == 'success' && steps.net.outcome == 'success' }}
         run: |
           set -euo pipefail
           SHORT=${GITHUB_SHA::7}
           PKG=compat-render-macos-arm64-$SHORT
           cmake -S . -B build-pkg -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
-            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DVCOMPAT_BUILD_TESTS=OFF
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3 -DVCOMPAT_BUILD_TESTS=OFF
           cmake --build build-pkg --parallel 3 --target compat-render vcompat-preset
           mkdir -p dist/$PKG
           cp build-pkg/compat-render build-pkg/vcompat-preset dist/$PKG/
@@ -198,6 +224,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Upload the renderer package
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: compat-render-macos-arm64

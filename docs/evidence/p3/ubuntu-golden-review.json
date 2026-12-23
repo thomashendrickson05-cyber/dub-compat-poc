@@ -1,0 +1,38 @@
+{
+  "head": "652f7d4d50d8f32dc41423df47196c03d6182341",
+  "run_id": 50534129972,
+  "profiles": [
+    {
+      "compiler": "gcc",
+      "fixture": "wavetable_filesource",
+      "state_sha256": "a89f3d15d6d08306a7837e4881a4ec0de864bb6a71d26fa3596e5ac123fffb78",
+      "independent_raw_hash_check": true,
+      "only_changes": "frame_sha256",
+      "max_abs_wave": 1.0000871419906616
+    },
+    {
+      "compiler": "gcc",
+      "fixture": "wavetable_modifiers",
+      "state_sha256": "6db173491567d9b4d12f821a18e3f2a6357e575bb90301ddced97588fcc073f7",
+      "independent_raw_hash_check": true,
+      "only_changes": "frame_sha256",
+      "max_abs_wave": 1.0516419410705566
+    },
+    {
+      "compiler": "clang",
+      "fixture": "wavetable_filesource",
+      "state_sha256": "2ad7e27f9b8ca3ce88d7b2cf532f2b43e503ec594faaedc3fd75eddcb73dcc2c",
+      "independent_raw_hash_check": true,
+      "only_changes": "frame_sha256",
+      "max_abs_wave": 1.0000871419906616
+    },
+    {
+      "compiler": "clang",
+      "fixture": "wavetable_modifiers",
+      "state_sha256": "31fd1e50f6bfcf06315f97bafcfd1263bf8c7f86323030590bb2bf3aaacc3350",
+      "independent_raw_hash_check": true,
+      "only_changes": "frame_sha256",
+      "max_abs_wave": 1.0516419410705566
+    }
+  ]
+}

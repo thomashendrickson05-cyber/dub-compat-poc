@@ -1,0 +1,18 @@
+[1/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/codec.cpp.o
+[2/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/import_report.cpp.o
+[3/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/version.cpp.o
+[4/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/json_value.cpp.o
+[5/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/classify.cpp.o
+[6/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/validator.cpp.o
+[7/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/normalizer.cpp.o
+[8/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/finite_check.cpp.o
+[9/18] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/preset_reader.cpp.o
+[10/18] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/render_check.cpp.o
+[11/18] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o
+[12/18] Linking CXX static library src/core/libvcompat_core.a
+[13/18] Building CXX object tests/CMakeFiles/test_preset_primitives.dir/unit/test_preset_primitives.cpp.o
+[14/18] Linking CXX executable vcompat-preset
+[15/18] Linking CXX executable tests/test_preset_primitives
+[16/18] Linking CXX executable tests/test_preset_api
+[17/18] Linking CXX executable tests/test_core_no_shim_leak
+[18/18] Linking CXX executable tests/test_preset_engine_boundary

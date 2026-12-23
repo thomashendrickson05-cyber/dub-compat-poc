@@ -1,0 +1,365 @@
+# Native ARM64 Linux CI excerpts (linux.yml): commit 718648e first, then commit 8e2e1b7 at the end
+# push run 50956207016: job 157312201954 (gcc / ubuntu-24.04-arm), job 157312201959 (clang / ubuntu-24.04-arm)
+# pull-request run 50956213565: job 157312172242 (gcc), job 157312172238 (clang)
+# Extracted with grep from the job logs (gh api repos/.../actions/jobs/ID/logs); timestamps removed.
+
+===== arm64-157312201954
+-- The CXX compiler identification is GNU 13.3.0
+-- vcompat: exact goldens not reviewed for Linux-aarch64-kiss_fixed-gcc: T-LOAD/T-UPGRADE/reproducibility report and skip
+17: T-BENCH: aarch64, CPU "0xd49", 4 hardware threads, FFT kiss_fixed; 1.0 s warm-up, 5.0 s measured per run
+17: T-BENCH: 0 failed runs
+ 1/48 Test #1: preset_validate .................. Passed 2.23 sec
+ 2/48 Test #2: preset_tier ...................... Passed 1.81 sec
+ 3/48 Test #3: preset_linked .................... Passed 0.41 sec
+ 4/48 Test #4: preset_render .................... Passed 4.32 sec
+ 5/48 Test #5: preset_load ......................***Skipped 13.55 sec
+ 6/48 Test #6: preset_upgrade ...................***Skipped 0.34 sec
+ 7/48 Test #7: fixture_reproducibility ..........***Skipped 0.63 sec
+ 8/48 Test #8: preset_api ....................... Passed 0.24 sec
+ 9/48 Test #9: preset_roundtrip ................. Passed 5.10 sec
+10/48 Test #10: preset_primitives ................ Passed 0.02 sec
+11/48 Test #11: preset_engine_boundary ........... Passed 0.00 sec
+12/48 Test #12: preset_boundaries ................ Passed 2.48 sec
+13/48 Test #13: shim_unit ........................ Passed 0.02 sec
+14/48 Test #14: shim_no_file_access .............. Passed 0.02 sec
+15/48 Test #15: fft_patch_kiss_fixed ............. Passed 28.81 sec
+16/48 Test #16: fft_patch_kiss_upstream .......... Passed 28.84 sec
+17/48 Test #17: bench ............................ Passed 83.50 sec
+18/48 Test #18: arch_conversions ................. Passed 0.00 sec
+19/48 Test #19: engine_link_smoke ................ Passed 0.11 sec
+20/48 Test #20: core_no_shim_leak ................ Passed 0.00 sec
+21/48 Test #21: no_shim_leak ..................... Passed 0.00 sec
+22/48 Test #22: verify_upstream .................. Passed 0.12 sec
+23/48 Test #23: verify_upstream_negative ......... Passed 0.53 sec
+24/48 Test #24: symbol_scan ...................... Passed 0.43 sec
+25/48 Test #25: net_unshare ...................... Passed 0.36 sec
+26/48 Test #26: build_isolation .................. Passed 0.79 sec
+27/48 Test #27: host_midi_mock ................... Passed 0.00 sec
+28/48 Test #28: host_lifecycle ................... Passed 0.41 sec
+29/48 Test #29: host_timing ...................... Passed 3.39 sec
+30/48 Test #30: host_crossfade ................... Passed 0.40 sec
+31/48 Test #31: host_retire ...................... Passed 0.89 sec
+32/48 Test #32: host_saturation .................. Passed 0.47 sec
+33/48 Test #33: host_alloc ....................... Passed 36.41 sec
+34/48 Test #34: host_rapid_100 ................... Passed 7.02 sec
+35/48 Test #35: host_multi ....................... Passed 1.67 sec
+36/48 Test #36: host_multi_all ................... Passed 3.37 sec
+37/48 Test #37: host_loaders ..................... Passed 2.89 sec
+38/48 Test #38: host_multidet .................... Passed 11.75 sec
+39/48 Test #39: host_multidet_small .............. Passed 8.27 sec
+40/48 Test #40: host_denorm ...................... Passed 6.00 sec
+41/48 Test #41: render_formats ................... Passed 0.00 sec
+42/48 Test #42: render_fixtures .................. Passed 7.87 sec
+43/48 Test #43: render_cli ....................... Passed 3.53 sec
+44/48 Test #44: render_midi ...................... Passed 1.58 sec
+45/48 Test #45: render_det ....................... Passed 55.40 sec
+46/48 Test #46: fuzz_replay_preset ............... Passed 32.62 sec
+47/48 Test #47: fuzz_replay_preset_read .......... Passed 0.14 sec
+48/48 Test #48: fuzz_replay_base64_lfo ........... Passed 0.09 sec
+100% tests passed, 0 tests failed out of 48
+5: T-LOAD: independent controls/sample hashes and finite renders passed for 24 fixtures; 21 of 24 engine states equal the x86-64 golden (differing: wavetable_custom.vital, wavetable_filesource.vital, wavetable_modifiers.vital); platform Linux-aarch64-kiss_fixed-gcc: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed
+6: T-UPGRADE: independently checked transformations and finite audio passed; upgraded document equals the x86-64 golden; platform Linux-aarch64-kiss_fixed-gcc: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed
+17: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 47.8% (limit 50%), crossfade p99 = 96.8% (limit 75%); G9 largest first-engine resident growth = 154.4 MiB (provisional limit 128 MiB)
+18:   unpatched upstream would differ from x86-64 for 5 of 5 negative inputs on this architecture
+18:   wavetable frame position 254.6 selects frame 254 on this architecture (x86-64: 255, AArch64: 254)
+18: T-ARCH conversions: 80 checks, 0 failures
+28: lifecycle: FPCR restored after process() for 3 host modes; flush bits 0x1000000 set inside
+40: T-DENORM: fx_chain tail, 30 s = 11250 blocks of 128 at 48000 Hz, rendered 3 times by fresh hosts (deterministic seeds); outputs bit-identical: yes
+40: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 155.23 us; last 10 s median 155.02 us (0.999x), p90 156.54 us (1.008x), p99 160.39 us (1.033x), max 171.94 us (1.108x); limit 1.5x = 232.85 us
+40: T-DENORM per-block minimum of 3 renders (rule): first 2 s p90 156.95 us, p99 168.15 us, max 198.02 us; blocks above the limit: first 2 s 0 of 750 (0.0%), last 10 s 0 of 3750 (0.0%)
+40: T-DENORM per-block minimum: per-second median CPU time (us): 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155 155
+40: T-DENORM render 1 alone (reported): last 10 s median 0.998x, p90 1.089x, p99 1.265x of its first-2-s median 156.89 us
+40: T-DENORM render 2 alone (reported): last 10 s median 0.998x, p90 1.077x, p99 1.250x of its first-2-s median 158.46 us
+40: T-DENORM render 3 alone (reported): last 10 s median 0.999x, p90 1.083x, p99 1.357x of its first-2-s median 155.42 us
+40: T-DENORM render 1 alone: per-second median CPU time (us): 157 157 157 157 157 157 156 157 157 156 157 156 157 157 156 157 156 156 156 156 157 156 157 157 157 156 157 156 156 156
+40: T-DENORM: wall time (per-block minimum): first 2 s median 156.36 us; last 10 s median 156.21 us, p90 157.84 us, p99 162.54 us, max 173.22 us
+40: T-DENORM: output RMS per second of the tail (dBFS): 0:-55.1 1:-103.3 2:-155.1 3:-193.9 4:-231.4 5:-268.5 6:-305.5 7:-342.4 8:-379.3 9:-416.1 10:-452.9 11:-489.8 12:-526.6 13:-563.4 14:-600.2 15:-637.0 16:-673.8 17:-710.5 18:-745.8 19:silent 20:silent 21:silent 22:silent 23:silent 24:silent 25:silent 26:silent 27:silent 28:silent 29:silent
+40: T-DENORM: FP register (FPCR): changed by process() in 0 of 33750 blocks (host states 0x0000 and 0x1000000); flush bits 0x1000000 missing inside process() in 0 blocks; observed in process 0x1000000
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 33, "<=-60dBFS": 57, "<=-90dBFS": 6, "identical": 2, "investigate": 248}, "compared": 346, "problems": 0}
+
+===== arm64-157312201959
+-- The CXX compiler identification is Clang 18.1.3
+-- vcompat: exact goldens not reviewed for Linux-aarch64-kiss_fixed-clang: T-LOAD/T-UPGRADE/reproducibility report and skip
+17: T-BENCH: aarch64, CPU "0xd49", 4 hardware threads, FFT kiss_fixed; 1.0 s warm-up, 5.0 s measured per run
+17: T-BENCH: 0 failed runs
+ 1/48 Test #1: preset_validate .................. Passed 2.19 sec
+ 2/48 Test #2: preset_tier ...................... Passed 1.80 sec
+ 3/48 Test #3: preset_linked .................... Passed 0.41 sec
+ 4/48 Test #4: preset_render .................... Passed 4.09 sec
+ 5/48 Test #5: preset_load ......................***Skipped 12.89 sec
+ 6/48 Test #6: preset_upgrade ...................***Skipped 0.32 sec
+ 7/48 Test #7: fixture_reproducibility ..........***Skipped 0.60 sec
+ 8/48 Test #8: preset_api ....................... Passed 0.23 sec
+ 9/48 Test #9: preset_roundtrip ................. Passed 4.94 sec
+10/48 Test #10: preset_primitives ................ Passed 0.02 sec
+11/48 Test #11: preset_engine_boundary ........... Passed 0.00 sec
+12/48 Test #12: preset_boundaries ................ Passed 2.31 sec
+13/48 Test #13: shim_unit ........................ Passed 0.02 sec
+14/48 Test #14: shim_no_file_access .............. Passed 0.08 sec
+15/48 Test #15: fft_patch_kiss_fixed ............. Passed 42.63 sec
+16/48 Test #16: fft_patch_kiss_upstream .......... Passed 42.59 sec
+17/48 Test #17: bench ............................ Passed 76.78 sec
+18/48 Test #18: arch_conversions ................. Passed 0.00 sec
+19/48 Test #19: engine_link_smoke ................ Passed 0.10 sec
+20/48 Test #20: core_no_shim_leak ................ Passed 0.00 sec
+21/48 Test #21: no_shim_leak ..................... Passed 0.00 sec
+22/48 Test #22: verify_upstream .................. Passed 0.11 sec
+23/48 Test #23: verify_upstream_negative ......... Passed 0.51 sec
+24/48 Test #24: symbol_scan ...................... Passed 0.44 sec
+25/48 Test #25: net_unshare ...................... Passed 0.34 sec
+26/48 Test #26: build_isolation .................. Passed 0.60 sec
+27/48 Test #27: host_midi_mock ................... Passed 0.00 sec
+28/48 Test #28: host_lifecycle ................... Passed 0.39 sec
+29/48 Test #29: host_timing ...................... Passed 3.26 sec
+30/48 Test #30: host_crossfade ................... Passed 0.39 sec
+31/48 Test #31: host_retire ...................... Passed 0.87 sec
+32/48 Test #32: host_saturation .................. Passed 0.46 sec
+33/48 Test #33: host_alloc ....................... Passed 33.79 sec
+34/48 Test #34: host_rapid_100 ................... Passed 6.94 sec
+35/48 Test #35: host_multi ....................... Passed 1.43 sec
+36/48 Test #36: host_multi_all ................... Passed 3.66 sec
+37/48 Test #37: host_loaders ..................... Passed 2.78 sec
+38/48 Test #38: host_multidet .................... Passed 11.58 sec
+39/48 Test #39: host_multidet_small .............. Passed 8.03 sec
+40/48 Test #40: host_denorm ...................... Passed 5.73 sec
+41/48 Test #41: render_formats ................... Passed 0.00 sec
+42/48 Test #42: render_fixtures .................. Passed 7.43 sec
+43/48 Test #43: render_cli ....................... Passed 3.47 sec
+44/48 Test #44: render_midi ...................... Passed 1.37 sec
+45/48 Test #45: render_det ....................... Passed 52.24 sec
+46/48 Test #46: fuzz_replay_preset ............... Passed 32.59 sec
+47/48 Test #47: fuzz_replay_preset_read .......... Passed 0.14 sec
+48/48 Test #48: fuzz_replay_base64_lfo ........... Passed 0.09 sec
+100% tests passed, 0 tests failed out of 48
+5: T-LOAD: independent controls/sample hashes and finite renders passed for 24 fixtures; 21 of 24 engine states equal the x86-64 golden (differing: wavetable_custom.vital, wavetable_filesource.vital, wavetable_modifiers.vital); platform Linux-aarch64-kiss_fixed-clang: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed
+6: T-UPGRADE: independently checked transformations and finite audio passed; upgraded document equals the x86-64 golden; platform Linux-aarch64-kiss_fixed-clang: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed
+17: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 42.6% (limit 50%), crossfade p99 = 89.0% (limit 75%); G9 largest first-engine resident growth = 154.5 MiB (provisional limit 128 MiB)
+18:   unpatched upstream would differ from x86-64 for 5 of 5 negative inputs on this architecture
+18:   wavetable frame position 254.6 selects frame 254 on this architecture (x86-64: 255, AArch64: 254)
+18: T-ARCH conversions: 80 checks, 0 failures
+28: lifecycle: FPCR restored after process() for 3 host modes; flush bits 0x1000000 set inside
+40: T-DENORM: fx_chain tail, 30 s = 11250 blocks of 128 at 48000 Hz, rendered 3 times by fresh hosts (deterministic seeds); outputs bit-identical: yes
+40: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 149.70 us; last 10 s median 149.46 us (0.998x), p90 150.22 us (1.004x), p99 151.45 us (1.012x), max 161.90 us (1.082x); limit 1.5x = 224.54 us
+40: T-DENORM per-block minimum of 3 renders (rule): first 2 s p90 150.70 us, p99 152.54 us, max 171.89 us; blocks above the limit: first 2 s 0 of 750 (0.0%), last 10 s 0 of 3750 (0.0%)
+40: T-DENORM per-block minimum: per-second median CPU time (us): 150 149 150 149 149 149 150 149 149 149 150 150 150 149 150 150 150 150 149 149 150 149 150 149 149 149 149 149 150 149
+40: T-DENORM render 1 alone (reported): last 10 s median 0.998x, p90 1.065x, p99 1.100x of its first-2-s median 151.78 us
+40: T-DENORM render 2 alone (reported): last 10 s median 0.997x, p90 1.054x, p99 1.094x of its first-2-s median 150.05 us
+40: T-DENORM render 3 alone (reported): last 10 s median 0.999x, p90 1.070x, p99 1.109x of its first-2-s median 150.29 us
+40: T-DENORM render 1 alone: per-second median CPU time (us): 152 152 152 152 151 151 151 152 152 152 152 152 152 151 151 152 151 152 152 151 151 151 151 151 152 152 152 152 152 152
+40: T-DENORM: wall time (per-block minimum): first 2 s median 150.53 us; last 10 s median 150.35 us, p90 151.29 us, p99 152.85 us, max 162.89 us
+40: T-DENORM: output RMS per second of the tail (dBFS): 0:-55.1 1:-103.3 2:-155.1 3:-193.9 4:-231.4 5:-268.5 6:-305.5 7:-342.4 8:-379.3 9:-416.1 10:-452.9 11:-489.8 12:-526.6 13:-563.4 14:-600.2 15:-637.0 16:-672.5 17:-678.4 18:-678.4 19:-678.4 20:-678.5 21:-678.5 22:-678.5 23:-678.5 24:-678.5 25:-678.5 26:-678.5 27:-678.5 28:-678.5 29:-678.5
+40: T-DENORM: FP register (FPCR): changed by process() in 0 of 33750 blocks (host states 0x0000 and 0x1000000); flush bits 0x1000000 missing inside process() in 0 blocks; observed in process 0x1000000
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 33, "<=-60dBFS": 57, "<=-90dBFS": 2, "identical": 2, "investigate": 252}, "compared": 346, "problems": 0}
+
+===== pr-157312172242
+-- The CXX compiler identification is GNU 13.3.0
+-- vcompat: exact goldens not reviewed for Linux-aarch64-kiss_fixed-gcc: T-LOAD/T-UPGRADE/reproducibility report and skip
+17: T-BENCH: aarch64, CPU "0xd49", 4 hardware threads, FFT kiss_fixed; 1.0 s warm-up, 5.0 s measured per run
+17: T-BENCH: 0 failed runs
+ 1/48 Test #1: preset_validate .................. Passed 2.16 sec
+ 2/48 Test #2: preset_tier ...................... Passed 1.73 sec
+ 3/48 Test #3: preset_linked .................... Passed 0.39 sec
+ 4/48 Test #4: preset_render .................... Passed 4.10 sec
+ 5/48 Test #5: preset_load ......................***Skipped 12.93 sec
+ 6/48 Test #6: preset_upgrade ...................***Skipped 0.31 sec
+ 7/48 Test #7: fixture_reproducibility ..........***Skipped 0.60 sec
+ 8/48 Test #8: preset_api ....................... Passed 0.22 sec
+ 9/48 Test #9: preset_roundtrip ................. Passed 4.99 sec
+10/48 Test #10: preset_primitives ................ Passed 0.02 sec
+11/48 Test #11: preset_engine_boundary ........... Passed 0.00 sec
+12/48 Test #12: preset_boundaries ................ Passed 2.32 sec
+13/48 Test #13: shim_unit ........................ Passed 0.02 sec
+14/48 Test #14: shim_no_file_access .............. Passed 0.08 sec
+15/48 Test #15: fft_patch_kiss_fixed ............. Passed 28.80 sec
+16/48 Test #16: fft_patch_kiss_upstream .......... Passed 28.79 sec
+17/48 Test #17: bench ............................ Passed 81.40 sec
+18/48 Test #18: arch_conversions ................. Passed 0.00 sec
+19/48 Test #19: engine_link_smoke ................ Passed 0.10 sec
+20/48 Test #20: core_no_shim_leak ................ Passed 0.00 sec
+21/48 Test #21: no_shim_leak ..................... Passed 0.00 sec
+22/48 Test #22: verify_upstream .................. Passed 0.11 sec
+23/48 Test #23: verify_upstream_negative ......... Passed 0.50 sec
+24/48 Test #24: symbol_scan ...................... Passed 0.42 sec
+25/48 Test #25: net_unshare ...................... Passed 0.34 sec
+26/48 Test #26: build_isolation .................. Passed 1.47 sec
+27/48 Test #27: host_midi_mock ................... Passed 0.00 sec
+28/48 Test #28: host_lifecycle ................... Passed 0.39 sec
+29/48 Test #29: host_timing ...................... Passed 3.25 sec
+30/48 Test #30: host_crossfade ................... Passed 0.38 sec
+31/48 Test #31: host_retire ...................... Passed 0.87 sec
+32/48 Test #32: host_saturation .................. Passed 0.47 sec
+33/48 Test #33: host_alloc ....................... Passed 35.74 sec
+34/48 Test #34: host_rapid_100 ................... Passed 7.24 sec
+35/48 Test #35: host_multi ....................... Passed 1.47 sec
+36/48 Test #36: host_multi_all ................... Passed 3.28 sec
+37/48 Test #37: host_loaders ..................... Passed 2.87 sec
+38/48 Test #38: host_multidet .................... Passed 11.50 sec
+39/48 Test #39: host_multidet_small .............. Passed 7.93 sec
+40/48 Test #40: host_denorm ...................... Passed 5.84 sec
+41/48 Test #41: render_formats ................... Passed 0.00 sec
+42/48 Test #42: render_fixtures .................. Passed 7.65 sec
+43/48 Test #43: render_cli ....................... Passed 3.49 sec
+44/48 Test #44: render_midi ...................... Passed 1.42 sec
+45/48 Test #45: render_det ....................... Passed 53.87 sec
+46/48 Test #46: fuzz_replay_preset ............... Passed 32.20 sec
+47/48 Test #47: fuzz_replay_preset_read .......... Passed 0.14 sec
+48/48 Test #48: fuzz_replay_base64_lfo ........... Passed 0.09 sec
+100% tests passed, 0 tests failed out of 48
+5: T-LOAD: independent controls/sample hashes and finite renders passed for 24 fixtures; 21 of 24 engine states equal the x86-64 golden (differing: wavetable_custom.vital, wavetable_filesource.vital, wavetable_modifiers.vital); platform Linux-aarch64-kiss_fixed-gcc: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed
+6: T-UPGRADE: independently checked transformations and finite audio passed; upgraded document equals the x86-64 golden; platform Linux-aarch64-kiss_fixed-gcc: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed
+17: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 46.4% (limit 50%), crossfade p99 = 95.5% (limit 75%); G9 largest first-engine resident growth = 154.4 MiB (provisional limit 128 MiB)
+18:   unpatched upstream would differ from x86-64 for 5 of 5 negative inputs on this architecture
+18:   wavetable frame position 254.6 selects frame 254 on this architecture (x86-64: 255, AArch64: 254)
+18: T-ARCH conversions: 80 checks, 0 failures
+28: lifecycle: FPCR restored after process() for 3 host modes; flush bits 0x1000000 set inside
+40: T-DENORM: fx_chain tail, 30 s = 11250 blocks of 128 at 48000 Hz, rendered 3 times by fresh hosts (deterministic seeds); outputs bit-identical: yes
+40: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 152.33 us; last 10 s median 152.45 us (1.001x), p90 153.28 us (1.006x), p99 161.78 us (1.062x), max 165.94 us (1.089x); limit 1.5x = 228.49 us
+40: T-DENORM per-block minimum of 3 renders (rule): first 2 s p90 153.35 us, p99 155.07 us, max 170.71 us; blocks above the limit: first 2 s 0 of 750 (0.0%), last 10 s 0 of 3750 (0.0%)
+40: T-DENORM per-block minimum: per-second median CPU time (us): 153 152 152 152 152 152 153 152 152 152 153 153 153 152 152 152 153 152 152 152 152 152 153 153 153 152 152 152 152 152
+40: T-DENORM render 1 alone (reported): last 10 s median 1.000x, p90 1.065x, p99 1.119x of its first-2-s median 153.44 us
+40: T-DENORM render 2 alone (reported): last 10 s median 0.999x, p90 1.068x, p99 1.112x of its first-2-s median 153.72 us
+40: T-DENORM render 3 alone (reported): last 10 s median 1.002x, p90 1.074x, p99 1.123x of its first-2-s median 152.45 us
+40: T-DENORM render 1 alone: per-second median CPU time (us): 154 153 153 154 153 153 153 154 154 154 153 153 153 153 153 154 154 153 153 154 154 153 153 153 154 154 154 153 153 153
+40: T-DENORM: wall time (per-block minimum): first 2 s median 153.22 us; last 10 s median 153.40 us, p90 154.32 us, p99 162.70 us, max 166.92 us
+40: T-DENORM: output RMS per second of the tail (dBFS): 0:-55.1 1:-103.3 2:-155.1 3:-193.9 4:-231.4 5:-268.5 6:-305.5 7:-342.4 8:-379.3 9:-416.1 10:-452.9 11:-489.8 12:-526.6 13:-563.4 14:-600.2 15:-637.0 16:-673.8 17:-710.5 18:-745.8 19:silent 20:silent 21:silent 22:silent 23:silent 24:silent 25:silent 26:silent 27:silent 28:silent 29:silent
+40: T-DENORM: FP register (FPCR): changed by process() in 0 of 33750 blocks (host states 0x0000 and 0x1000000); flush bits 0x1000000 missing inside process() in 0 blocks; observed in process 0x1000000
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 33, "<=-60dBFS": 57, "<=-90dBFS": 6, "identical": 2, "investigate": 248}, "compared": 346, "problems": 0}
+
+===== pr-157312172238
+-- The CXX compiler identification is Clang 18.1.3
+-- vcompat: exact goldens not reviewed for Linux-aarch64-kiss_fixed-clang: T-LOAD/T-UPGRADE/reproducibility report and skip
+17: T-BENCH: aarch64, CPU "0xd49", 4 hardware threads, FFT kiss_fixed; 1.0 s warm-up, 5.0 s measured per run
+17: T-BENCH: 0 failed runs
+ 1/48 Test #1: preset_validate .................. Passed 2.20 sec
+ 2/48 Test #2: preset_tier ...................... Passed 1.79 sec
+ 3/48 Test #3: preset_linked .................... Passed 0.41 sec
+ 4/48 Test #4: preset_render .................... Passed 4.15 sec
+ 5/48 Test #5: preset_load ......................***Skipped 13.11 sec
+ 6/48 Test #6: preset_upgrade ...................***Skipped 0.32 sec
+ 7/48 Test #7: fixture_reproducibility ..........***Skipped 0.61 sec
+ 8/48 Test #8: preset_api ....................... Passed 0.22 sec
+ 9/48 Test #9: preset_roundtrip ................. Passed 5.02 sec
+10/48 Test #10: preset_primitives ................ Passed 0.02 sec
+11/48 Test #11: preset_engine_boundary ........... Passed 0.00 sec
+12/48 Test #12: preset_boundaries ................ Passed 2.33 sec
+13/48 Test #13: shim_unit ........................ Passed 0.02 sec
+14/48 Test #14: shim_no_file_access .............. Passed 0.02 sec
+15/48 Test #15: fft_patch_kiss_fixed ............. Passed 42.66 sec
+16/48 Test #16: fft_patch_kiss_upstream .......... Passed 42.63 sec
+17/48 Test #17: bench ............................ Passed 76.99 sec
+18/48 Test #18: arch_conversions ................. Passed 0.00 sec
+19/48 Test #19: engine_link_smoke ................ Passed 0.10 sec
+20/48 Test #20: core_no_shim_leak ................ Passed 0.00 sec
+21/48 Test #21: no_shim_leak ..................... Passed 0.00 sec
+22/48 Test #22: verify_upstream .................. Passed 0.11 sec
+23/48 Test #23: verify_upstream_negative ......... Passed 0.51 sec
+24/48 Test #24: symbol_scan ...................... Passed 0.43 sec
+25/48 Test #25: net_unshare ...................... Passed 0.34 sec
+26/48 Test #26: build_isolation .................. Passed 0.71 sec
+27/48 Test #27: host_midi_mock ................... Passed 0.00 sec
+28/48 Test #28: host_lifecycle ................... Passed 0.40 sec
+29/48 Test #29: host_timing ...................... Passed 3.27 sec
+30/48 Test #30: host_crossfade ................... Passed 0.40 sec
+31/48 Test #31: host_retire ...................... Passed 0.88 sec
+32/48 Test #32: host_saturation .................. Passed 0.47 sec
+33/48 Test #33: host_alloc ....................... Passed 34.22 sec
+34/48 Test #34: host_rapid_100 ................... Passed 6.72 sec
+35/48 Test #35: host_multi ....................... Passed 1.65 sec
+36/48 Test #36: host_multi_all ................... Passed 3.42 sec
+37/48 Test #37: host_loaders ..................... Passed 2.80 sec
+38/48 Test #38: host_multidet .................... Passed 11.07 sec
+39/48 Test #39: host_multidet_small .............. Passed 7.97 sec
+40/48 Test #40: host_denorm ...................... Passed 5.86 sec
+41/48 Test #41: render_formats ................... Passed 0.00 sec
+42/48 Test #42: render_fixtures .................. Passed 7.57 sec
+43/48 Test #43: render_cli ....................... Passed 3.53 sec
+44/48 Test #44: render_midi ...................... Passed 1.36 sec
+45/48 Test #45: render_det ....................... Passed 52.26 sec
+46/48 Test #46: fuzz_replay_preset ............... Passed 33.00 sec
+47/48 Test #47: fuzz_replay_preset_read .......... Passed 0.14 sec
+48/48 Test #48: fuzz_replay_base64_lfo ........... Passed 0.09 sec
+100% tests passed, 0 tests failed out of 48
+5: T-LOAD: independent controls/sample hashes and finite renders passed for 24 fixtures; 21 of 24 engine states equal the x86-64 golden (differing: wavetable_custom.vital, wavetable_filesource.vital, wavetable_modifiers.vital); platform Linux-aarch64-kiss_fixed-clang: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed
+6: T-UPGRADE: independently checked transformations and finite audio passed; upgraded document equals the x86-64 golden; platform Linux-aarch64-kiss_fixed-clang: exact goldens not reviewed, reported as SKIPPED (exit 77), not passed
+17: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 43.5% (limit 50%), crossfade p99 = 87.0% (limit 75%); G9 largest first-engine resident growth = 154.5 MiB (provisional limit 128 MiB)
+18:   unpatched upstream would differ from x86-64 for 5 of 5 negative inputs on this architecture
+18:   wavetable frame position 254.6 selects frame 254 on this architecture (x86-64: 255, AArch64: 254)
+18: T-ARCH conversions: 80 checks, 0 failures
+28: lifecycle: FPCR restored after process() for 3 host modes; flush bits 0x1000000 set inside
+40: T-DENORM: fx_chain tail, 30 s = 11250 blocks of 128 at 48000 Hz, rendered 3 times by fresh hosts (deterministic seeds); outputs bit-identical: yes
+40: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 151.96 us; last 10 s median 151.96 us (1.000x), p90 152.90 us (1.006x), p99 161.75 us (1.064x), max 172.98 us (1.138x); limit 1.5x = 227.94 us
+40: T-DENORM per-block minimum of 3 renders (rule): first 2 s p90 153.08 us, p99 155.32 us, max 180.85 us; blocks above the limit: first 2 s 0 of 750 (0.0%), last 10 s 0 of 3750 (0.0%)
+40: T-DENORM per-block minimum: per-second median CPU time (us): 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152 152
+40: T-DENORM render 1 alone (reported): last 10 s median 0.999x, p90 1.079x, p99 1.267x of its first-2-s median 153.50 us
+40: T-DENORM render 2 alone (reported): last 10 s median 1.000x, p90 1.094x, p99 1.284x of its first-2-s median 152.09 us
+40: T-DENORM render 3 alone (reported): last 10 s median 0.998x, p90 1.082x, p99 1.250x of its first-2-s median 152.97 us
+40: T-DENORM render 1 alone: per-second median CPU time (us): 154 153 153 153 154 154 153 153 153 153 154 154 154 153 154 153 153 153 153 154 153 153 154 154 154 153 153 153 153 153
+40: T-DENORM: wall time (per-block minimum): first 2 s median 153.01 us; last 10 s median 153.07 us, p90 154.05 us, p99 162.82 us, max 174.03 us
+40: T-DENORM: output RMS per second of the tail (dBFS): 0:-55.1 1:-103.3 2:-155.1 3:-193.9 4:-231.4 5:-268.5 6:-305.5 7:-342.4 8:-379.3 9:-416.1 10:-452.9 11:-489.8 12:-526.6 13:-563.4 14:-600.2 15:-637.0 16:-672.5 17:-678.4 18:-678.4 19:-678.4 20:-678.5 21:-678.5 22:-678.5 23:-678.5 24:-678.5 25:-678.5 26:-678.5 27:-678.5 28:-678.5 29:-678.5
+40: T-DENORM: FP register (FPCR): changed by process() in 0 of 33750 blocks (host states 0x0000 and 0x1000000); flush bits 0x1000000 missing inside process() in 0 blocks; observed in process 0x1000000
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 33, "<=-60dBFS": 57, "<=-90dBFS": 2, "identical": 2, "investigate": 252}, "compared": 346, "problems": 0}
+
+# ===== Commit 8e2e1b7, push run 50970841337 (all 12 jobs success): totals and key lines
+
+===== gcc / ubuntu-24.04-arm
+-- The CXX compiler identification is GNU 13.3.0
+18: T-BENCH: aarch64, CPU "0xd49", 4 hardware threads, FFT kiss_fixed; 1.0 s warm-up, 5.0 s measured per run
+18: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 46.7% (limit 50%), crossfade p99 = 96.5% (limit 75%); G9 largest first-engine resident growth = 154.4 MiB (provisional limit 128 MiB)
+41: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 151.97 us; last 10 s median 151.79 us (0.999x), p90 152.61 us (1.004x), p99 153.51 us (1.010x), max 163.30 us (1.075x); limit 1.5x = 227.95 us
+41: T-DENORM: FP register (FPCR): changed by process() in 0 of 33750 blocks (host states 0x0000 and 0x1000000); flush bits 0x1000000 missing inside process() in 0 blocks; observed in process 0x1000000
+100% tests passed, 0 tests failed out of 49
+	  5 - preset_load (Skipped)
+	  6 - preset_upgrade (Skipped)
+	  7 - fixture_reproducibility (Skipped)
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 33, "<=-60dBFS": 57, "<=-90dBFS": 6, "identical": 2, "investigate": 248}, "compared": 346, "problems": 0}
+
+===== clang / ubuntu-24.04-arm
+-- The CXX compiler identification is Clang 18.1.3
+18: T-BENCH: aarch64, CPU "0xd49", 4 hardware threads, FFT kiss_fixed; 1.0 s warm-up, 5.0 s measured per run
+18: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 43.0% (limit 50%), crossfade p99 = 87.0% (limit 75%); G9 largest first-engine resident growth = 154.5 MiB (provisional limit 128 MiB)
+41: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 151.09 us; last 10 s median 150.99 us (0.999x), p90 151.86 us (1.005x), p99 152.98 us (1.012x), max 162.01 us (1.072x); limit 1.5x = 226.63 us
+41: T-DENORM: FP register (FPCR): changed by process() in 0 of 33750 blocks (host states 0x0000 and 0x1000000); flush bits 0x1000000 missing inside process() in 0 blocks; observed in process 0x1000000
+100% tests passed, 0 tests failed out of 49
+	  5 - preset_load (Skipped)
+	  6 - preset_upgrade (Skipped)
+	  7 - fixture_reproducibility (Skipped)
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 33, "<=-60dBFS": 57, "<=-90dBFS": 2, "identical": 2, "investigate": 252}, "compared": 346, "problems": 0}
+
+===== gcc / ubuntu-24.04
+-- The CXX compiler identification is GNU 13.3.0
+18: T-BENCH: x86_64, CPU "AMD EPYC 9V45 96-Core Processor", 4 hardware threads, FFT kiss_fixed; 1.0 s warm-up, 5.0 s measured per run
+18: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 33.0% (limit 50%), crossfade p99 = 73.7% (limit 75%); G9 largest first-engine resident growth = 154.6 MiB (provisional limit 128 MiB)
+41: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 108.51 us; last 10 s median 109.02 us (1.005x), p90 110.70 us (1.020x), p99 113.30 us (1.044x), max 121.63 us (1.121x); limit 1.5x = 162.77 us
+41: T-DENORM: FP register (MXCSR): changed by process() in 0 of 33750 blocks (host states 0x1F80 and 0x9FC0); flush bits 0x8040 missing inside process() in 0 blocks; observed in process 0x9FE0
+100% tests passed, 0 tests failed out of 49
+
+===== clang / ubuntu-24.04
+-- The CXX compiler identification is Clang 18.1.3
+18: T-BENCH: x86_64, CPU "AMD EPYC 9V74 80-Core Processor", 4 hardware threads, FFT kiss_fixed; 1.0 s warm-up, 5.0 s measured per run
+18: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 40.0% (limit 50%), crossfade p99 = 86.0% (limit 75%); G9 largest first-engine resident growth = 154.6 MiB (provisional limit 128 MiB)
+41: T-DENORM per-block minimum of 3 renders (rule): first 2 s median 212.67 us; last 10 s median 213.09 us (1.002x), p90 220.35 us (1.036x), p99 226.19 us (1.064x), max 232.14 us (1.092x); limit 1.5x = 319.01 us
+41: T-DENORM: FP register (MXCSR): changed by process() in 0 of 33750 blocks (host states 0x1F80 and 0x9FC0); flush bits 0x8040 missing inside process() in 0 blocks; observed in process 0x9FE0
+100% tests passed, 0 tests failed out of 49
+
+===== asan-ubsan / clang / ubuntu-24.04
+-- The CXX compiler identification is Clang 18.1.3
+100% tests passed, 0 tests failed out of 48
+
+===== tsan / clang / ubuntu-24.04
+-- The CXX compiler identification is Clang 18.1.3
+100% tests passed, 0 tests failed out of 48
+	 34 - host_alloc (Skipped)
+
+===== ubsan-blocking / clang / ubuntu-24.04
+-- The CXX compiler identification is Clang 18.1.3
+100% tests passed, 0 tests failed out of 48
+
+===== T-JUCE8 gcc / JUCE 8.0.6 / ubuntu-24.04-arm (job 157355568216)
+RESULT: PASS
+RESULT: PASS
+50: juce8_coexistence selftest: 59 checks, 0 failures
+51: T-JUCE8 render comparison: 32 of 32 renders bit-identical to compat-render
+52:     RESULT: PASS
+52: RESULT: PASS
+100% tests passed, 0 tests failed out of 3
+100% tests passed, 0 tests failed out of 48

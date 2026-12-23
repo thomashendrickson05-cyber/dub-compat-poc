@@ -1,0 +1,8 @@
+[1/8] Building CXX object tests/CMakeFiles/test_preset_api.dir/unit/test_preset_api.cpp.o
+[2/8] Building CXX object tests/CMakeFiles/test_preset_primitives.dir/unit/test_preset_primitives.cpp.o
+[3/8] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/validator.cpp.o
+[4/8] Linking CXX static library src/core/libvcompat_core.a
+[5/8] Linking CXX executable tests/test_preset_api
+[6/8] Linking CXX executable vcompat-preset
+[7/8] Linking CXX executable tests/test_core_no_shim_leak
+[8/8] Linking CXX executable tests/test_preset_primitives

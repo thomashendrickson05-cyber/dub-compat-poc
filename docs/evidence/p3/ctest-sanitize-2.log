@@ -1,0 +1,71 @@
+UpdateCTestConfiguration  from :/workspace/dub-compat-poc/build-sanitize/DartConfiguration.tcl
+Test project /workspace/dub-compat-poc/build-sanitize
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: preset_validate
+
+1: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "validate" "/workspace/dub-compat-poc/build-sanitize/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+1: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+1: Test timeout computed to be: 180
+1: T-VALIDATE / validate: 72 linked rejections, exact codes and paths
+1/6 Test #1: preset_validate ..................   Passed    6.56 sec
+test 2
+    Start 2: preset_tier
+
+2: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "tier" "/workspace/dub-compat-poc/build-sanitize/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+2: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+2: Test timeout computed to be: 180
+2: T-TIER: all four tiers, provisional conversions and warnings verified
+2/6 Test #2: preset_tier ......................   Passed    5.63 sec
+test 3
+    Start 3: preset_linked
+
+3: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "linked" "/workspace/dub-compat-poc/build-sanitize/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+3: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+3: Test timeout computed to be: 180
+3: T-VALIDATE / linked: 11 linked rejections, exact codes and paths
+3/6 Test #3: preset_linked ....................   Passed    1.22 sec
+test 7
+    Start 7: preset_api
+
+7: Test command: /workspace/dub-compat-poc/build-sanitize/tests/test_preset_api
+7: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+7: Test timeout computed to be: 10000000
+7: preset public API: 31 checks, 0 failures
+4/6 Test #7: preset_api .......................   Passed    1.41 sec
+test 8
+    Start 8: preset_primitives
+
+8: Test command: /workspace/dub-compat-poc/build-sanitize/tests/test_preset_primitives
+8: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+8: Test timeout computed to be: 10000000
+8: preset primitives: 5221 checks, 0 failures
+5/6 Test #8: preset_primitives ................   Passed    0.05 sec
+test 9
+    Start 9: preset_engine_boundary
+
+9: Test command: /workspace/dub-compat-poc/build-sanitize/tests/test_preset_engine_boundary
+9: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+9: Test timeout computed to be: 10000000
+9: fast-math boundary: 64 checks, 0 failures
+6/6 Test #9: preset_engine_boundary ...........   Passed    0.01 sec
+
+The following tests passed:
+	preset_validate
+	preset_tier
+	preset_linked
+	preset_api
+	preset_primitives
+	preset_engine_boundary
+
+100% tests passed out of 6
+
+Label Time Summary:
+preset    =  13.41 sec*proc (3 tests)
+
+Total Test time (real) =  14.88 sec

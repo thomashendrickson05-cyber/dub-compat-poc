@@ -1,0 +1,10 @@
+counting allocator: none
+multi: host 0 requests=22 live=23 swaps=3 crossfades=2 blocks=15231
+multi: host 1 requests=27 live=28 swaps=3 crossfades=2 blocks=31037
+multi: host 2 requests=21 live=22 swaps=3 crossfades=2 blocks=42968
+multi: host 3 requests=30 live=31 swaps=3 crossfades=2 blocks=61334
+multi: 4 hosts, 4 loader threads x 25 requests (coalesce=1) in 18.82 s: built=8 skipped=92 other=0 blocks=150570 nonfinite=0 allocs=0 frees=0 (none)
+allocation check not measured (counting mode none): audio-thread allocations/frees across four hosts
+multi: engines destroyed 12, on an audio thread 0
+EngineHost multi: 51 checks, 0 failures
+exit=0 seconds=28 warnings=0

@@ -1,0 +1,9 @@
+forward, 1000 random frames: max error 1.5e-08 (bins 0..N/2-1), 0.0445 (Nyquist), Nyquist exactly 0 in 1000 frames, upper half untouched in 0 frames
+upstream KISS: a pure Nyquist signal of amplitude 1 transforms to Nyquist bin 0 (expected 2048)
+inverse (nyquist zero, unread slots clean): max error 1.83e-08 (signal peak 0.0622)
+inverse (nyquist zero, unread slots dirty): max error 5 (signal peak 0.0618)
+inverse (nyquist set, unread slots clean): max error 0.000164 (signal peak 0.0672)
+inverse (nyquist set, unread slots dirty): max error 4.99 (signal peak 0.0668)
+round trip: max error 0.00724
+concurrent: 2 threads x 2560 forward+inverse transforms, mismatches 0 and 0
+patch 0004 (kiss_upstream): 2026 checks, 0 failures

@@ -1,0 +1,23 @@
+# Build trees (any name starting with build)
+/build*/
+/out/
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store
+__pycache__/
+*.pyc
+# Never commit these (handoff ground rules): presets, wavetables, samples, skins, fonts
+*.vital
+# Original, reproducibly generated P3 test documents only.
+!tests/fixtures/**/*.vital
+*.vitalbank
+*.vitaltable
+*.vitalskin
+*.vitallfo
+*.wav
+*.aif
+*.aiff
+*.flac
+*.ttf
+*.otf

@@ -1,0 +1,34 @@
+{
+  "environment": "Debian 13 x86-64, glibc 2.41, GCC 14.2 / Clang 19.1.7",
+  "states": [
+    {
+      "fixture": "wavetable_custom",
+      "raw_hashes_independently_verified": true,
+      "changed_frames": 257,
+      "changed_samples": 94521,
+      "samples_compared": 530432,
+      "max_absolute_delta": 1.1920928955078125e-07,
+      "rms_delta": 1.7466594774342786e-08
+    },
+    {
+      "fixture": "wavetable_filesource",
+      "raw_hashes_independently_verified": true,
+      "changed_frames": 257,
+      "changed_samples": 463541,
+      "samples_compared": 530432,
+      "max_absolute_delta": 8.344650268554688e-07,
+      "rms_delta": 1.3723481202805405e-07
+    },
+    {
+      "fixture": "wavetable_modifiers",
+      "raw_hashes_independently_verified": true,
+      "changed_frames": 258,
+      "changed_samples": 455778,
+      "samples_compared": 530432,
+      "max_absolute_delta": 3.376323729753494e-05,
+      "rms_delta": 7.656955440465112e-08
+    }
+  ],
+  "identical_goldens": 22,
+  "goldens_compared": 25
+}

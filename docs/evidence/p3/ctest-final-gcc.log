@@ -1,0 +1,243 @@
+UpdateCTestConfiguration  from :/workspace/dub-compat-poc/build-gcc/DartConfiguration.tcl
+Test project /workspace/dub-compat-poc/build-gcc
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: preset_validate
+
+1: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "validate" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+1: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+1: Test timeout computed to be: 180
+test 2
+      Start  2: preset_tier
+
+2: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "tier" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+2: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+2: Test timeout computed to be: 180
+2: T-TIER: all four tiers, provisional conversions and warnings verified
+ 1/22 Test  #2: preset_tier ......................   Passed    5.01 sec
+test 3
+      Start  3: preset_linked
+
+3: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "linked" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+3: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+3: Test timeout computed to be: 180
+3: T-VALIDATE / linked: 11 linked rejections, exact codes and paths
+ 2/22 Test  #3: preset_linked ....................   Passed    0.72 sec
+test 4
+      Start  4: preset_render
+
+4: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "render" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+4: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+4: Test timeout computed to be: 180
+1: T-VALIDATE / validate: 82 linked rejections, exact codes and paths
+ 3/22 Test  #1: preset_validate ..................   Passed    5.84 sec
+test 5
+      Start  5: preset_load
+
+5: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "load" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures" "--goldens" "/workspace/dub-compat-poc/tests/goldens/gcc"
+5: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+5: Test timeout computed to be: 180
+4: finite rendering: 24 original fixtures passed
+ 4/22 Test  #4: preset_render ....................   Passed   10.68 sec
+test 6
+      Start  6: preset_upgrade
+
+6: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "upgrade" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures" "--goldens" "/workspace/dub-compat-poc/tests/goldens/gcc"
+6: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+6: Test timeout computed to be: 180
+6: T-UPGRADE: exact golden, independently checked transformations, finite audio
+ 5/22 Test  #6: preset_upgrade ...................   Passed    1.10 sec
+test 7
+      Start  7: fixture_reproducibility
+
+7: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "reproducibility" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures" "--generator" "/workspace/dub-compat-poc/tools/fixtures/make_fixtures.py"
+7: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+7: Test timeout computed to be: 180
+7: generated 24 valid, 82 malformed and tier-4 fixture
+7: fixture reproducibility: all bytes and SHA256SUMS match
+ 6/22 Test  #7: fixture_reproducibility ..........   Passed    1.13 sec
+test 8
+      Start  8: preset_api
+
+8: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_preset_api
+8: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+8: Test timeout computed to be: 10000000
+8: preset public API: 31 checks, 0 failures
+ 7/22 Test  #8: preset_api .......................   Passed    0.75 sec
+test 9
+      Start  9: preset_primitives
+
+9: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_preset_primitives
+9: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+9: Test timeout computed to be: 10000000
+9: preset primitives: 5221 checks, 0 failures
+ 8/22 Test  #9: preset_primitives ................   Passed    0.02 sec
+test 10
+      Start 10: preset_engine_boundary
+
+10: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_preset_engine_boundary
+10: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+10: Test timeout computed to be: 10000000
+10: fast-math boundary: 64 checks, 0 failures
+ 9/22 Test #10: preset_engine_boundary ...........   Passed    0.00 sec
+test 11
+      Start 11: preset_boundaries
+
+11: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/boundaries.py" "/workspace/dub-compat-poc/build-gcc/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures/init.vital"
+11: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+11: Test timeout computed to be: 180
+11: boundary decisions: 20 linked cases passed
+10/22 Test #11: preset_boundaries ................   Passed    6.10 sec
+test 12
+      Start 12: shim_unit
+
+12: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_shim
+12: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+12: Test timeout computed to be: 10000000
+12: T-SHIM: 103 checks, 0 failures
+11/22 Test #12: shim_unit ........................   Passed    0.01 sec
+test 13
+      Start 13: shim_no_file_access
+
+13: Test command: /workspace/dub-compat-poc/tests/build/check_shim_file_access.sh "/workspace/dub-compat-poc/build-gcc/tests/test_shim"
+13: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+13: Test timeout computed to be: 10000000
+13: file-probe done: tuning name 'vcompat-shim-probe-9000-does-not-exist'
+13: file-related system calls made by the probe process: 21
+13: RESULT: PASS (probe path never touched)
+12/22 Test #13: shim_no_file_access ..............   Passed    0.02 sec
+test 14
+      Start 14: fft_patch_kiss_fixed
+
+14: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_fft_kiss_fixed
+14: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+14: Test timeout computed to be: 10000000
+5: T-LOAD: 24 exact state goldens, independent controls/sample hashes, finite renders
+13/22 Test  #5: preset_load ......................   Passed   33.76 sec
+test 15
+      Start 15: fft_patch_kiss_upstream
+
+15: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_fft_kiss_upstream
+15: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+15: Test timeout computed to be: 10000000
+14: forward, 1000 random frames: max error 1.5e-08 (bins 0..N/2-1), 4.66e-09 (Nyquist), Nyquist exactly 0 in 0 frames, upper half untouched in 1000 frames
+14: inverse (nyquist zero, unread slots clean): max error 7.82e-09 (signal peak 0.0622)
+14: inverse (nyquist zero, unread slots dirty): max error 9.56e-09 (signal peak 0.0618)
+14: inverse (nyquist set, unread slots clean): max error 8.52e-09 (signal peak 0.0672)
+14: inverse (nyquist set, unread slots dirty): max error 1.09e-08 (signal peak 0.0668)
+14: round trip: max error 5.51e-07
+14: patch 0004 (kiss_fixed): 2026 checks, 0 failures
+14/22 Test #14: fft_patch_kiss_fixed .............   Passed   87.78 sec
+test 16
+      Start 16: engine_link_smoke
+
+16: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_engine_link_smoke
+16: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+16: Test timeout computed to be: 10000000
+16: engine controls: 772, parameter table entries: 794
+16: rendered 128 silent samples, peak 0
+16: FP control register before 0x1fa0, after process 0x9fe0 (changed by upstream; host must restore it)
+16: engine link smoke: 3 checks, 0 failures
+15/22 Test #16: engine_link_smoke ................   Passed    0.60 sec
+test 17
+      Start 17: core_no_shim_leak
+
+17: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_core_no_shim_leak
+17: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+17: Test timeout computed to be: 10000000
+16/22 Test #17: core_no_shim_leak ................   Passed    0.00 sec
+test 18
+      Start 18: no_shim_leak
+
+18: Test command: /workspace/dub-compat-poc/build-gcc/tests/test_no_shim_leak
+18: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+18: Test timeout computed to be: 10000000
+17/22 Test #18: no_shim_leak .....................   Passed    0.00 sec
+test 19
+      Start 19: verify_upstream
+
+19: Test command: /workspace/dub-compat-poc/tools/scripts/verify_upstream.sh
+19: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+19: Test timeout computed to be: 10000000
+19: == A. manifest, allowlist, headers
+19: [1] pristine: 199 manifest rows checked (188 closure files, 32526 closure lines)
+19: [2] allowlist: pristine 199 files, working tree 197 files
+19: [3] exclusions: checked
+19: [4] license headers: checked
+19: [5] LICENSE copy: checked
+19: [6] patch headers: checked
+19: RESULT: PASS
+19: == B. pristine + patches reproduces the working tree
+19: applied 0001-trim-load-save.patch
+19: applied 0002-atomic-seed.patch
+19: applied 0003-random-phase-conversion.patch
+19: applied 0004-fft-thread-safe-kiss.patch
+19: applied 0005-unity-common-without-application.patch
+19: applied 0006-optional-modulation-buffer.patch
+19: working tree reproduced exactly; 7 file(s) differ from pristine (all via patches)
+19: RESULT: PASS
+18/22 Test #19: verify_upstream ..................   Passed    0.27 sec
+test 20
+      Start 20: verify_upstream_negative
+
+20: Test command: /workspace/dub-compat-poc/tests/build/verifier_negative_test.sh
+20: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+20: Test timeout computed to be: 10000000
+20: ok: 'pristine-edit' detected (FAIL pristine hash mismatch: src/common/tuning.h)
+20: ok: 'extra-file' detected (FAIL file in working tree not in manifest: src/synthesis/framework/extra.cpp)
+20: ok: 'excluded-component' detected (FAIL file in working tree not in manifest: src/common/synth_base.cpp)
+20: ok: 'unpatched-edit' detected (<   constexpr int kMaxBufferSize = 128;)
+20: ok: 'license-header' detected (FAIL GPL-3.0-or-later grant missing: working/src/common/tuning.cpp)
+20: ok: 'bad-patch-header' detected (FAIL patches/0001-trim-load-save.patch: header field Reason: missing)
+20: RESULT: PASS
+19/22 Test #20: verify_upstream_negative .........   Passed    1.53 sec
+test 21
+      Start 21: symbol_scan
+
+21: Test command: /workspace/dub-compat-poc/tools/scripts/scan_symbols.sh "/workspace/dub-compat-poc/build-gcc"
+21: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+21: Test timeout computed to be: 10000000
+21: symbols in /workspace/dub-compat-poc/build-gcc/libvcompat_upstream.a /workspace/dub-compat-poc/build-gcc/src/core/libvcompat_core.a /workspace/dub-compat-poc/build-gcc/vcompat-preset: 11453
+21:   in namespace juce:: (demangled):   0
+21:   mentioning 'juce' (mangled):        0
+21:   in private namespace vcompat_shim:: 149
+21:   undefined networking references:    0
+21:   'vital.audio' strings:              0
+21: RESULT: PASS
+20/22 Test #21: symbol_scan ......................   Passed    0.27 sec
+test 22
+      Start 22: build_isolation
+
+22: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tools/scripts/check_build_isolation.py" "/workspace/dub-compat-poc/build-gcc"
+22: Working Directory: /workspace/dub-compat-poc/build-gcc/tests
+22: Test timeout computed to be: 10000000
+22: [1] include paths: 29 compile commands, 24 directories scanned (including 7 built-in), no JUCE
+22: [2] header deps: 39 objects, 716 distinct headers; JuceHeader.h resolved to: compat/shim/JuceHeader.h
+22: [3] -ffast-math: 10 compile commands (upstream and engine wrappers only), 0 link commands
+22: [4] shim include path used by 15 sources: compat/shim/vcompat_shim.cpp, src/core/engine/builder.cpp, src/core/engine/catalog.cpp, src/core/engine/default_document.cpp, src/core/engine/dump.cpp, src/core/engine/json_bridge.cpp, src/core/engine/render_check.cpp, src/core/engine/upgrade.cpp, tests/unit/test_engine_link_smoke.cpp, tests/unit/test_fft_patch.cpp, tests/unit/test_preset_engine_boundary.cpp, tests/unit/test_preset_primitives.cpp, tests/unit/test_shim.cpp, third_party/vital/src/unity_build/common.cpp, third_party/vital/src/unity_build/synthesis.cpp
+22: [5] safe/engine separation: 9 safe objects checked
+22: RESULT: PASS
+21/22 Test #22: build_isolation ..................   Passed    0.34 sec
+15: forward, 1000 random frames: max error 1.5e-08 (bins 0..N/2-1), 0.0445 (Nyquist), Nyquist exactly 0 in 1000 frames, upper half untouched in 0 frames
+15: upstream KISS: a pure Nyquist signal of amplitude 1 transforms to Nyquist bin 0 (expected 2048)
+15: inverse (nyquist zero, unread slots clean): max error 1.83e-08 (signal peak 0.0622)
+15: inverse (nyquist zero, unread slots dirty): max error 5 (signal peak 0.0618)
+15: inverse (nyquist set, unread slots clean): max error 0.000164 (signal peak 0.0672)
+15: inverse (nyquist set, unread slots dirty): max error 4.99 (signal peak 0.0668)
+15: round trip: max error 0.00724
+15: patch 0004 (kiss_upstream): 2025 checks, 0 failures
+22/22 Test #15: fft_patch_kiss_upstream ..........   Passed   78.08 sec
+
+100% tests passed out of 22
+
+Label Time Summary:
+build     =   3.02 sec*proc (6 tests)
+preset    =  64.33 sec*proc (8 tests)
+unit      = 165.88 sec*proc (4 tests)
+
+Total Test time (real) = 117.68 sec

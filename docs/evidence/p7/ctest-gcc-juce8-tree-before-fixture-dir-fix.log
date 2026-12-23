@@ -1,0 +1,132 @@
+Internal ctest changing into directory: /home/user/dub-compat-poc/build-juce8
+Test project /home/user/dub-compat-poc/build-juce8
+      Start  1: preset_validate
+      Start  2: preset_tier
+      Start  3: preset_linked
+ 1/49 Test  #3: preset_linked ....................   Passed    1.18 sec
+      Start  4: preset_render
+ 2/49 Test  #2: preset_tier ......................   Passed    4.94 sec
+      Start  5: preset_load
+ 3/49 Test  #1: preset_validate ..................   Passed    6.11 sec
+      Start  6: preset_upgrade
+ 4/49 Test  #6: preset_upgrade ...................   Passed    0.87 sec
+      Start  7: fixture_reproducibility
+ 5/49 Test  #7: fixture_reproducibility ..........***Failed    0.79 sec
+generated 24 valid, 82 malformed and tier-4 fixture
+Traceback (most recent call last):
+  File "/home/user/dub-compat-poc/tests/preset/acceptance.py", line 203, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/dub-compat-poc/tests/preset/acceptance.py", line 92, in main
+    assert set(expected) == set(actual)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+      Start  8: preset_api
+ 6/49 Test  #8: preset_api .......................   Passed    0.64 sec
+      Start  9: preset_roundtrip
+ 7/49 Test  #4: preset_render ....................   Passed   11.87 sec
+      Start 10: preset_primitives
+ 8/49 Test #10: preset_primitives ................   Passed    0.06 sec
+      Start 11: preset_engine_boundary
+ 9/49 Test #11: preset_engine_boundary ...........   Passed    0.01 sec
+      Start 12: preset_boundaries
+10/49 Test #12: preset_boundaries ................   Passed    6.03 sec
+      Start 13: shim_unit
+11/49 Test #13: shim_unit ........................   Passed    0.04 sec
+      Start 14: shim_no_file_access
+12/49 Test #14: shim_no_file_access ..............   Passed    0.12 sec
+      Start 15: fft_patch_kiss_fixed
+13/49 Test  #9: preset_roundtrip .................   Passed   15.35 sec
+      Start 16: fft_patch_kiss_upstream
+14/49 Test  #5: preset_load ......................   Passed   28.88 sec
+      Start 17: engine_link_smoke
+15/49 Test #17: engine_link_smoke ................   Passed    0.25 sec
+      Start 18: core_no_shim_leak
+16/49 Test #18: core_no_shim_leak ................   Passed    0.00 sec
+      Start 19: no_shim_leak
+17/49 Test #19: no_shim_leak .....................   Passed    0.01 sec
+      Start 20: verify_upstream
+18/49 Test #20: verify_upstream ..................   Passed    0.46 sec
+      Start 21: verify_upstream_negative
+19/49 Test #21: verify_upstream_negative .........   Passed    2.27 sec
+      Start 22: symbol_scan
+20/49 Test #22: symbol_scan ......................   Passed    0.88 sec
+      Start 23: net_unshare
+21/49 Test #23: net_unshare ......................   Passed    0.92 sec
+      Start 24: build_isolation
+22/49 Test #24: build_isolation ..................   Passed    0.71 sec
+      Start 25: host_midi_mock
+23/49 Test #25: host_midi_mock ...................   Passed    0.00 sec
+      Start 26: host_lifecycle
+24/49 Test #26: host_lifecycle ...................   Passed    0.91 sec
+      Start 27: host_timing
+25/49 Test #27: host_timing ......................   Passed    8.00 sec
+      Start 28: host_crossfade
+26/49 Test #28: host_crossfade ...................   Passed    1.07 sec
+      Start 29: host_retire
+27/49 Test #29: host_retire ......................   Passed    2.11 sec
+      Start 30: host_saturation
+28/49 Test #30: host_saturation ..................   Passed    1.40 sec
+      Start 31: host_alloc
+29/49 Test #15: fft_patch_kiss_fixed .............   Passed   60.24 sec
+      Start 32: host_rapid_100
+30/49 Test #16: fft_patch_kiss_upstream ..........   Passed   72.20 sec
+      Start 33: host_multi
+31/49 Test #33: host_multi .......................   Passed    9.56 sec
+      Start 34: host_multi_all
+32/49 Test #32: host_rapid_100 ...................   Passed   29.79 sec
+      Start 35: host_loaders
+33/49 Test #35: host_loaders .....................   Passed   15.92 sec
+      Start 36: host_multidet
+34/49 Test #34: host_multi_all ...................   Passed   22.78 sec
+      Start 37: host_multidet_small
+35/49 Test #37: host_multidet_small ..............   Passed   24.66 sec
+      Start 39: render_formats
+36/49 Test #39: render_formats ...................   Passed    0.01 sec
+      Start 40: render_fixtures
+37/49 Test #31: host_alloc .......................   Passed  103.10 sec
+      Start 41: render_cli
+38/49 Test #36: host_multidet ....................   Passed   37.89 sec
+      Start 42: render_midi
+39/49 Test #42: render_midi ......................   Passed    2.88 sec
+      Start 43: render_det
+40/49 Test #41: render_cli .......................   Passed   11.91 sec
+      Start 44: fuzz_replay_preset
+41/49 Test #40: render_fixtures ..................   Passed   24.51 sec
+      Start 45: fuzz_replay_preset_read
+42/49 Test #45: fuzz_replay_preset_read ..........   Passed    0.41 sec
+      Start 46: fuzz_replay_base64_lfo
+43/49 Test #46: fuzz_replay_base64_lfo ...........   Passed    0.25 sec
+      Start 47: juce8_selftest
+44/49 Test #47: juce8_selftest ...................   Passed    2.89 sec
+      Start 48: juce8_render
+45/49 Test #48: juce8_render .....................   Passed   64.11 sec
+      Start 49: juce8_audit
+46/49 Test #49: juce8_audit ......................   Passed    4.70 sec
+47/49 Test #44: fuzz_replay_preset ...............   Passed   86.21 sec
+48/49 Test #43: render_det .......................   Passed  113.73 sec
+      Start 38: host_denorm
+49/49 Test #38: host_denorm ......................   Passed    6.60 sec
+
+98% tests passed, 1 tests failed out of 49
+
+Label Time Summary:
+build          =   4.57 sec*proc (6 tests)
+fuzz           =  86.87 sec*proc (3 tests)
+integration    = 269.61 sec*proc (10 tests)
+juce8          =  71.71 sec*proc (3 tests)
+p4             = 185.68 sec*proc (12 tests)
+p5             = 135.14 sec*proc (6 tests)
+p6             = 198.22 sec*proc (5 tests)
+p7             =  72.63 sec*proc (4 tests)
+preset         =  76.02 sec*proc (9 tests)
+stress         = 140.61 sec*proc (6 tests)
+timing         =   6.60 sec*proc (1 test)
+unit           = 132.61 sec*proc (6 tests)
+
+Total Test time (real) = 286.39 sec
+
+The following tests FAILED:
+	  7 - fixture_reproducibility (Failed)
+Errors while running CTest

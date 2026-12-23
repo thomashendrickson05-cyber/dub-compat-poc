@@ -1,0 +1,22 @@
+counting allocator: none
+allocation check not measured (counting mode none): multidet: audio-thread allocations/frees (whole round, including every swap)
+multidet round 0 (deterministic): host 0 requests=4 final=osc_basic.vital swaps=2 live-at-frame=316416 script-at-frame=878976 single-instance-equal=yes seed-sensitive=no rms=0.1993
+multidet round 0 (deterministic): host 1 requests=7 final=init.vital swaps=2 live-at-frame=748672 script-at-frame=877696 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+multidet round 0 (deterministic): host 2 requests=2 final=osc_basic.vital swaps=2 live-at-frame=266880 script-at-frame=879232 single-instance-equal=yes seed-sensitive=no rms=0.1993
+multidet round 0 (deterministic): host 3 requests=3 final=init.vital swaps=2 live-at-frame=369664 script-at-frame=877952 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+multidet round 0: distractor builds (non-deterministic, other threads) 6, audio-thread allocations 0 frees 0 (none), engines destroyed on an audio thread 0
+allocation check not measured (counting mode none): multidet: audio-thread allocations/frees (whole round, including every swap)
+multidet round 1 (deterministic): host 0 requests=4 final=init.vital swaps=2 live-at-frame=936832 script-at-frame=1100416 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+multidet round 1 (deterministic): host 1 requests=4 final=osc_basic.vital swaps=2 live-at-frame=820608 script-at-frame=1099904 single-instance-equal=yes seed-sensitive=no rms=0.1993
+multidet round 1 (deterministic): host 2 requests=4 final=init.vital swaps=2 live-at-frame=590592 script-at-frame=1100288 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+multidet round 1 (deterministic): host 3 requests=4 final=init.vital swaps=2 live-at-frame=703488 script-at-frame=1100928 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+multidet round 1: distractor builds (non-deterministic, other threads) 10, audio-thread allocations 0 frees 0 (none), engines destroyed on an audio thread 0
+allocation check not measured (counting mode none): multidet: audio-thread allocations/frees (whole round, including every swap)
+multidet round 2 (NOT deterministic, negative control): host 0 requests=2 final=init.vital swaps=2 live-at-frame=857600 script-at-frame=1008384 single-instance-equal=NO seed-sensitive=n/a rms=0.2036
+multidet round 2 (NOT deterministic, negative control): host 1 requests=3 final=init.vital swaps=2 live-at-frame=409472 script-at-frame=1007872 single-instance-equal=NO seed-sensitive=n/a rms=0.2090
+multidet round 2 (NOT deterministic, negative control): host 2 requests=1 final=random_phase.vital swaps=1 live-at-frame=123904 script-at-frame=1009280 single-instance-equal=NO seed-sensitive=n/a rms=0.2055
+multidet round 2 (NOT deterministic, negative control): host 3 requests=2 final=init.vital swaps=2 live-at-frame=648448 script-at-frame=1009024 single-instance-equal=NO seed-sensitive=n/a rms=0.2104
+multidet round 2: distractor builds (non-deterministic, other threads) 9, audio-thread allocations 0 frees 0 (none), engines destroyed on an audio thread 0
+multidet: deterministic rounds 2, instances compared 8, equal to single-instance render 8, seed-sensitive (seed base 1 differs) 5; negative control without deterministic seeds: 4 of 4 differ
+EngineHost multidet: 177 checks, 0 failures
+exit=0

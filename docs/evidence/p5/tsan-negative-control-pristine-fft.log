@@ -1,0 +1,37 @@
+Negative control: tests/unit/test_fft_patch.cpp compiled against the PRISTINE upstream
+third_party/vital/pristine/src/common/fourier_transform.h (no patch 0004), -fsanitize=thread,
+-Werror removed for the pristine header's own warnings. Run stopped by hand after the reports below.
+TSan data race warnings: 891
+
+==================
+WARNING: ThreadSanitizer: data race (pid=7336)
+  Write of size 8 at 0x72a00000c000 by thread T3:
+    #0 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:99:30 (t+0xe78f5) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #1 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #2 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #3 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #4 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #5 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #6 vital::FourierTransform::transformRealForward(float*) /tmp/claude-0/s/116244843300/scratchpad/negctl/fourier_transform.h:139:18 (t+0xe645c) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #7 (anonymous namespace)::testConcurrentTransforms()::$_0::operator()(int) const tests/unit/test_fft_patch.cpp:241:43 (t+0xe645c)
+    #8 void std::__invoke_impl<void, (anonymous namespace)::testConcurrentTransforms()::$_0, int>(std::__invoke_other, (anonymous namespace)::testConcurrentTransforms()::$_0&&, int&&) /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/invoke.h:61:14 (t+0xe645c)
+    #9 std::__invoke_result<(anonymous namespace)::testConcurrentTransforms()::$_0, int>::type std::__invoke<(anonymous namespace)::testConcurrentTransforms()::$_0, int>((anonymous namespace)::testConcurrentTransforms()::$_0&&, int&&) /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/invoke.h:96:14 (t+0xe645c)
+    #10 void std::thread::_Invoker<std::tuple<(anonymous namespace)::testConcurrentTransforms()::$_0, int>>::_M_invoke<0ul, 1ul>(std::_Index_tuple<0ul, 1ul>) /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/std_thread.h:292:13 (t+0xe645c)
+    #11 std::thread::_Invoker<std::tuple<(anonymous namespace)::testConcurrentTransforms()::$_0, int>>::operator()() /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/std_thread.h:299:11 (t+0xe645c)
+    #12 std::thread::_State_impl<std::thread::_Invoker<std::tuple<(anonymous namespace)::testConcurrentTransforms()::$_0, int>>>::_M_run() /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/std_thread.h:244:13 (t+0xe645c)
+    #13 <null> <null> (libstdc++.so.6+0xecdb3) (BuildId: 57a9dd43a3235c9d3e79061b1d6305ac556a754e)
+
+  Previous write of size 8 at 0x72a00000c000 by thread T2:
+    #0 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:99:30 (t+0xe78f5) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #1 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #2 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #3 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #4 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #5 vital::kissfft<float>::transform(std::complex<float> const*, std::complex<float>*, unsigned long, unsigned long, unsigned long) const third_party/vital/third_party/kissfft/kissfft.h:108:21 (t+0xe796d) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #6 vital::FourierTransform::transformRealForward(float*) /tmp/claude-0/s/116244843300/scratchpad/negctl/fourier_transform.h:139:18 (t+0xe645c) (BuildId: 35337b4d9497c54e81749710a8054aa0d730be93)
+    #7 (anonymous namespace)::testConcurrentTransforms()::$_0::operator()(int) const tests/unit/test_fft_patch.cpp:241:43 (t+0xe645c)
+    #8 void std::__invoke_impl<void, (anonymous namespace)::testConcurrentTransforms()::$_0, int>(std::__invoke_other, (anonymous namespace)::testConcurrentTransforms()::$_0&&, int&&) /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/invoke.h:61:14 (t+0xe645c)
+    #9 std::__invoke_result<(anonymous namespace)::testConcurrentTransforms()::$_0, int>::type std::__invoke<(anonymous namespace)::testConcurrentTransforms()::$_0, int>((anonymous namespace)::testConcurrentTransforms()::$_0&&, int&&) /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/invoke.h:96:14 (t+0xe645c)
+    #10 void std::thread::_Invoker<std::tuple<(anonymous namespace)::testConcurrentTransforms()::$_0, int>>::_M_invoke<0ul, 1ul>(std::_Index_tuple<0ul, 1ul>) /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/std_thread.h:292:13 (t+0xe645c)
+    #11 std::thread::_Invoker<std::tuple<(anonymous namespace)::testConcurrentTransforms()::$_0, int>>::operator()() /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/std_thread.h:299:11 (t+0xe645c)
+    #12 std::thread::_State_impl<std::thread::_Invoker<std::tuple<(anonymous namespace)::testConcurrentTransforms()::$_0, int>>>::_M_run() /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/std_thread.h:244:13 (t+0xe645c)

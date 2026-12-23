@@ -1,0 +1,30 @@
+[1/30] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/common.cpp.o
+[2/30] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/validator.cpp.o
+[3/30] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/classify.cpp.o
+[4/30] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/preset_reader.cpp.o
+[5/30] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/finite_check.cpp.o
+[6/30] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/catalog.cpp.o
+[7/30] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/json_bridge.cpp.o
+[8/30] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/synthesis.cpp.o
+[9/30] Linking CXX static library libvcompat_upstream.a
+[10/30] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/upgrade.cpp.o
+[11/30] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/dump.cpp.o
+[12/30] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o
+[13/30] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/default_document.cpp.o
+[14/30] Building CXX object tests/CMakeFiles/test_preset_engine_boundary.dir/unit/test_preset_engine_boundary.cpp.o
+[15/30] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/render_check.cpp.o
+[16/30] Linking CXX static library src/core/libvcompat_core.a
+[17/30] Building CXX object tests/CMakeFiles/test_shim.dir/unit/test_shim.cpp.o
+[18/30] Building CXX object tests/CMakeFiles/test_fft_kiss_fixed.dir/unit/test_fft_patch.cpp.o
+[19/30] Building CXX object tests/CMakeFiles/test_fft_kiss_upstream.dir/unit/test_fft_patch.cpp.o
+[20/30] Linking CXX executable vcompat-preset
+[21/30] Linking CXX executable tests/test_preset_api
+[22/30] Linking CXX executable tests/test_preset_primitives
+[23/30] Linking CXX executable tests/test_preset_engine_boundary
+[24/30] Linking CXX executable tests/test_shim
+[25/30] Linking CXX executable tests/test_fft_kiss_fixed
+[26/30] Linking CXX executable tests/test_fft_kiss_upstream
+[27/30] Linking CXX executable tests/test_no_shim_leak
+[28/30] Linking CXX executable tests/test_core_no_shim_leak
+[29/30] Building CXX object tests/CMakeFiles/test_engine_link_smoke.dir/unit/test_engine_link_smoke.cpp.o
+[30/30] Linking CXX executable tests/test_engine_link_smoke

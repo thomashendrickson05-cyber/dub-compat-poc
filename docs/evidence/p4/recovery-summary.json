@@ -1,0 +1,42 @@
+{
+  "review_date": "2026-12-19",
+  "baseline_commit": "bb8855ae92861f63ab2b7278a9e38242db91b1d0",
+  "machine": "x86_64",
+  "os_release": {
+    "PRETTY_NAME": "\"Debian GNU/Linux 13 (trixie)\"",
+    "NAME": "\"Debian GNU/Linux\"",
+    "VERSION_ID": "\"13\"",
+    "VERSION": "\"13 (trixie)\"",
+    "VERSION_CODENAME": "trixie",
+    "DEBIAN_VERSION_FULL": "13.7",
+    "ID": "debian",
+    "HOME_URL": "\"https://www.debian.org/\"",
+    "SUPPORT_URL": "\"https://www.debian.org/support\"",
+    "BUG_REPORT_URL": "\"https://bugs.debian.org/\""
+  },
+  "versions": {
+    "gcc": "g++ (Debian 14.2.0-19) 14.2.0",
+    "clang": "Debian clang version 19.1.7 (3+b1)",
+    "cmake": "cmake version 4.5.1",
+    "ninja": "1.13.2.git.kitware.jobserver-pipe-1",
+    "python": "Python 3.12.14",
+    "git": "git version 2.56.1",
+    "patch": "GNU patch 2.8",
+    "strace": "strace -- version 6.13"
+  },
+  "regressions": {
+    "gcc": {
+      "tests_passed": 22,
+      "tests_failed": 0,
+      "evidence": "baseline-ctest-gcc.log"
+    },
+    "clang": {
+      "tests_passed": 22,
+      "tests_failed": 0,
+      "evidence": "baseline-ctest-clang.log"
+    }
+  },
+  "implementation_changes": false,
+  "p4_acceptance_run": false,
+  "original_specification_received": false
+}

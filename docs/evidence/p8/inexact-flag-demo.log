@@ -1,0 +1,4 @@
+sec=3 nsec=536870912: after multiply 0x1F80, after add 0x1FA0
+sec=3 nsec=1024: after multiply 0x1F80, after add 0x1FA0
+sec=3 nsec=123456789: after multiply 0x1FA0, after add 0x1FA0
+sec=0 nsec=1024: after multiply 0x1F80, after add 0x1F80

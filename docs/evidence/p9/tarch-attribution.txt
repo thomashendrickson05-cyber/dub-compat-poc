@@ -1,0 +1,44 @@
+# T-ARCH attribution experiments behind UB_REPORT F43-F47 (local; 35-fixture subset, 70 renders, GCC, kiss_fixed, deterministic seeds)
+# Each block: the TARCH_SUMMARY line printed by tools/arch/arch_compare.py for one pair of render sets.
+# x86 = native x86-64 GCC; exactrcp = the same x86 binary under qemu-x86_64 -cpu max (exact rcp/rsqrt, F46);
+# a64 = AArch64 GCC under qemu-aarch64 (bit-identical to native Neoverse-N2, F50); x86sem = AArch64 diagnostic build with
+# SSE2-style toInt (round, out-of-range -> INT_MIN); nc = -ffp-contract=off. Diagnostic builds only; nothing here ships.
+
+== cmp-x86-sub-a64-qemu-gcc
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 4, "<=-60dBFS": 8, "<=-90dBFS": 1, "identical": 0, "investigate": 57}, "compared": 70, "problems": 0}
+
+== cmp-rcp
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 4, "<=-60dBFS": 10, "<=-90dBFS": 1, "identical": 0, "investigate": 55}, "compared": 70, "problems": 0}
+
+== cmp-exactrcp_vs_a64
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 16, "<=-60dBFS": 4, "<=-90dBFS": 5, "identical": 0, "investigate": 45}, "compared": 70, "problems": 0}
+
+== cmp-exactrcp_vs_a64x86sem
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 23, "<=-60dBFS": 7, "<=-90dBFS": 4, "identical": 0, "investigate": 36}, "compared": 70, "problems": 0}
+
+== cmp-exactrcp_vs_x86semnc
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 23, "<=-60dBFS": 7, "<=-90dBFS": 4, "identical": 0, "investigate": 36}, "compared": 70, "problems": 0}
+
+== cmp-fma_given_x86sem
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 51, "<=-60dBFS": 5, "<=-90dBFS": 14, "identical": 0, "investigate": 0}, "compared": 70, "problems": 0}
+
+== cmp-x86_vs_x86semnc
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 4, "<=-60dBFS": 9, "<=-90dBFS": 1, "identical": 0, "investigate": 56}, "compared": 70, "problems": 0}
+
+== cmp-a64-exp-nocontract
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 52, "<=-60dBFS": 5, "<=-90dBFS": 13, "identical": 0, "investigate": 0}, "compared": 70, "problems": 0}
+
+== cmp-a64-exp-round
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 13, "<=-60dBFS": 4, "<=-90dBFS": 6, "identical": 12, "investigate": 35}, "compared": 70, "problems": 0}
+
+== cmp-x86-exp-nocontract
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 4, "<=-60dBFS": 8, "<=-90dBFS": 1, "identical": 0, "investigate": 57}, "compared": 70, "problems": 0}
+
+== cmp-x86-exp-round
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 4, "<=-60dBFS": 9, "<=-90dBFS": 1, "identical": 0, "investigate": 56}, "compared": 70, "problems": 0}
+
+== cmp-x86-exp-both
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 4, "<=-60dBFS": 9, "<=-90dBFS": 1, "identical": 0, "investigate": 56}, "compared": 70, "problems": 0}
+
+== cmp-x86-exp-x86sem
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 4, "<=-60dBFS": 9, "<=-90dBFS": 1, "identical": 0, "investigate": 56}, "compared": 70, "problems": 0}

@@ -1,0 +1,135 @@
+UpdateCTestConfiguration  from :/workspace/dub-compat-poc/build-sanitize/DartConfiguration.tcl
+Test project /workspace/dub-compat-poc/build-sanitize
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: preset_validate
+
+1: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "validate" "/workspace/dub-compat-poc/build-sanitize/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+1: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+1: Test timeout computed to be: 180
+1: Traceback (most recent call last):
+1:   File "/workspace/dub-compat-poc/tests/preset/acceptance.py", line 168, in <module>
+1:     main()
+1:   File "/workspace/dub-compat-poc/tests/preset/acceptance.py", line 97, in main
+1:     assert any(i["code"] == test["code"] and i["path"] == test["path"] and
+1:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1: AssertionError: ({'code': 'upgrade.non_finite', 'file': 'malformed/post_upgrade_nan.vital', 'path': '/settings/osc_1_distortion_amount', 'stage': 'validate_upgraded'}, {'counts': {'error': 1, 'info': 3, 'warning': 0}, 'issues': [{'code': 'version.legacy_upgrade', 'message': 'saved by 0.4.6; converted with upstream LoadSave::updateFromOldVersion', 'path': '/synth_version', 'severity': 'info', 'stage': 'classify'}, {'code': 'settings.unknown_key', 'message': 'unknown setting; kept in the document, not used by the engine', 'path': '/settings/chorus_damping', 'severity': 'info', 'stage': 'validate_upgraded'}, {'code': 'settings.unknown_key', 'message': 'unknown setting; kept in the document, not used by the engine', 'path': '/settings/lfo_0_smooth_mode', 'severity': 'info', 'stage': 'validate_upgraded'}, {'code': 'control.non_finite', 'message': 'number is NaN or infinite', 'path': '/settings/osc_1_distortion_amount', 'severity': 'error', 'stage': 'validate_upgraded'}], 'ok': False, 'sha256': '2eae07fd0234772025ea90f5a6b83e33a80a9dfb3c321a31ef6d09f1c99b711c', 'size_bytes': 57877, 'source_version': '0.4.6', 'tier': 1, 'tier_reason': 'saved by 0.4.6 (<= 1.0.x): the same code path as the 1.0.6 engine', 'upgrade_steps': ['upstream checks before 0.4.7', 'upstream checks before 0.5.0', 'upstream checks before 0.5.5', 'upstream checks before 0.5.7', 'upstream checks before 0.5.8', 'upstream checks before 0.6.5', 'upstream checks before 0.6.6', 'upstream checks before 0.6.7', 'upstream checks before 0.7.1', 'upstream checks before 0.7.5', 'upstream checks before 0.7.6', 'upstream checks before 0.8.1', 'upstream checks before 0.9.0']})
+1/5 Test #1: preset_validate ..................***Failed    5.85 sec
+Traceback (most recent call last):
+  File "/workspace/dub-compat-poc/tests/preset/acceptance.py", line 168, in <module>
+    main()
+  File "/workspace/dub-compat-poc/tests/preset/acceptance.py", line 97, in main
+    assert any(i["code"] == test["code"] and i["path"] == test["path"] and
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ({'code': 'upgrade.non_finite', 'file': 'malformed/post_upgrade_nan.vital', 'path': '/settings/osc_1_distortion_amount', 'stage': 'validate_upgraded'}, {'counts': {'error': 1, 'info': 3, 'warning': 0}, 'issues': [{'code': 'version.legacy_upgrade', 'message': 'saved by 0.4.6; converted with upstream LoadSave::updateFromOldVersion', 'path': '/synth_version', 'severity': 'info', 'stage': 'classify'}, {'code': 'settings.unknown_key', 'message': 'unknown setting; kept in the document, not used by the engine', 'path': '/settings/chorus_damping', 'severity': 'info', 'stage': 'validate_upgraded'}, {'code': 'settings.unknown_key', 'message': 'unknown setting; kept in the document, not used by the engine', 'path': '/settings/lfo_0_smooth_mode', 'severity': 'info', 'stage': 'validate_upgraded'}, {'code': 'control.non_finite', 'message': 'number is NaN or infinite', 'path': '/settings/osc_1_distortion_amount', 'severity': 'error', 'stage': 'validate_upgraded'}], 'ok': False, 'sha256': '2eae07fd0234772025ea90f5a6b83e33a80a9dfb3c321a31ef6d09f1c99b711c', 'size_bytes': 57877, 'source_version': '0.4.6', 'tier': 1, 'tier_reason': 'saved by 0.4.6 (<= 1.0.x): the same code path as the 1.0.6 engine', 'upgrade_steps': ['upstream checks before 0.4.7', 'upstream checks before 0.5.0', 'upstream checks before 0.5.5', 'upstream checks before 0.5.7', 'upstream checks before 0.5.8', 'upstream checks before 0.6.5', 'upstream checks before 0.6.6', 'upstream checks before 0.6.7', 'upstream checks before 0.7.1', 'upstream checks before 0.7.5', 'upstream checks before 0.7.6', 'upstream checks before 0.8.1', 'upstream checks before 0.9.0']})
+
+test 2
+    Start 2: preset_tier
+
+2: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "tier" "/workspace/dub-compat-poc/build-sanitize/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+2: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+2: Test timeout computed to be: 180
+2: T-TIER: all four tiers, provisional conversions and warnings verified
+2/5 Test #2: preset_tier ......................   Passed    5.45 sec
+test 3
+    Start 3: preset_linked
+
+3: Test command: /workspace/.vcompat-tools/venv/bin/python3.12 "-I" "/workspace/dub-compat-poc/tests/preset/acceptance.py" "linked" "/workspace/dub-compat-poc/build-sanitize/vcompat-preset" "/workspace/dub-compat-poc/tests/fixtures"
+3: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+3: Test timeout computed to be: 180
+3: Traceback (most recent call last):
+3:   File "/workspace/dub-compat-poc/tests/preset/acceptance.py", line 168, in <module>
+3:     main()
+3:   File "/workspace/dub-compat-poc/tests/preset/acceptance.py", line 97, in main
+3:     assert any(i["code"] == test["code"] and i["path"] == test["path"] and
+3:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3: AssertionError: ({'code': 'upgrade.non_finite', 'file': 'malformed/post_upgrade_nan.vital', 'path': '/settings/osc_1_distortion_amount', 'stage': 'validate_upgraded'}, {'counts': {'error': 1, 'info': 3, 'warning': 0}, 'issues': [{'code': 'version.legacy_upgrade', 'message': 'saved by 0.4.6; converted with upstream LoadSave::updateFromOldVersion', 'path': '/synth_version', 'severity': 'info', 'stage': 'classify'}, {'code': 'settings.unknown_key', 'message': 'unknown setting; kept in the document, not used by the engine', 'path': '/settings/chorus_damping', 'severity': 'info', 'stage': 'validate_upgraded'}, {'code': 'settings.unknown_key', 'message': 'unknown setting; kept in the document, not used by the engine', 'path': '/settings/lfo_0_smooth_mode', 'severity': 'info', 'stage': 'validate_upgraded'}, {'code': 'control.non_finite', 'message': 'number is NaN or infinite', 'path': '/settings/osc_1_distortion_amount', 'severity': 'error', 'stage': 'validate_upgraded'}], 'ok': False, 'sha256': '2eae07fd0234772025ea90f5a6b83e33a80a9dfb3c321a31ef6d09f1c99b711c', 'size_bytes': 57877, 'source_version': '0.4.6', 'tier': 1, 'tier_reason': 'saved by 0.4.6 (<= 1.0.x): the same code path as the 1.0.6 engine', 'upgrade_steps': ['upstream checks before 0.4.7', 'upstream checks before 0.5.0', 'upstream checks before 0.5.5', 'upstream checks before 0.5.7', 'upstream checks before 0.5.8', 'upstream checks before 0.6.5', 'upstream checks before 0.6.6', 'upstream checks before 0.6.7', 'upstream checks before 0.7.1', 'upstream checks before 0.7.5', 'upstream checks before 0.7.6', 'upstream checks before 0.8.1', 'upstream checks before 0.9.0']})
+3/5 Test #3: preset_linked ....................***Failed    1.01 sec
+Traceback (most recent call last):
+  File "/workspace/dub-compat-poc/tests/preset/acceptance.py", line 168, in <module>
+    main()
+  File "/workspace/dub-compat-poc/tests/preset/acceptance.py", line 97, in main
+    assert any(i["code"] == test["code"] and i["path"] == test["path"] and
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ({'code': 'upgrade.non_finite', 'file': 'malformed/post_upgrade_nan.vital', 'path': '/settings/osc_1_distortion_amount', 'stage': 'validate_upgraded'}, {'counts': {'error': 1, 'info': 3, 'warning': 0}, 'issues': [{'code': 'version.legacy_upgrade', 'message': 'saved by 0.4.6; converted with upstream LoadSave::updateFromOldVersion', 'path': '/synth_version', 'severity': 'info', 'stage': 'classify'}, {'code': 'settings.unknown_key', 'message': 'unknown setting; kept in the document, not used by the engine', 'path': '/settings/chorus_damping', 'severity': 'info', 'stage': 'validate_upgraded'}, {'code': 'settings.unknown_key', 'message': 'unknown setting; kept in the document, not used by the engine', 'path': '/settings/lfo_0_smooth_mode', 'severity': 'info', 'stage': 'validate_upgraded'}, {'code': 'control.non_finite', 'message': 'number is NaN or infinite', 'path': '/settings/osc_1_distortion_amount', 'severity': 'error', 'stage': 'validate_upgraded'}], 'ok': False, 'sha256': '2eae07fd0234772025ea90f5a6b83e33a80a9dfb3c321a31ef6d09f1c99b711c', 'size_bytes': 57877, 'source_version': '0.4.6', 'tier': 1, 'tier_reason': 'saved by 0.4.6 (<= 1.0.x): the same code path as the 1.0.6 engine', 'upgrade_steps': ['upstream checks before 0.4.7', 'upstream checks before 0.5.0', 'upstream checks before 0.5.5', 'upstream checks before 0.5.7', 'upstream checks before 0.5.8', 'upstream checks before 0.6.5', 'upstream checks before 0.6.6', 'upstream checks before 0.6.7', 'upstream checks before 0.7.1', 'upstream checks before 0.7.5', 'upstream checks before 0.7.6', 'upstream checks before 0.8.1', 'upstream checks before 0.9.0']})
+
+test 7
+    Start 7: preset_api
+
+7: Test command: /workspace/dub-compat-poc/build-sanitize/tests/test_preset_api
+7: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+7: Test timeout computed to be: 10000000
+7: /workspace/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:417:75: runtime error: applying non-zero offset 2560 to null pointer
+7: ==5311==WARNING: invalid path to external symbolizer!
+7: ==5311==WARNING: Failed to use and restart external symbolizer!
+7:     #0 0x56242263c396  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x6d0396) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #1 0x562422466ca3  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x4faca3) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #2 0x5624223f99ce  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x48d9ce) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #3 0x56242238deae  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x421eae) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #4 0x562422564e2b  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x5f8e2b) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #5 0x56242256b903  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x5ff903) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #6 0x56242238deae  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x421eae) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #7 0x562422496e77  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x52ae77) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #8 0x5624225b7afe  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x64bafe) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #9 0x56242238deae  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x421eae) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #10 0x5624225a14a8  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x6354a8) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #11 0x562422292872  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x326872) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #12 0x56242225d2a2  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x2f12a2) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7:     #13 0x7f450d975ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 5e5b51f4c39af9ac589408c1dc432ba390a273cc)
+7:     #14 0x7f450d975d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 5e5b51f4c39af9ac589408c1dc432ba390a273cc)
+7:     #15 0x562422178f00  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x20cf00) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+7: 
+7: SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /workspace/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:417:75 
+4/5 Test #7: preset_api .......................***Failed    1.70 sec
+/workspace/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:417:75: runtime error: applying non-zero offset 2560 to null pointer
+==5311==WARNING: invalid path to external symbolizer!
+==5311==WARNING: Failed to use and restart external symbolizer!
+    #0 0x56242263c396  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x6d0396) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #1 0x562422466ca3  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x4faca3) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #2 0x5624223f99ce  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x48d9ce) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #3 0x56242238deae  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x421eae) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #4 0x562422564e2b  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x5f8e2b) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #5 0x56242256b903  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x5ff903) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #6 0x56242238deae  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x421eae) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #7 0x562422496e77  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x52ae77) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #8 0x5624225b7afe  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x64bafe) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #9 0x56242238deae  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x421eae) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #10 0x5624225a14a8  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x6354a8) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #11 0x562422292872  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x326872) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #12 0x56242225d2a2  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x2f12a2) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+    #13 0x7f450d975ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 5e5b51f4c39af9ac589408c1dc432ba390a273cc)
+    #14 0x7f450d975d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 5e5b51f4c39af9ac589408c1dc432ba390a273cc)
+    #15 0x562422178f00  (/workspace/dub-compat-poc/build-sanitize/tests/test_preset_api+0x20cf00) (BuildId: c6522b15b22e80b11f5ae38296064fcaa2739b51)
+
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /workspace/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:417:75 
+
+test 8
+    Start 8: preset_primitives
+
+8: Test command: /workspace/dub-compat-poc/build-sanitize/tests/test_preset_primitives
+8: Working Directory: /workspace/dub-compat-poc/build-sanitize/tests
+8: Test timeout computed to be: 10000000
+8: preset primitives: 5221 checks, 0 failures
+5/5 Test #8: preset_primitives ................   Passed    0.05 sec
+
+The following tests passed:
+	preset_tier
+	preset_primitives
+
+40% tests passed, 3 tests failed out of 5
+
+Label Time Summary:
+preset    =  12.31 sec*proc (3 tests)
+
+Total Test time (real) =  14.06 sec
+
+The following tests FAILED:
+	  1 - preset_validate (Failed)                          preset
+	  3 - preset_linked (Failed)                            preset
+	  7 - preset_api (Failed)
+Errors while running CTest

@@ -1,0 +1,406 @@
+-- The C compiler identification is Clang 18.1.3
+-- The CXX compiler identification is Clang 18.1.3
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- vcompat: 87 upstream closure .cpp files, compiled through /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp;/home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp
+-- vcompat: FFT backend kiss_fixed
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Found Python3: /usr/local/bin/python3 (found version "3.13.18") found components: Interpreter 
+-- vcompat: exact golden profile ubuntu-24.04/clang
+-- Configuring done (1.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/user/dub-compat-poc/build-clang
+[1/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/codec.cpp.o
+[2/41] Building CXX object CMakeFiles/vcompat-preset.dir/tools/vcompat-preset/main.cpp.o
+[3/41] Building CXX object CMakeFiles/vcompat_shim_obj.dir/compat/shim/vcompat_shim.cpp.o
+[4/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/import_report.cpp.o
+[5/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/version.cpp.o
+[6/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/json_value.cpp.o
+[7/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/normalizer.cpp.o
+[8/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/finite_check.cpp.o
+[9/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/classify.cpp.o
+[10/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/preset_reader.cpp.o
+[11/41] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/validator.cpp.o
+[12/41] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/json_bridge.cpp.o
+[13/41] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/upgrade.cpp.o
+[14/41] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/catalog.cpp.o
+[15/41] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/render_check.cpp.o
+[16/41] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/dump.cpp.o
+[17/41] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/default_document.cpp.o
+[18/41] Building CXX object tests/CMakeFiles/test_preset_api.dir/unit/test_preset_api.cpp.o
+[19/41] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o
+[20/41] Building CXX object tests/CMakeFiles/test_preset_primitives.dir/unit/test_preset_primitives.cpp.o
+[21/41] Building CXX object tests/CMakeFiles/test_preset_engine_boundary.dir/unit/test_preset_engine_boundary.cpp.o
+[22/41] Building CXX object tests/CMakeFiles/test_fft_kiss_fixed.dir/unit/test_fft_patch.cpp.o
+[23/41] Linking CXX executable tests/test_fft_kiss_fixed
+[24/41] Building CXX object tests/CMakeFiles/test_no_shim_leak.dir/build/no_shim_leak.cpp.o
+[25/41] Building CXX object tests/CMakeFiles/test_core_no_shim_leak.dir/build/no_shim_leak.cpp.o
+[26/41] Building CXX object tests/CMakeFiles/test_fft_kiss_upstream.dir/unit/test_fft_patch.cpp.o
+[27/41] Building CXX object tests/CMakeFiles/test_shim.dir/unit/test_shim.cpp.o
+[28/41] Linking CXX executable tests/test_fft_kiss_upstream
+[29/41] Building CXX object tests/CMakeFiles/test_engine_link_smoke.dir/unit/test_engine_link_smoke.cpp.o
+[30/41] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/common.cpp.o
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:19:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/line_generator.cpp:17:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/line_generator.h:21:
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:5255:41: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 5255 |                     val = (mant == 0) ? std::numeric_limits<double>::infinity()
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:19:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/line_generator.cpp:18:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:403:14: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+  403 |         if (!std::isfinite(val))
+      |              ^~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:20:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/distortion.h:29:64: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   29 |       static constexpr mono_float kMinDistortionMult = 32.0f / INT_MAX;
+      |                                                              ~ ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:25:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/fourier_transform.h:123:
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:35:
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/file_source.cpp:229:46: warning: implicit conversion from 'int' to 'mono_float' (aka 'float') changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  229 |   random_seed_ = random_generator_.next() * (INT_MAX / vital::kPi);
+      |                                              ^~~~~~~ ~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:46:
+/home/user/dub-compat-poc/third_party/vital/src/common/wavetable/pitch_detector.cpp:78:22: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   78 |   float best_error = INT_MAX;
+      |         ~~~~~~~~~~   ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:19:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/line_generator.cpp:17:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/line_generator.h:21:
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:8713:17: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 8713 |         if (not std::isfinite(x))
+      |                 ^~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:8481:17: note: in instantiation of member function 'nlohmann::detail::serializer<nlohmann::basic_json<>>::dump_float' requested here
+ 8481 |                 dump_float(val.m_value.number_float);
+      |                 ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:11565:15: note: in instantiation of member function 'nlohmann::detail::serializer<nlohmann::basic_json<>>::dump' requested here
+ 11565 |             s.dump(*this, true, ensure_ascii, static_cast<unsigned int>(indent));
+       |               ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:17216:20: note: in instantiation of member function 'nlohmann::basic_json<>::dump' requested here
+ 17216 |         return h(j.dump());
+       |                    ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:3496:39: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 3496 |                 if (JSON_UNLIKELY(not std::isfinite(result.m_value.number_float)))
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:180:53: note: expanded from macro 'JSON_UNLIKELY'
+  180 |     #define JSON_UNLIKELY(x)    __builtin_expect(!!(x), 0)
+      |                                                     ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:3205:9: note: in instantiation of member function 'nlohmann::detail::parser<nlohmann::basic_json<>>::parse_internal' requested here
+ 3205 |         parse_internal(true, result);
+      |         ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:15692:74: note: in instantiation of member function 'nlohmann::detail::parser<nlohmann::basic_json<>>::parse' requested here
+ 15692 |         parser(detail::input_adapter(first, last), cb, allow_exceptions).parse(true, result);
+       |                                                                          ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:17254:28: note: in instantiation of function template specialization 'nlohmann::basic_json<>::parse<const char *, 0>' requested here
+ 17254 |     return nlohmann::json::parse(s, s + n);
+       |                            ^
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/synth_parameters.cpp:25:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/fourier_transform.h:123:
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:121:26: note: in instantiation of member function 'vital::kissfft<float>::kf_bfly_generic' requested here
+  121 |                 default: kf_bfly_generic(fft_out,fstride,m,p); break;
+      |                          ^
+/home/user/dub-compat-poc/third_party/vital/src/common/fourier_transform.h:154:18: note: in instantiation of member function 'vital::kissfft<float>::transform' requested here
+  154 |         forward_.transform(input_.get(), buffer_.get());
+      |                  ^
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+9 warnings generated.
+[31/41] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/synthesis.cpp.o
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:17:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/fir_halfband_decimator.cpp:17:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/filters/fir_halfband_decimator.h:19:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/processor.h:20:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/framework/poly_utils.h:403:14: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+  403 |         if (!std::isfinite(val))
+      |              ^~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:34:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:17:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/fourier_transform.h:123:
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:34:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:115:73: warning: implicit conversion from 'int' to 'mono_float' (aka 'float') changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  115 |       poly_float clamped_phase = utils::clamp(distorted_phase, INT_MIN, INT_MAX);
+      |                                  ~~~~~                                  ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:34:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:598:112: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  598 |           uint32_t random_phase_left = randomPhaseToUnsigned(random_generator_.next() * random_amount[2 * v] * INT_MAX);
+      |                                                                                                              ~ ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:34:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:599:117: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  599 |           uint32_t random_phase_right = randomPhaseToUnsigned(random_generator_.next() * random_amount[2 * v + 1] * INT_MAX);
+      |                                                                                                                   ~ ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:34:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:1078:85: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+ 1078 |             poly_float distortion = utils::max(poly_float(1.0f) - values[i], 1.0f / UINT_MAX);
+      |                                                                                   ~ ^~~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:34:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:1083:83: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+ 1083 |           poly_float distortion = utils::max(poly_float(1.0f) - values[0], 1.0f / UINT_MAX);
+      |                                                                                 ~ ^~~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:35:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/sample_source.cpp:17:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/sample_source.h:20:
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:5255:41: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 5255 |                     val = (mant == 0) ? std::numeric_limits<double>::infinity()
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:65:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/modules/distortion_module.cpp:19:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/distortion.h:29:64: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   29 |       static constexpr mono_float kMinDistortionMult = 32.0f / INT_MAX;
+      |                                                              ~ ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:76:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/phaser.cpp:55:59: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+   55 |     poly_int tick_delta_phase = utils::toInt(tick_delta * UINT_MAX);
+      |                                                         ~ ^~~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:76:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/phaser.cpp:59:57: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   59 |     poly_int phase_offset = utils::toInt(phase_spread * INT_MAX);
+      |                                                       ~ ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:76:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/phaser.cpp:63:63: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   63 |     poly_int delta_phase_offset = utils::toInt(delta_spread * INT_MAX);
+      |                                                             ~ ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:76:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/phaser.cpp:77:70: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   77 |       poly_float modulation = utils::toFloat(folded_phase) * (2.0f / INT_MAX) - 1.0f;
+      |                                                                    ~ ^~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:76:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/phaser.cpp:83:57: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+   83 |     phase_ += utils::toInt((tick_delta * num_samples) * UINT_MAX);
+      |                                                       ~ ^~~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:76:
+/home/user/dub-compat-poc/third_party/vital/src/synthesis/effects/phaser.cpp:101:45: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+  101 |     phase_ = utils::toInt((offset - 0.5f) * UINT_MAX) + INT_MAX / 2;
+      |                                           ~ ^~~~~~~~
+/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:34:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:17:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/common/fourier_transform.h:123:
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:121:26: note: in instantiation of member function 'vital::kissfft<float>::kf_bfly_generic' requested here
+  121 |                 default: kf_bfly_generic(fft_out,fstride,m,p); break;
+      |                          ^
+/home/user/dub-compat-poc/third_party/vital/src/common/fourier_transform.h:154:18: note: in instantiation of member function 'vital::kissfft<float>::transform' requested here
+  154 |         forward_.transform(input_.get(), buffer_.get());
+      |                  ^
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/home/user/dub-compat-poc/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+In file included from /home/user/dub-compat-poc/third_party/vital/src/unity_build/synthesis.cpp:35:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/sample_source.cpp:17:
+In file included from /home/user/dub-compat-poc/third_party/vital/src/synthesis/producers/sample_source.h:20:
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:8713:17: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 8713 |         if (not std::isfinite(x))
+      |                 ^~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:8481:17: note: in instantiation of member function 'nlohmann::detail::serializer<nlohmann::basic_json<>>::dump_float' requested here
+ 8481 |                 dump_float(val.m_value.number_float);
+      |                 ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:11565:15: note: in instantiation of member function 'nlohmann::detail::serializer<nlohmann::basic_json<>>::dump' requested here
+ 11565 |             s.dump(*this, true, ensure_ascii, static_cast<unsigned int>(indent));
+       |               ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:17216:20: note: in instantiation of member function 'nlohmann::basic_json<>::dump' requested here
+ 17216 |         return h(j.dump());
+       |                    ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:3496:39: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 3496 |                 if (JSON_UNLIKELY(not std::isfinite(result.m_value.number_float)))
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:180:53: note: expanded from macro 'JSON_UNLIKELY'
+  180 |     #define JSON_UNLIKELY(x)    __builtin_expect(!!(x), 0)
+      |                                                     ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:3205:9: note: in instantiation of member function 'nlohmann::detail::parser<nlohmann::basic_json<>>::parse_internal' requested here
+ 3205 |         parse_internal(true, result);
+      |         ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:15692:74: note: in instantiation of member function 'nlohmann::detail::parser<nlohmann::basic_json<>>::parse' requested here
+ 15692 |         parser(detail::input_adapter(first, last), cb, allow_exceptions).parse(true, result);
+       |                                                                          ^
+/home/user/dub-compat-poc/third_party/vital/third_party/json/json.h:17254:28: note: in instantiation of function template specialization 'nlohmann::basic_json<>::parse<const char *, 0>' requested here
+ 17254 |     return nlohmann::json::parse(s, s + n);
+       |                            ^
+18 warnings generated.
+[32/41] Linking CXX static library libvcompat_upstream.a
+[33/41] Linking CXX static library src/core/libvcompat_core.a
+[34/41] Linking CXX executable tests/test_no_shim_leak
+[35/41] Linking CXX executable tests/test_shim
+[36/41] Linking CXX executable tests/test_engine_link_smoke
+[37/41] Linking CXX executable tests/test_preset_primitives
+[38/41] Linking CXX executable tests/test_preset_engine_boundary
+[39/41] Linking CXX executable vcompat-preset
+[40/41] Linking CXX executable tests/test_preset_api
+[41/41] Linking CXX executable tests/test_core_no_shim_leak
+Internal ctest changing into directory: /home/user/dub-compat-poc/build-clang
+Test project /home/user/dub-compat-poc/build-clang
+      Start  1: preset_validate
+      Start  2: preset_tier
+      Start  3: preset_linked
+      Start  4: preset_render
+ 1/22 Test  #3: preset_linked ....................   Passed    0.60 sec
+      Start  5: preset_load
+ 2/22 Test  #2: preset_tier ......................   Passed    2.81 sec
+      Start  6: preset_upgrade
+ 3/22 Test  #1: preset_validate ..................   Passed    3.27 sec
+      Start  7: fixture_reproducibility
+ 4/22 Test  #6: preset_upgrade ...................   Passed    0.47 sec
+      Start  8: preset_api
+ 5/22 Test  #8: preset_api .......................   Passed    0.36 sec
+      Start  9: preset_primitives
+ 6/22 Test  #9: preset_primitives ................   Passed    0.02 sec
+      Start 10: preset_engine_boundary
+ 7/22 Test #10: preset_engine_boundary ...........   Passed    0.00 sec
+      Start 11: preset_boundaries
+ 8/22 Test  #7: fixture_reproducibility ..........   Passed    0.41 sec
+      Start 12: shim_unit
+ 9/22 Test #12: shim_unit ........................   Passed    0.01 sec
+      Start 13: shim_no_file_access
+10/22 Test #13: shim_no_file_access ..............   Passed    0.02 sec
+      Start 14: fft_patch_kiss_fixed
+11/22 Test  #4: preset_render ....................   Passed    6.23 sec
+      Start 15: fft_patch_kiss_upstream
+12/22 Test #11: preset_boundaries ................   Passed    3.36 sec
+      Start 16: engine_link_smoke
+13/22 Test #16: engine_link_smoke ................   Passed    0.15 sec
+      Start 17: core_no_shim_leak
+14/22 Test #17: core_no_shim_leak ................   Passed    0.01 sec
+      Start 18: no_shim_leak
+15/22 Test #18: no_shim_leak .....................   Passed    0.00 sec
+      Start 19: verify_upstream
+16/22 Test #19: verify_upstream ..................   Passed    0.12 sec
+      Start 20: verify_upstream_negative
+17/22 Test #20: verify_upstream_negative .........   Passed    0.54 sec
+      Start 21: symbol_scan
+18/22 Test #21: symbol_scan ......................   Passed    0.22 sec
+      Start 22: build_isolation
+19/22 Test #22: build_isolation ..................   Passed    0.19 sec
+20/22 Test  #5: preset_load ......................   Passed   16.59 sec
+21/22 Test #14: fft_patch_kiss_fixed .............   Passed   33.86 sec
+22/22 Test #15: fft_patch_kiss_upstream ..........   Passed   33.75 sec
+
+100% tests passed, 0 tests failed out of 22
+
+Label Time Summary:
+build     =   1.22 sec*proc (6 tests)
+preset    =  33.75 sec*proc (8 tests)
+unit      =  67.63 sec*proc (4 tests)
+
+Total Test time (real) =  39.99 sec
+clang exit 0

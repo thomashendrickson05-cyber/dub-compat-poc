@@ -1,0 +1,175 @@
+{
+ "category": "valid",
+ "dsp": {},
+ "entry": {
+  "file": "normalize.vital",
+  "tier": 1
+ },
+ "fft_backend_chord": {
+  "bit_identical": false,
+  "residual_peak_dbfs": -134.95197282431772,
+  "residual_rms_dbfs": -175.68921675610696,
+  "spectral_convergence": 1.1423190828051987e-07
+ },
+ "inspect": {
+  "issues": [
+   "control.clamped",
+   "control.indexed_snapped",
+   "control.clamped"
+  ],
+  "ok": true,
+  "source_version": "1.0.6",
+  "tier": 1
+ },
+ "load_vs_refa": {
+  "count": 4,
+  "differences": [
+   "/controls/osc_1_level: 0.0 vs -1.0",
+   "/controls/osc_1_unison_voices: 2.0 vs 2.299999952316284",
+   "/controls/oversampling: 3.0 vs 30.0",
+   "/oversampling: 8 vs 1073741824"
+  ],
+  "status": "different"
+ },
+ "load_vs_refa_default_fft": {
+  "count": 4,
+  "differing_paths": [
+   "",
+   "/controls"
+  ],
+  "status": "different"
+ },
+ "name": "normalize",
+ "refa": {
+  "chord_det2": {
+   "not_compared": "ours exit 0, REF-A exit -11",
+   "pass": false
+  },
+  "chord_fresh": {
+   "not_compared": "ours exit 0, REF-A exit -11",
+   "pass": false
+  },
+  "midi_det": {
+   "not_compared": "ours exit 0, REF-A exit -11",
+   "pass": false
+  },
+  "note_fresh": {
+   "not_compared": "ours exit 0, REF-A exit -11",
+   "pass": false
+  }
+ },
+ "refb": {
+  "chord": {
+   "not_compared": "ours exit 0, REF-B exit -11",
+   "pass": false
+  },
+  "note": {
+   "not_compared": "ours exit 0, REF-B exit -11",
+   "pass": false
+  }
+ },
+ "renders": {
+  "default_chord_det2": {
+   "build_seconds": 0.432315243,
+   "exit": 0,
+   "render": {
+    "finite": true,
+    "frames": 240000,
+    "peak_dbfs": -6.8170565975028214,
+    "realtime_factor": 19.817377947504017,
+    "seconds": 5
+   },
+   "seconds": 0.727
+  },
+  "default_note_det2": {
+   "build_seconds": 0.26582736700000004,
+   "exit": 0,
+   "render": {
+    "finite": true,
+    "frames": 240000,
+    "peak_dbfs": -10.781360505863201,
+    "realtime_factor": 17.957286346173376,
+    "seconds": 5
+   },
+   "seconds": 0.619
+  },
+  "kissup_chord_det2": {
+   "build_seconds": 0.44109912300000004,
+   "exit": 0,
+   "render": {
+    "finite": true,
+    "frames": 240000,
+    "peak_dbfs": -6.817055462629956,
+    "realtime_factor": 12.975792600079874,
+    "seconds": 5
+   },
+   "seconds": 0.893
+  },
+  "kissup_chord_fresh": {
+   "build_seconds": 0.272995727,
+   "exit": 0,
+   "render": {
+    "finite": true,
+    "frames": 240000,
+    "peak_dbfs": -7.37327614079069,
+    "realtime_factor": 12.29583053132873,
+    "seconds": 5
+   },
+   "seconds": 0.717
+  },
+  "kissup_midi_det": {
+   "build_seconds": 0.40008772600000003,
+   "exit": 0,
+   "render": {
+    "finite": true,
+    "frames": 173000,
+    "peak_dbfs": -8.051565480353647,
+    "realtime_factor": 8.430664724054383,
+    "seconds": 3.6041666666666665
+   },
+   "seconds": 0.875
+  },
+  "kissup_note_fresh": {
+   "build_seconds": 0.259164189,
+   "exit": 0,
+   "render": {
+    "finite": true,
+    "frames": 240000,
+    "peak_dbfs": -11.515953337575445,
+    "realtime_factor": 30.243867249916015,
+    "seconds": 5
+   },
+   "seconds": 0.459
+  },
+  "refa_chord_det2": {
+   "exit": -11,
+   "output": "",
+   "seconds": 0.404
+  },
+  "refa_chord_fresh": {
+   "exit": -11,
+   "output": "",
+   "seconds": 0.169
+  },
+  "refa_midi_det": {
+   "exit": -11,
+   "output": "",
+   "seconds": 0.195
+  },
+  "refa_note_fresh": {
+   "exit": -11,
+   "output": "",
+   "seconds": 0.179
+  },
+  "refb_chord": {
+   "exit": -11,
+   "output": "Loaded \"normalize\" in 8 ms\n  Made with Vital 1.0.6, so it may not sound the same here.\n  Oversampling uses an option this engine doesn't have, so it was set to 2x.\n",
+   "seconds": 0.177
+  },
+  "refb_note": {
+   "exit": -11,
+   "output": "Loaded \"normalize\" in 8 ms\n  Made with Vital 1.0.6, so it may not sound the same here.\n  Oversampling uses an option this engine doesn't have, so it was set to 2x.\n",
+   "seconds": 0.218
+  }
+ }
+}

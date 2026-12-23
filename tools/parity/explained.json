@@ -1,0 +1,20 @@
+{
+ "_about": "Failed parity checks with a recorded explanation (docs/UB_REPORT.md findings F34-F39, docs/PARITY_REPORT.md). An entry never turns a failure into a pass: make_report.py still reports it as FAILED (explained). Fresh-process REF-A rows of seed-sensitive fixtures are explained by rule F34 in make_report.py, not listed here. make_report.py --gate fails on any failure not covered and on any entry here whose check did not fail.",
+ "normalize": {
+  "load_vs_refa": {"finding": "F35", "reason": "deliberately out-of-range fixture: our loader clamps osc_1_level -1 to 0 and oversampling 30 to 3 and snaps osc_1_unison_voices 2.3 to 2 (import issues control.clamped, control.indexed_snapped); upstream passes the raw values to the engine (REF-A dump: oversampling factor 2^30). The dumps differ in exactly these three controls and the derived oversampling factor"},
+  "refa.chord_det2": {"finding": "F35", "reason": "REF-A (upstream 1.0.6) crashes on this preset (SIGSEGV, exit -11) after loading oversampling 30; no reference output exists. Our engine renders finite audio from the clamped values"},
+  "refa.chord_fresh": {"finding": "F35", "reason": "REF-A crashes (SIGSEGV, exit -11); no reference output exists"},
+  "refa.note_fresh": {"finding": "F35", "reason": "REF-A crashes (SIGSEGV, exit -11); no reference output exists"},
+  "refa.midi_det": {"finding": "F35", "reason": "REF-A crashes (SIGSEGV, exit -11); no reference output exists"},
+  "refb.chord": {"finding": "F35", "reason": "REF-B crashes as well (SIGSEGV, exit -11, after warning that oversampling was set to 2x); no reference output exists"},
+  "refb.note": {"finding": "F35", "reason": "REF-B crashes (SIGSEGV, exit -11); no reference output exists"}
+ },
+ "filter_m5_s2": {
+  "refb.chord": {"finding": "F36", "reason": "the Formant filter's vocal-tract style is an empty stub in the public 1.0.6 source and outputs silence: our engine and REF-A both output silence, bit-identically, and our loader warns feature.formant_vocal_tract_stub. REF-B substitutes the AOIE style (sloppy_engine.cpp, 'vocal tract ... empty stub'); its output is sample-identical to its own filter_m5_s0 (AOIE) render"},
+  "refb.note": {"finding": "F36", "reason": "as refb.chord: REF-B replaces the stubbed vocal-tract style with AOIE; our engine and REF-A output silence"},
+  "dsp.filter_model": {"finding": "F36", "reason": "the vocal-tract style outputs silence in upstream 1.0.6 (bit-identical to REF-A); unsupported feature, reported at import"}
+ },
+ "filter_sweep_m5": {
+  "dsp.filter_sweep": {"finding": "F37", "reason": "the Formant model does not use the cutoff control: FormantFilter::setupFilter takes each formant's cutoff from its formant table (x/y, blend, transpose) and never reads filter_state.midi_cutoff, so a cutoff LFO cannot move the spectrum (centroid max/min 1.0003). REF-A null bit-identical and REF-B within every threshold: upstream behaviour"}
+ }
+}

@@ -1,0 +1,5 @@
+$ test_engine_host timing /home/user/dub-compat-poc/tests/fixtures
+counting allocator: none
+timing: note-on onset delay 0 frame(s), identical for all 6 layouts x 8 positions
+EngineHost timing: 193 checks, 0 failures
+exit 0

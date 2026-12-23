@@ -1,0 +1,181 @@
+UpdateCTestConfiguration  from :/home/user/dub-compat-poc/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/user/dub-compat-poc/build/DartConfiguration.tcl
+Test project /home/user/dub-compat-poc/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 23
+      Start 23: host_midi_mock
+
+23: Test command: /home/user/dub-compat-poc/build/tests/test_midi_adapter
+23: Working Directory: /home/user/dub-compat-poc/build/tests
+23: Test timeout computed to be: 10000000
+23: T-MIDI mock (adapter + chunk scheduler): 118 checks, 0 failures
+ 1/12 Test #23: host_midi_mock ...................   Passed    0.00 sec
+test 24
+      Start 24: host_lifecycle
+
+24: Test command: /home/user/dub-compat-poc/build/tests/test_engine_host "lifecycle" "/home/user/dub-compat-poc/tests/fixtures"
+24: Working Directory: /home/user/dub-compat-poc/build/tests
+24: Test timeout computed to be: 900
+24: counting allocator: malloc
+24: EngineHost lifecycle: 272 checks, 0 failures
+ 2/12 Test #24: host_lifecycle ...................   Passed    0.60 sec
+test 25
+      Start 25: host_timing
+
+25: Test command: /home/user/dub-compat-poc/build/tests/test_engine_host "timing" "/home/user/dub-compat-poc/tests/fixtures"
+25: Working Directory: /home/user/dub-compat-poc/build/tests
+25: Test timeout computed to be: 900
+25: counting allocator: malloc
+25: timing: note-on onset delay 0 frame(s), identical for all 6 layouts x 8 positions
+25: EngineHost timing: 193 checks, 0 failures
+ 3/12 Test #25: host_timing ......................   Passed    5.71 sec
+test 26
+      Start 26: host_crossfade
+
+26: Test command: /home/user/dub-compat-poc/build/tests/test_engine_host "crossfade" "/home/user/dub-compat-poc/tests/fixtures"
+26: Working Directory: /home/user/dub-compat-poc/build/tests
+26: Test timeout computed to be: 900
+26: counting allocator: malloc
+26: EngineHost crossfade: 976 checks, 0 failures
+ 4/12 Test #26: host_crossfade ...................   Passed    0.62 sec
+test 27
+      Start 27: host_retire
+
+27: Test command: /home/user/dub-compat-poc/build/tests/test_engine_host "retire" "/home/user/dub-compat-poc/tests/fixtures"
+27: Working Directory: /home/user/dub-compat-poc/build/tests
+27: Test timeout computed to be: 900
+27: counting allocator: malloc
+27: retire: swaps=5 crossfades=4 retirePushes=4 deferredByEpoch=0 warmupAllocations=0
+27: EngineHost retire: 41 checks, 0 failures
+ 5/12 Test #27: host_retire ......................   Passed    1.22 sec
+test 28
+      Start 28: host_saturation
+
+28: Test command: /home/user/dub-compat-poc/build/tests/test_engine_host "saturation" "/home/user/dub-compat-poc/tests/fixtures"
+28: Working Directory: /home/user/dub-compat-poc/build/tests
+28: Test timeout computed to be: 900
+28: counting allocator: malloc
+28: saturation: swaps=4 retirePushes=3 fullBlocks=24 deferredSwaps=10 superseded=0
+28: EngineHost saturation: 17 checks, 0 failures
+ 6/12 Test #28: host_saturation ..................   Passed    0.76 sec
+test 29
+      Start 29: host_alloc
+
+29: Test command: /home/user/dub-compat-poc/build/tests/test_engine_host "alloc" "/home/user/dub-compat-poc/tests/fixtures"
+29: Working Directory: /home/user/dub-compat-poc/build/tests
+29: Test timeout computed to be: 900
+29: counting allocator: malloc
+29: alloc init.vital                   warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc osc_basic.vital              warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc osc_three_unison.vital       warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc wavetable_custom.vital       warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc wavetable_filesource.vital   warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc sample_osc.vital             warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc filters_each.vital           warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc filter_model_0.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc filter_model_1.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc filter_model_2.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc filter_model_3.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc filter_model_4.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc filter_model_5.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc filter_model_6.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc mod_matrix.vital             warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc fx_chain.vital               warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc oversampling_4x.vital        warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc random_phase.vital           warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc version_0_x.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc version_1_5.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc version_1_6.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc tier_3.vital                 warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc normalize.vital              warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc wavetable_modifiers.vital    warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+29: alloc: counting mode malloc; fixtures with measured allocations: 0
+29: EngineHost alloc: 120 checks, 0 failures
+ 7/12 Test #29: host_alloc .......................   Passed   34.56 sec
+test 30
+      Start 30: host_rapid_100
+
+30: Test command: /home/user/dub-compat-poc/build/tests/test_engine_host "rapid" "/home/user/dub-compat-poc/tests/fixtures" "100"
+30: Working Directory: /home/user/dub-compat-poc/build/tests
+30: Test timeout computed to be: 900
+30: counting allocator: malloc
+30: rapid: 100 requests (coalesce=0) in 11.92 s: built=100 skipped=0 other=0 swaps=101 superseded=0 crossfades=100 blocks=47734 nonfinite=0 allocs=0 frees=0 (malloc)
+30: EngineHost rapid: 15 checks, 0 failures
+ 8/12 Test #30: host_rapid_100 ...................   Passed   12.30 sec
+test 31
+      Start 31: render_formats
+
+31: Test command: /home/user/dub-compat-poc/build/tests/test_render_formats
+31: Working Directory: /home/user/dub-compat-poc/build/tests
+31: Test timeout computed to be: 10000000
+31: renderer formats (WAV, MIDI file, analysis): 109 checks, 0 failures
+ 9/12 Test #31: render_formats ...................   Passed    0.00 sec
+test 32
+      Start 32: render_fixtures
+
+32: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/render/render_tests.py" "fixtures" "/home/user/dub-compat-poc/build/compat-render" "/home/user/dub-compat-poc/build/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/build/tests/render_fixtures"
+32: Working Directory: /home/user/dub-compat-poc/build/tests
+32: Test timeout computed to be: 900
+32: render init.vital                   frames=72000 peak=0.9780 rms=0.2366 realtime=x41.6 process_allocs=0
+32: render osc_basic.vital              frames=72000 peak=0.9751 rms=0.2339 realtime=x42.2 process_allocs=0
+32: render osc_three_unison.vital       frames=72000 peak=2.1000 rms=0.7007 realtime=x17.2 process_allocs=0
+32: render wavetable_custom.vital       frames=72000 peak=0.5923 rms=0.1879 realtime=x38.1 process_allocs=0
+32: render wavetable_filesource.vital   frames=72000 peak=0.9543 rms=0.2512 realtime=x37.2 process_allocs=0
+32: render sample_osc.vital             frames=72000 peak=1.7102 rms=0.4689 realtime=x90.7 process_allocs=0
+32: render filters_each.vital           frames=72000 peak=0.5744 rms=0.1363 realtime=x21.5 process_allocs=0
+32: render filter_model_0.vital         frames=72000 peak=0.5539 rms=0.1380 realtime=x26.9 process_allocs=0
+32: render filter_model_1.vital         frames=72000 peak=0.6804 rms=0.1704 realtime=x25.8 process_allocs=0
+32: render filter_model_2.vital         frames=72000 peak=0.8507 rms=0.2158 realtime=x27.7 process_allocs=0
+32: render filter_model_3.vital         frames=72000 peak=1.1202 rms=0.2628 realtime=x35.9 process_allocs=0
+32: render filter_model_4.vital         frames=72000 peak=0.1856 rms=0.0557 realtime=x29.0 process_allocs=0
+32: render filter_model_5.vital         frames=72000 peak=1.2389 rms=0.3380 realtime=x18.6 process_allocs=0
+32: render filter_model_6.vital         frames=72000 peak=0.8932 rms=0.2299 realtime=x34.5 process_allocs=0
+32: render mod_matrix.vital             frames=72000 peak=2.1000 rms=0.4054 realtime=x33.6 process_allocs=0
+32: render fx_chain.vital               frames=72000 peak=0.2037 rms=0.0368 realtime=x10.6 process_allocs=0
+32: render oversampling_4x.vital        frames=72000 peak=0.9476 rms=0.2366 realtime=x29.9 process_allocs=0
+32: render random_phase.vital           frames=72000 peak=1.1366 rms=0.2379 realtime=x34.7 process_allocs=0
+32: render version_0_x.vital            frames=72000 peak=1.0319 rms=0.2356 realtime=x39.2 process_allocs=0
+32: render version_1_5.vital            frames=72000 peak=0.9780 rms=0.2366 realtime=x44.3 process_allocs=0
+32: render version_1_6.vital            frames=72000 peak=0.9780 rms=0.2366 realtime=x45.4 process_allocs=0
+32: render tier_3.vital                 frames=72000 peak=0.9780 rms=0.2366 realtime=x44.7 process_allocs=0
+32: render normalize.vital              frames=72000 peak=0.3791 rms=0.0173 realtime=x14.8 process_allocs=0
+32: render wavetable_modifiers.vital    frames=72000 peak=1.0646 rms=0.2894 realtime=x40.9 process_allocs=0
+32: pitch: MIDI 69 at 48000 Hz -> 440.01 Hz
+32: pitch: MIDI 69 at 44100 Hz -> 440.12 Hz
+32: render_tests fixtures: 0 failure(s)
+10/12 Test #32: render_fixtures ..................   Passed   10.59 sec
+test 33
+      Start 33: render_cli
+
+33: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/render/render_tests.py" "cli" "/home/user/dub-compat-poc/build/compat-render" "/home/user/dub-compat-poc/build/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/build/tests/render_cli"
+33: Working Directory: /home/user/dub-compat-poc/build/tests
+33: Test timeout computed to be: 900
+33: render_tests cli: 0 failure(s)
+11/12 Test #33: render_cli .......................   Passed    2.80 sec
+test 34
+      Start 34: render_midi
+
+34: Test command: /usr/local/bin/python3 "-I" "/home/user/dub-compat-poc/tests/render/render_tests.py" "midi" "/home/user/dub-compat-poc/build/compat-render" "/home/user/dub-compat-poc/build/vcompat-preset" "/home/user/dub-compat-poc/tests/fixtures" "/home/user/dub-compat-poc/build/tests/render_midi"
+34: Working Directory: /home/user/dub-compat-poc/build/tests
+34: Test timeout computed to be: 900
+34: T-MIDI real engine, block 300: frames=125000 peak=1.0078 adapter={'note_on': 7, 'note_off': 2, 'poly_aftertouch': 1, 'channel_pressure': 2, 'pitch_bend': 3, 'mod_wheel': 1, 'slide': 2, 'sustain': 2, 'sostenuto': 2, 'all_notes_off': 2, 'all_sounds_off': 1, 'ignored_program_change': 1, 'ignored_bank_or_folder_select': 2, 'ignored_soft_pedal': 1, 'unsupported_controller': 1, 'unsupported_system': 0, 'malformed': 0}
+34: T-MIDI real engine, block 128: frames=125000 peak=1.0078 adapter={'note_on': 7, 'note_off': 2, 'poly_aftertouch': 1, 'channel_pressure': 2, 'pitch_bend': 3, 'mod_wheel': 1, 'slide': 2, 'sustain': 2, 'sostenuto': 2, 'all_notes_off': 2, 'all_sounds_off': 1, 'ignored_program_change': 1, 'ignored_bank_or_folder_select': 2, 'ignored_soft_pedal': 1, 'unsupported_controller': 1, 'unsupported_system': 0, 'malformed': 0}
+34: T-MIDI real engine, block 1: frames=125000 peak=1.0078 adapter={'note_on': 7, 'note_off': 2, 'poly_aftertouch': 1, 'channel_pressure': 2, 'pitch_bend': 3, 'mod_wheel': 1, 'slide': 2, 'sustain': 2, 'sostenuto': 2, 'all_notes_off': 2, 'all_sounds_off': 1, 'ignored_program_change': 1, 'ignored_bank_or_folder_select': 2, 'ignored_soft_pedal': 1, 'unsupported_controller': 1, 'unsupported_system': 0, 'malformed': 0}
+34: REF-A null comparison: not part of this test; it is the opt-in refa_null_midi test, which needs the external test-only reference build (reference/README.md)
+34: render_tests midi: 0 failure(s)
+12/12 Test #34: render_midi ......................   Passed    1.72 sec
+
+100% tests passed, 0 tests failed out of 12
+
+Label Time Summary:
+integration    =  58.59 sec*proc (9 tests)
+p4             =  70.90 sec*proc (12 tests)
+stress         =  12.30 sec*proc (1 test)
+unit           =   0.01 sec*proc (2 tests)
+
+Total Test time (real) =  70.91 sec

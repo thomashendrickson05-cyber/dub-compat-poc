@@ -1,0 +1,25 @@
+Dictionary: 863 entries
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 2989963880
+INFO: Loaded 1 modules   (79271 inline 8-bit counters): 79271 [0x563909127040, 0x56390913a5e7), 
+INFO: Loaded 1 PC tables (79271 PCs): 79271 [0x56390913a5e8,0x563909270058), 
+INFO:      819 files found in lfo
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: seed corpus: files: 819 min: 1b max: 1603b total: 58252b rss: 121Mb
+	NEW_FUNC[1/4]: 0x563908a6b030 in std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::_Identity<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::find(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) const /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/stl_tree.h:2544
+	NEW_FUNC[2/4]: 0x563908a6b2b0 in std::_Rb_tree<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>, std::_Identity<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::less<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>>>::_M_lower_bound(std::_Rb_tree_node<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>> const*, std::_Rb_tree_node_base const*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&) const /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/stl_tree.h:1966
+	NEW_FUNC[1/1]: 0x563908aaa130 in std::vector<unsigned char, std::allocator<unsigned char>>::_M_fill_insert(__gnu_cxx::__normal_iterator<unsigned char*, std::vector<unsigned char, std::allocator<unsigned char>>>, unsigned long, unsigned char const&) /usr/bin/../lib/gcc/x86_64-linux-gnu/13/../../../../include/c++/13/bits/vector.tcc:531
+	NEW_FUNC[1/1]: 0x563908a99b90 in vcompat::normalize(vcompat::json::Value&, vcompat::ImportReport&)::$_0::operator()(char const*, double, double) const src/core/normalizer.cpp:14
+	NEW_FUNC[1/1]: 0x563908a9b638 in vcompat::catalog::numOscillators() src/core/engine/catalog.cpp:48
+	NEW_FUNC[1/1]: 0x563908a9b5f8 in vcompat::catalog::maxModulations() src/core/engine/catalog.cpp:46
+Done 10000000 runs in 548 second(s)
+stat::number_of_executed_units: 10000000
+stat::average_exec_per_sec:     18248
+stat::new_units_added:          5961
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              605
+
+real	9m8.442s
+user	9m2.513s
+sys	0m4.909s
+exit=0

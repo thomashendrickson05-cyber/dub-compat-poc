@@ -1,0 +1,16 @@
+# P7 manual checks (2026-12-21T21:06Z)
+
+## 1. crtfastmath detection (set_fast_math) in a test program
+g++: without -ffast-math: 0 matches; linked with -ffast-math: 0000000000001050 t set_fast_math
+clang++: without -ffast-math: 0 matches; linked with -ffast-math: 0000000000001040 t set_fast_math
+
+## 2. main GCC tree compat-render (build/, no JUCE option) vs juce8_coexistence (build-juce8/)
+juce8_coexistence render: 240000 frames, block 128, 8 JUCE MIDI events, load built (tier 1), finite yes, allocations in processBlock after warm-up 0 (malloc), FP nesting ok, offsets clamped 0, skipped long messages 0, dropped 0
+build/compat-render data SHA-256 d5efe976d86bce8f2f68be14deac893c5a76187bd8ace466fce7d015af3c1c71
+build-juce8 juce8_coexistence data SHA-256 d5efe976d86bce8f2f68be14deac893c5a76187bd8ace466fce7d015af3c1c71
+bytes 1920000 / 1920000; bit-identical: True
+
+compile flags of builder.cpp in both trees (identical apart from paths?):
+build      : -DVCOMPAT_FFT_FORCE_KISS=1 -DVCOMPAT_FFT_KISS_FIXED=1 -O3 -DNDEBUG -std=c++17 -fPIC -Wall -Wextra -Werror -ffast-math -fno-math-errno -fvisibility=hidden -fvisibility-inlines-hidden -c
+build-juce8: -DVCOMPAT_FFT_FORCE_KISS=1 -DVCOMPAT_FFT_KISS_FIXED=1 -O3 -DNDEBUG -std=c++17 -fPIC -Wall -Wextra -Werror -ffast-math -fno-math-errno -fvisibility=hidden -fvisibility-inlines-hidden -c
+identical flags: True

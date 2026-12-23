@@ -1,0 +1,45 @@
+dub-compat-poc local patch 0005-unity-common-without-application
+Upstream: src/unity_build/common.cpp (Vital 1.0.6, commit 636ca0e)
+Reason: Upstream compiles src/common as one unity translation unit. Its includes of
+  border_bounds_constrainer.cpp (GUI), midi_manager.cpp (application MIDI; allocates
+  on the audio thread, handoff A4), startup.cpp (config files), synth_gui_interface.cpp
+  (GUI) and synth_base.cpp (application wrapper; expiry, startup checks, A1/A7) are
+  removed. Several upstream headers are not self-contained and relied on the
+  headers midi_manager.cpp pulled in (synth_strings.h needs vital::StereoEncoder),
+  so the three engine headers it included (sound_engine.h, synth_types.h,
+  load_save.h) are included in its place. No upstream header is modified.
+  SUBstation made the same kind of change ("unity common.cpp without application code").
+Test: the build itself (T-BUILD: build_isolation, engine_link_smoke); CMake checks
+  that the unity units include every manifest closure .cpp exactly once.
+--- a/src/unity_build/common.cpp
++++ b/src/unity_build/common.cpp
+@@ -14,19 +14,22 @@
+  * along with vital.  If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
+-#if !HEADLESS
+-#include "border_bounds_constrainer.cpp"
+-#endif
++// dub-compat-poc patch 0005-unity-common-without-application: removed border_bounds_constrainer.cpp (GUI)
+ 
+ #include "line_generator.cpp"
+-#include "midi_manager.cpp"
++// dub-compat-poc patch 0005: removed midi_manager.cpp (application MIDI handling; allocates on the audio thread)
++// The engine headers midi_manager.cpp included are kept, so later files in this unit see
++// the same declarations as upstream (synth_strings.h needs vital::StereoEncoder).
++#include "sound_engine.h"
++#include "synth_types.h"
++#include "load_save.h"
+ #include "tuning.cpp"
+-#include "startup.cpp"
+-#include "synth_gui_interface.cpp"
++// dub-compat-poc patch 0005: removed startup.cpp (config files, install checks)
++// dub-compat-poc patch 0005: removed synth_gui_interface.cpp (GUI)
+ #include "synth_parameters.cpp"
+ #include "load_save.cpp"
+ #include "synth_types.cpp"
+-#include "synth_base.cpp"
++// dub-compat-poc patch 0005: removed synth_base.cpp (application engine wrapper)
+ #include "wavetable_component_factory.cpp"
+ #include "wavetable_keyframe.cpp"
+ #include "file_source.cpp"

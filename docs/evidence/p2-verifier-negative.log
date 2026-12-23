@@ -1,0 +1,7 @@
+ok: 'pristine-edit' detected (FAIL pristine hash mismatch: src/common/tuning.h)
+ok: 'extra-file' detected (FAIL file in working tree not in manifest: src/synthesis/framework/extra.cpp)
+ok: 'excluded-component' detected (FAIL file in working tree not in manifest: src/common/synth_base.cpp)
+ok: 'unpatched-edit' detected (<   constexpr int kMaxBufferSize = 128;)
+ok: 'license-header' detected (FAIL GPL-3.0-or-later grant missing: working/src/common/tuning.cpp)
+ok: 'bad-patch-header' detected (FAIL patches/0001-trim-load-save.patch: header field Reason: missing)
+RESULT: PASS

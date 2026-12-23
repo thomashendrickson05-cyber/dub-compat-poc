@@ -1,0 +1,42 @@
+fuzz_preset, libFuzzer fork mode, 4 workers, ASan+UBSan+coverage (Clang 18), dictionary tests/fuzz/preset.dict,
+seeds: tests/fuzz/corpus/fuzz_preset (34 generated seeds + earlier 90 s run) and tests/fixtures (24 valid, 82 malformed).
+Command: fuzz_preset -fork=4 -dict=tests/fuzz/preset.dict -max_total_time=6900 -timeout=120 -rss_limit_mb=4096 preset tests/fixtures
+First and last 15 status lines, then the end of the log:
+#17: cov: 28790 ft: 28790 corp: 236 exec/s: 4 oom/timeout/crash: 0/0/0 time: 79s job: 3 dft_time: 0
+#34: cov: 28790 ft: 28790 corp: 236 exec/s: 4 oom/timeout/crash: 0/0/0 time: 79s job: 2 dft_time: 0
+#82: cov: 28790 ft: 28790 corp: 236 exec/s: 9 oom/timeout/crash: 0/0/0 time: 80s job: 4 dft_time: 0
+#99: cov: 28790 ft: 28790 corp: 236 exec/s: 3 oom/timeout/crash: 0/0/0 time: 80s job: 1 dft_time: 0
+#160: cov: 28790 ft: 28790 corp: 236 exec/s: 8 oom/timeout/crash: 0/0/0 time: 87s job: 6 dft_time: 0
+#745: cov: 39115 ft: 29810 corp: 241 exec/s: 63 oom/timeout/crash: 0/0/0 time: 89s job: 8 dft_time: 0
+#762: cov: 39743 ft: 30783 corp: 258 exec/s: 1 oom/timeout/crash: 0/0/0 time: 93s job: 7 dft_time: 0
+#843: cov: 39743 ft: 30783 corp: 258 exec/s: 8 oom/timeout/crash: 0/0/0 time: 99s job: 9 dft_time: 0
+#905: cov: 39909 ft: 31018 corp: 261 exec/s: 5 oom/timeout/crash: 0/0/0 time: 101s job: 10 dft_time: 0
+#1793: cov: 40037 ft: 31390 corp: 265 exec/s: 74 oom/timeout/crash: 0/0/0 time: 106s job: 11 dft_time: 0
+#1952: cov: 40418 ft: 31910 corp: 282 exec/s: 12 oom/timeout/crash: 0/0/0 time: 112s job: 12 dft_time: 0
+#3602: cov: 40547 ft: 32134 corp: 290 exec/s: 117 oom/timeout/crash: 0/0/0 time: 117s job: 13 dft_time: 0
+#4117: cov: 41232 ft: 32510 corp: 307 exec/s: 34 oom/timeout/crash: 0/0/0 time: 122s job: 14 dft_time: 0
+#6586: cov: 41374 ft: 32730 corp: 321 exec/s: 154 oom/timeout/crash: 0/0/0 time: 128s job: 15 dft_time: 0
+#6973: cov: 42118 ft: 33223 corp: 345 exec/s: 22 oom/timeout/crash: 0/0/0 time: 136s job: 16 dft_time: 0
+...
+#581348: cov: 45656 ft: 42504 corp: 1598 exec/s: 20 oom/timeout/crash: 0/0/0 time: 6136s job: 211 dft_time: 0
+#585414: cov: 45657 ft: 42513 corp: 1601 exec/s: 19 oom/timeout/crash: 0/0/0 time: 6206s job: 212 dft_time: 0
+#589774: cov: 45657 ft: 42527 corp: 1607 exec/s: 20 oom/timeout/crash: 0/0/0 time: 6251s job: 213 dft_time: 0
+#594654: cov: 45659 ft: 42565 corp: 1610 exec/s: 22 oom/timeout/crash: 0/0/0 time: 6318s job: 214 dft_time: 0
+#598108: cov: 45659 ft: 42575 corp: 1615 exec/s: 15 oom/timeout/crash: 0/0/0 time: 6358s job: 215 dft_time: 0
+#602221: cov: 45659 ft: 42582 corp: 1619 exec/s: 18 oom/timeout/crash: 0/0/0 time: 6434s job: 216 dft_time: 0
+#606058: cov: 45661 ft: 42586 corp: 1623 exec/s: 17 oom/timeout/crash: 0/0/0 time: 6472s job: 217 dft_time: 0
+#611191: cov: 45661 ft: 42605 corp: 1626 exec/s: 23 oom/timeout/crash: 0/0/0 time: 6541s job: 218 dft_time: 0
+#615057: cov: 45662 ft: 42632 corp: 1629 exec/s: 17 oom/timeout/crash: 0/0/0 time: 6583s job: 219 dft_time: 0
+#619593: cov: 45662 ft: 42732 corp: 1633 exec/s: 20 oom/timeout/crash: 0/0/0 time: 6659s job: 220 dft_time: 0
+#623545: cov: 45663 ft: 42747 corp: 1636 exec/s: 17 oom/timeout/crash: 0/0/0 time: 6700s job: 221 dft_time: 0
+#627447: cov: 45665 ft: 42752 corp: 1639 exec/s: 17 oom/timeout/crash: 0/0/0 time: 6768s job: 222 dft_time: 0
+#630981: cov: 45665 ft: 42763 corp: 1644 exec/s: 15 oom/timeout/crash: 0/0/0 time: 6814s job: 223 dft_time: 0
+#639595: cov: 45665 ft: 42808 corp: 1647 exec/s: 38 oom/timeout/crash: 0/0/0 time: 6888s job: 224 dft_time: 0
+#642803: cov: 45716 ft: 42918 corp: 1651 exec/s: 14 oom/timeout/crash: 0/0/0 time: 6933s job: 225 dft_time: 0
+INFO: fuzzed for 6935 seconds, wrapping up soon
+INFO: exiting: 0 time: 6936s
+
+real	115m36.911s
+user	417m12.506s
+sys	38m54.099s
+exit=0

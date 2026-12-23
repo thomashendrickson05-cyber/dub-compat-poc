@@ -1,0 +1,16 @@
+[1/16] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/preset_reader.cpp.o
+[2/16] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/validator.cpp.o
+[3/16] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/catalog.cpp.o
+[4/16] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/upgrade.cpp.o
+[5/16] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o
+[6/16] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/dump.cpp.o
+[7/16] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/render_check.cpp.o
+[8/16] Building CXX object CMakeFiles/vcompat-preset.dir/tools/vcompat-preset/main.cpp.o
+[9/16] Building CXX object tests/CMakeFiles/test_preset_api.dir/unit/test_preset_api.cpp.o
+[10/16] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/default_document.cpp.o
+[11/16] Linking CXX static library src/core/libvcompat_core.a
+[12/16] Linking CXX executable vcompat-preset
+[13/16] Linking CXX executable tests/test_preset_api
+[14/16] Linking CXX executable tests/test_preset_primitives
+[15/16] Linking CXX executable tests/test_preset_engine_boundary
+[16/16] Linking CXX executable tests/test_core_no_shim_leak
