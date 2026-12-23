@@ -21,8 +21,11 @@
   10,000,000; T-DENORM only under the changed rule; G8 and G9 failed (conditionally accepted
   for listening tests only, decision 8); ARM64 goldens unreviewed; no retail Vital 1.5+ claim;
   F32 open for the integrated plug-in (see `AGENTS.md`).
-- DUB MACHINE's one authorized macOS run failed for reasons in DUB MACHINE's code and test
-  script, which were fixed there; no experimental plug-in has been validated on macOS yet.
+- DUB MACHINE's first authorized macOS run failed for reasons in DUB MACHINE's code and test
+  script, which were fixed there. The second (owner-authorized 2026-12-23, DUB MACHINE commit
+  `47e69e7`) passed: the experimental plug-in, using this engine at `7729997`, rendered
+  bit-identically to this repository's `compat-render` on macOS ARM64 and passed `auval`; the
+  plug-in is packaged there for the owner's listening test. The owner's acceptance is pending.
 - **Not approved:** I2 or any later integration milestone, P11 or any later P-milestone, any
   further macOS run in either repository, merging pull request #1.
 

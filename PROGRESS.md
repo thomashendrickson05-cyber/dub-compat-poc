@@ -1,5 +1,28 @@
 # Progress log (newest first)
 
+## 2026-12-23 — I1 second macOS run (in DUB MACHINE): passed
+
+The owner authorized one more manual macOS run for integration milestone I1. It ran in the
+private DUB MACHINE repository (its commit `47e69e7`), on GitHub's virtual Apple M1 (macOS
+15.8.3, Xcode 16.4), with this repository pinned at `7729997`. Results that concern this engine:
+
+- The pinned commit was fetched and verified; `tools/scripts/verify_upstream.sh` passed inside
+  that build.
+- Through the plug-in's processor on macOS ARM64: **56 of 56 renders bit-identical** to this
+  repository's `compat-render` built in the same job (deterministic seeds); 0 audio-thread
+  allocations and frees after warm-up for every valid fixture.
+- F32: the combined-link check passed again (1 shared name, standard library, 0 other; none of
+  the 20 global-namespace upstream classes defined by DUB MACHINE), and the experimental plug-in
+  exports only its two AU entry points, no symbol of this engine. F32 stays open for the
+  integrated plug-in (I5).
+- The only compiler warnings in the job are the 2 known ones in the vendored `json.h` under
+  fast-math (P9).
+
+This compares the engine with itself on one platform; it is not a comparison with Vital on
+ARM64 (no REF-A run there; ARM64 goldens still unreviewed), and nothing is claimed about retail
+Vital 1.5 or later. No code, test, golden, threshold or workflow of this repository changed.
+Not approved: I2 or later, P11 or later, further macOS runs, merging pull request #1.
+
 ## 2026-12-22 — P10 accepted; integration I0 and I1 authorized (in DUB MACHINE)
 
 The owner accepted P10 within its documented scope (final commit

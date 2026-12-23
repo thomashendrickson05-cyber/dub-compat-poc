@@ -7,8 +7,8 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
 ## Owner's standing restrictions
 
 - Do **not** modify the original `dub-machine` repository, except as the owner authorizes for an
-  integration milestone (I1, 2026-12-22: one new branch there and one manual macOS run; see the
-  I0/I1 entry below). Its `main`, its existing branches and its pull requests stay untouched.
+  integration milestone (I1, 2026-12-22: one new branch there and one manual macOS run, plus one
+  more manual macOS run authorized on 2026-12-23; see the I0/I1 entry below). Its `main`, its existing branches and its pull requests stay untouched.
 - Do **not** integrate the compatibility engine into DUB MACHINE beyond what an approved
   integration milestone allows (I1: a **separate** experimental plug-in only; DUB MACHINE's own
   plug-in, engine, parameters and identifiers are not changed).
@@ -50,7 +50,8 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   of the private DUB MACHINE repository and a proposed integration plan delivered to the
   owner privately (never committed here). P0–P9 are preserved milestones. On 2026-12-22 the
   owner **accepted P10 within its documented scope**, approved the integration plan and
-  authorized **integration milestones I0 and I1 only**. I1 lives in the private DUB MACHINE
+  authorized **integration milestones I0 and I1 only** (on 2026-12-23 also one more manual
+  macOS run for I1, done in DUB MACHINE). I1 lives in the private DUB MACHINE
   repository (record there: its `CODEX_HANDOFF.md` and `PROGRESS.md`), pins this repository at
   **`772999756b674457d71c97e22f2e286ca4fb35e5`**, and changes nothing in this repository except
   these records. I2 and later integration milestones, P11 or any later P-milestone, any engine
@@ -68,10 +69,11 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   then linked DUB MACHINE's processor, its JUCE 8.0.6 plug-in layer and DSP library with this
   engine in one executable: DUB MACHINE's render was byte-identical with and without the
   engine, no non-standard symbol was defined by both, and none of the 20 classes was defined
-  by DUB MACHINE. DUB MACHINE's first manual macOS run (ARM64) repeated that combined-link check
-  with the same result; the export audit of the separate experimental plug-in has **not run
-  yet** (that run stopped before it; see DUB MACHINE's `PROGRESS.md`). F32 stays **open for
-  the integrated plug-in** (integration milestone I5), where the check must be repeated.
+  by DUB MACHINE. DUB MACHINE's manual macOS runs (ARM64) repeated that combined-link check with
+  the same result, and the second (2026-12-23, DUB MACHINE commit `47e69e7`) audited the separate
+  experimental plug-in's exports: only its two AU entry points are exported, no symbol of this
+  engine (see DUB MACHINE's `PROGRESS.md`). F32 stays **open for the integrated plug-in**
+  (integration milestone I5), where the check must be repeated.
 - **P10 rule:** DUB MACHINE is private. Never copy its source, documents, parameter lists or
   other details into this public repository; refer to it only by name and commit. Read it
   only when the owner asks, and never commit, branch, open issues or pull requests, or run
