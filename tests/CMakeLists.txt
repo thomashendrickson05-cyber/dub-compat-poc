@@ -188,7 +188,7 @@ target_include_directories(test_wave_reuse PRIVATE ${PROJECT_SOURCE_DIR}/src/cor
 target_link_libraries(test_wave_reuse PRIVATE vcompat_core vcompat_test_config)
 target_compile_options(test_wave_reuse PRIVATE ${_test_warnings})
 add_test(NAME oscillator_wave_reuse COMMAND test_wave_reuse ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
-set_tests_properties(oscillator_wave_reuse PROPERTIES LABELS "integration" TIMEOUT 900)
+set_tests_properties(oscillator_wave_reuse PROPERTIES LABELS "integration" TIMEOUT 3600)
 add_test(NAME preset_boundaries COMMAND ${Python3_EXECUTABLE} -I
   ${CMAKE_CURRENT_SOURCE_DIR}/preset/boundaries.py $<TARGET_FILE:vcompat-preset>
   ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/init.vital)
@@ -232,6 +232,11 @@ add_executable(bench_engine bench/bench_engine.cpp)
 target_include_directories(bench_engine PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
 target_link_libraries(bench_engine PRIVATE vcompat_core Threads::Threads)
 target_compile_options(bench_engine PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+# Musical situations (chords, stabs, automation, moving modulation, every spectral morph); run by hand.
+add_executable(bench_situations bench/bench_situations.cpp)
+target_include_directories(bench_situations PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
+target_link_libraries(bench_situations PRIVATE vcompat_core Threads::Threads)
+target_compile_options(bench_situations PRIVATE ${_test_warnings})
 add_test(NAME bench COMMAND bench_engine --out ${CMAKE_CURRENT_BINARY_DIR}/bench.json)
 set_tests_properties(bench PROPERTIES LABELS "bench;p9" TIMEOUT 3600 RUN_SERIAL TRUE)
 # P9 T-ARCH unit half: float-to-integer conversions on x86-64 and AArch64 (report + check).

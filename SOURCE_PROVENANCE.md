@@ -18,7 +18,7 @@ Where every piece of this repository came from. Hashes are git blob SHA-1s
 | Files | 199, listed with hash and line count in `third_party/vital/MANIFEST.tsv`: 188 engine-closure files (32,526 lines; = handoff Appendix A, 0 mismatches), 2 unity-build files, 7 bundled third-party files, upstream `LICENSE` and `README.md` |
 | Retrieval | `tools/scripts/fetch_upstream.sh` (blobless clone, checkout of the needed paths, copy of manifest files only, blob-hash verification) |
 | Unmodified reference | `third_party/vital/pristine/` (exact bytes; verified by `verify_upstream.sh`) |
-| Local modifications | 6 patches in `third_party/vital/patches/` touching 7 files; see `docs/DESIGN.md` section 5 |
+| Local modifications | 9 patches (6 of them until P3; 0008 and 0009 are candidates) in `third_party/vital/patches/` touching 18 files; see `docs/DESIGN.md` section 5 |
 | Not vendored | GUI, MIDI application code, `synth_base`, `startup`, authentication, networking (Firebase), plug-in wrappers, presets, wavetables, skins, fonts, icons, upstream's bundled JUCE |
 
 Unity-build files (manifest kind `unity`):
@@ -222,3 +222,13 @@ the ARM64 build and never distributed: Ubuntu's `gcc-aarch64-linux-gnu` and
 `g++-aarch64-linux-gnu` 13.3, Clang 18 with the GNU cross sysroot, `qemu-user` 8.2
 (`qemu-aarch64`, `qemu-x86_64`), Clang 19 and LLVM libc++ 18/19 (the libc++ portability
 build), valgrind massif (the memory breakdown).
+
+## 13. Candidate after P10 (2026-12-25)
+
+| File(s) | Origin | Licence |
+|---|---|---|
+| `third_party/vital/patches/0008-copy-unchanged-waves.patch` | project patch to upstream `synth_oscillator.*` and `wavetable.*` | GPL-3.0-or-later (upstream files) |
+| `third_party/vital/patches/0009-prepare-voice-routers.patch` | project patch to upstream `processor_router.*` and `voice_handler.*` | GPL-3.0-or-later (upstream files) |
+| `tests/unit/test_wave_reuse.cpp`, mode `cycles` of `tests/host/test_engine_host.cpp`, `tests/bench/bench_situations.cpp`, `tools/identity/*` | written for this project | AGPL-3.0-only |
+
+No third-party code, preset or sample was added.

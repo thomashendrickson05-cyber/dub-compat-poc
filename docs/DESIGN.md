@@ -123,9 +123,13 @@ Deliberately absent: `jassert` (the closure never uses it), any `juce::` namespa
 | 0004 | `fourier_transform.h` | KISS: `thread_local` FFT singleton; optional vDSP packing contract; `VCOMPAT_FFT_FORCE_KISS` | `fft_patch_kiss_fixed`, `fft_patch_kiss_upstream` | T-FFT (P9, macOS), T-TSAN (P5) |
 | 0005 | `unity_build/common.cpp` | drop GUI/application `.cpp` includes; include the three engine headers they had supplied | build, CMake coverage check | none |
 | 0006 | `synth_oscillator.cpp` | offset optional modulation buffers only when non-null | P3 valid renders / ASan / UBSan | broader P5 audit |
+| 0007 | `decimator.*`, `sound_engine.*` | configure the output decimator before the first block (section 12) | T-ALLOC | none |
+| 0008 | `synth_oscillator.*`, `wavetable.*` | **candidate:** copy a wave that is the same as before instead of calculating it again (section 18) | `oscillator_wave_reuse`, verify build, goldens | T-FUZZ on the final revision; Apple Silicon |
+| 0009 | `processor_router.*`, `voice_handler.*` | **candidate:** bring every voice up to date before the first block (section 18) | `host_cycles`, goldens | T-FUZZ on the final revision; Apple Silicon |
 
 Every patch header carries `Reason:`, `Upstream:` and `Test:` lines; the full rationale
-is there. `diff -rq pristine/src src` shows exactly these 7 files differing.
+is there. `diff -rq pristine/src src` shows exactly the files named here differing (18 with
+the candidate patches 0008 and 0009; `verify_upstream.sh` prints the number).
 
 ### Patch workflow
 
@@ -1049,3 +1053,54 @@ commit, `99056af`, adding `.github/workflows/macos-arm64.yml`; runs are dispatch
 file afterwards, GitHub then saw an add/add conflict and stopped creating pull-request runs;
 `60c36cd` merges `main` into the branch with strategy "ours" (tree unchanged), which ends the
 conflict. `main` was not changed again and the pull request is not merged.
+
+## 18. Candidate after P10: patches 0008 and 0009 (2026-12-25)
+
+Prepared at the owner's request on the branch `candidate/engine-performance-rt-safety`. The
+revision that DUB MACHINE uses stays `7729997` until the owner approves another one. Results:
+`docs/CANDIDATE_0008_0009.md`.
+
+### Patch 0008: copy unchanged waves
+
+An oscillator does not read the wavetable while it plays. For each voice it calculates a
+band-limited wave from the wavetable's spectrum (the spectral morph and one inverse Fourier
+transform) and crossfades from the previous wave to the new one. Upstream does this about every
+7 ms for every sounding wave, whether or not anything has changed.
+
+The patch keeps, for every wave buffer, a record of what the wave in it was calculated from:
+
+| Part of the record | Why |
+|---|---|
+| owner | a cloned oscillator copies the pointers of the original; its record must not match |
+| buffer address | the voice may be playing another voice's buffer, or silence |
+| table address, version, `edits` | `version` changes only when the number of frames changes; `edits` is new and counts changes in place |
+| morph type, frame, highest harmonic, morph amount | the arguments of the morph function. The amount is compared by its bits |
+| four leftover values | most morph functions leave them in the target buffer, and the inverse transform reads the first (the Nyquist bin), or all four with `kiss_upstream` |
+
+If the record of the wave that is playing equals the source of the wave that is due, the wave is
+copied into the other buffer, exactly where the calculation would have put it. The rest of the
+oscillator is unchanged: both buffers, their pointers, the crossfade and the leftover values are as
+upstream. A record is written together with its buffer, so it always describes what is there.
+
+`-DVCOMPAT_VERIFY_WAVE_REUSE=ON` builds an engine that also calculates every copied wave and
+aborts if one sample differs. It is for tests and fuzzing, never for a release.
+
+What it does not help: a wave whose morph amount or highest harmonic changes all the time (an
+LFO on the morph, strong vibrato) is calculated each time, as before. The first wave of a note
+is always calculated. The gain is large where the transform is slow (KISS FFT, Linux) and
+smaller where it is fast (vDSP, Apple).
+
+### Patch 0009: prepare the voices
+
+All 17 groups of voices share one processing order and have their own copies of the processors. A
+group compares a change counter at the start of each block and catches up if it is behind. A
+modulation route changes the order, so after a build every group is behind until it plays for the
+first time, on the audio thread. Catching up allocates only when a processor is missing, and that
+is the case for `Feedback` nodes, which upstream inserts where the routes form a cycle. An LFO on
+the voice's transposition or tuning is one, because LFOs can follow the pitch of the voice.
+
+`prepareLocalProcessors()` runs the same catching up for the router, the routers inside it and
+every group of voices. `buildEngine` calls it at the end. The copies are made from the same
+originals, in the same state: feedback nodes of the original voice are never processed between the
+build and the first note, so an early copy equals a late one. `tests/host` mode `cycles` counts
+allocations from the first block until all voices have played: 85 for each cycle before, 0 now.
