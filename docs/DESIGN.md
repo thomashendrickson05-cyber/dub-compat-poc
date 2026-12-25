@@ -1049,3 +1049,22 @@ commit, `99056af`, adding `.github/workflows/macos-arm64.yml`; runs are dispatch
 file afterwards, GitHub then saw an add/add conflict and stopped creating pull-request runs;
 `60c36cd` merges `main` into the branch with strategy "ours" (tree unchanged), which ends the
 conflict. `main` was not changed again and the pull request is not merged.
+
+### G9 candidate, patch 0008
+
+`MemoryTemplate` keeps the same power-of-two period N, logical mask, interpolation
+limits, cursor and channels. For each channel, a masked read begins at 0 through
+N−1. Both the stereo and four-channel paths load four contiguous floats with an
+unaligned load, so N+2 is the final reachable index. Scalar reads are masked
+individually. Storage now contains N+3 zero-initialized floats. Each push writes
+the primary location and mirrors offsets 0, 1 and 2. Revisit the bound before
+changing the interpolation width or adding any reader.
+
+The old masked clear zeroed the three extension samples unconditionally for
+selected channels even when the prefix was outside the cleared interval. This
+behavior is preserved. Copies still start with zeroed history at the source
+cursor. No voice count, sample-rate policy, processing order, feedback arithmetic,
+serialization, or publication and retirement logic changes. The storage test
+compares a full mirror with the compact implementation through the actual
+interpolator. Its rate sweep exercises synthetic fractional delays, separately
+from the full engine render comparisons.

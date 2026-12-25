@@ -31,18 +31,26 @@ namespace vital {
       static constexpr mono_float kMinPeriod = 2.0f;
       static constexpr int kExtraInterpolationValues = 3;
 
+      // A masked start is at most N-1. Both get() paths load four contiguous
+      // floats, so the last possible read is N+2. Keep the logical period N.
+      static_assert(poly_float::kSize == kExtraInterpolationValues + 1,
+                    "Recheck the interpolation guard for a different SIMD width");
+      static constexpr unsigned int storageSize(unsigned int size) {
+        return size + kExtraInterpolationValues;
+      }
+
       MemoryTemplate(int size) : offset_(0) {
         size_ = utils::nextPowerOfTwo(size);
         bitmask_ = size_ - 1;
         for (int i = 0; i < kChannels; ++i) {
-          memories_[i] = std::make_unique<mono_float[]>(2 * size_);
+          memories_[i] = std::make_unique<mono_float[]>(storageSize(size_));
           buffers_[i] = memories_[i].get();
         }
       }
 
       MemoryTemplate(const MemoryTemplate& other) {
         for (int i = 0; i < poly_float::kSize; ++i) {
-          memories_[i] = std::make_unique<mono_float[]>(2 * other.size_);
+          memories_[i] = std::make_unique<mono_float[]>(storageSize(other.size_));
           buffers_[i] = memories_[i].get();
         }
 
@@ -58,7 +66,8 @@ namespace vital {
         for (int i = 0; i < kChannels; ++i) {
           mono_float val = sample[i];
           buffers_[i][offset_] = val;
-          buffers_[i][offset_ + size_] = val;
+          if (offset_ < kExtraInterpolationValues)
+            buffers_[i][offset_ + size_] = val;
         }
 
         VITAL_ASSERT(utils::isFinite(sample));
@@ -83,7 +92,7 @@ namespace vital {
 
       void clearAll() {
         for (int c = 0; c < kChannels; ++c)
-          memset(buffers_[c], 0, 2 * size_ * sizeof(mono_float));
+          memset(buffers_[c], 0, storageSize(size_) * sizeof(mono_float));
       }
 
       void readSamples(mono_float* output, int num_samples, int offset, int channel) const {

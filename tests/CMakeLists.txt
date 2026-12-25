@@ -232,6 +232,12 @@ target_link_libraries(test_arch_conversions PRIVATE vcompat_test_config)
 target_compile_options(test_arch_conversions PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
 add_test(NAME arch_conversions COMMAND test_arch_conversions)
 set_tests_properties(arch_conversions PROPERTIES LABELS "unit;p9")
+
+add_executable(test_ring_storage unit/test_ring_storage.cpp)
+target_link_libraries(test_ring_storage PRIVATE vcompat_upstream vcompat_test_config)
+target_compile_options(test_ring_storage PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
+add_test(NAME ring_storage COMMAND test_ring_storage)
+set_tests_properties(ring_storage PROPERTIES LABELS "unit;g9")
 # P9 T-FFT for upstream's unchanged vDSP branch (Apple only; Accelerate).
 if(APPLE)
   add_executable(test_fft_vdsp unit/test_fft_patch.cpp)

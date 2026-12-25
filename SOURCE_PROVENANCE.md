@@ -222,3 +222,13 @@ the ARM64 build and never distributed: Ubuntu's `gcc-aarch64-linux-gnu` and
 `g++-aarch64-linux-gnu` 13.3, Clang 18 with the GNU cross sysroot, `qemu-user` 8.2
 (`qemu-aarch64`, `qemu-x86_64`), Clang 19 and LLVM libc++ 18/19 (the libc++ portability
 build), valgrind massif (the memory breakdown).
+
+## G9 circular buffer candidate
+
+Based on engine 772999756b674457d71c97e22f2e286ca4fb35e5. The source closure,
+upstream revision and pristine hashes are unchanged.
+
+| File | Origin | License |
+|---|---|---|
+| `third_party/vital/patches/0008-compact-rings.patch` and regenerated `src/synthesis/lookups/memory.h` under that vendor root | Local storage change to Matt Tytel's Vital 1.0.6 at 636ca0ef517a4db087a6a08a6a8a5e704e21f836 | GPL-3.0-or-later |
+| `tests/unit/test_ring_storage.cpp` and registration in `tests/CMakeLists.txt` | Project test with independent full-length mirror and real upstream interpolation | AGPL-3.0-only |
