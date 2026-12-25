@@ -792,7 +792,7 @@ namespace vital {
     return a.owner == b.owner && a.buffer == b.buffer && a.data == b.data && a.version == b.version &&
            a.edits == b.edits && a.morph == b.morph && a.table_index == b.table_index &&
            a.last_harmonic == b.last_harmonic && memcmp(&a.shift, &b.shift, sizeof(mono_float)) == 0 &&
-           memcmp(&a.nyquist, &b.nyquist, sizeof(mono_float)) == 0;
+           memcmp(a.leftover, b.leftover, sizeof(a.leftover)) == 0;
   }
 
   template<void(*spectralMorph)(const Wavetable::WavetableData*, int, poly_float*,
@@ -834,7 +834,7 @@ namespace vital {
       source.table_index = table_index;
       source.last_harmonic = last_harmonic;
       source.shift = shift;
-      source.nyquist = ((mono_float*)fourier_buffer)[poly_float::kSize + WaveFrame::kWaveformSize];
+      memcpy(source.leftover, (mono_float*)fourier_buffer + poly_float::kSize + WaveFrame::kWaveformSize, sizeof(source.leftover));
       bool same_wave = sameWaveSource(source, wave_sources_[buffer_index]);
       if (!same_wave || VCOMPAT_VERIFY_WAVE_REUSE) {
         spectralMorph(wavetable_data, table_index, fourier_buffer,

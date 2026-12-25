@@ -5,9 +5,9 @@ Reason: computeSpectralWaveBufferPair calculates every sounding wave again on ea
   transform, also when nothing it depends on has changed. This is the largest single
   CPU cost of a held chord. Each wave buffer now records what its wave was calculated
   from: table address, version and number of edits in place, morph type, frame, highest
-  harmonic, morph amount (after formant scaling) and the Nyquist bin that the previous
-  wave left in the target buffer, which most morph functions do not clear and the
-  inverse transform reads. If all of it is the same again, the previous wave is copied
+  harmonic, morph amount (after formant scaling) and the four values that the previous
+  wave left in the target buffer behind the bins, which most morph functions do not clear
+  and the inverse transform reads (the Nyquist bin; all four with kiss_upstream). If all of it is the same again, the previous wave is copied
   into the target buffer; otherwise it is calculated as before. Buffers, pointers,
   crossfades and the leftover bin end up as they would upstream, so the audio is
   bit-identical. A buffer that another voice has written since is not reused, because
@@ -75,7 +75,7 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
 +    return a.owner == b.owner && a.buffer == b.buffer && a.data == b.data && a.version == b.version &&
 +           a.edits == b.edits && a.morph == b.morph && a.table_index == b.table_index &&
 +           a.last_harmonic == b.last_harmonic && memcmp(&a.shift, &b.shift, sizeof(mono_float)) == 0 &&
-+           memcmp(&a.nyquist, &b.nyquist, sizeof(mono_float)) == 0;
++           memcmp(a.leftover, b.leftover, sizeof(a.leftover)) == 0;
 +  }
 +
    template<void(*spectralMorph)(const Wavetable::WavetableData*, int, poly_float*,
@@ -99,7 +99,7 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
 +      source.table_index = table_index;
 +      source.last_harmonic = last_harmonic;
 +      source.shift = shift;
-+      source.nyquist = ((mono_float*)fourier_buffer)[poly_float::kSize + WaveFrame::kWaveformSize];
++      memcpy(source.leftover, (mono_float*)fourier_buffer + poly_float::kSize + WaveFrame::kWaveformSize, sizeof(source.leftover));
 +      bool same_wave = sameWaveSource(source, wave_sources_[buffer_index]);
 +      if (!same_wave || VCOMPAT_VERIFY_WAVE_REUSE) {
 +        spectralMorph(wavetable_data, table_index, fourier_buffer,
@@ -123,7 +123,7 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
 
 --- a/src/synthesis/producers/synth_oscillator.h
 +++ b/src/synthesis/producers/synth_oscillator.h
-@@ -291,6 +291,26 @@
+@@ -291,6 +291,27 @@
        const mono_float* next_buffers_[kNumBuffers];
        const mono_float* wave_buffers_[kNumBuffers];
        const mono_float* last_buffers_[kNumBuffers];
@@ -140,9 +140,10 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
 +        int table_index = 0;
 +        int last_harmonic = 0;
 +        mono_float shift = 0.0f;
-+        // The packed Nyquist bin left in the target buffer by the wave before it. Most
-+        // morph functions do not clear it and the inverse transform reads it.
-+        mono_float nyquist = 0.0f;
++        // What the wave before it left behind the bins of the target buffer. Most morph
++        // functions do not clear it, and the inverse transform reads the Nyquist bin from
++        // it (all four values with VCOMPAT_FFT_KISS_FIXED=0).
++        mono_float leftover[poly_float::kSize] = { };
 +      };
 +      static bool sameWaveSource(const WaveSource& a, const WaveSource& b);
 +      WaveSource wave_sources_[kNumBuffers];

@@ -304,9 +304,10 @@ namespace vital {
         int table_index = 0;
         int last_harmonic = 0;
         mono_float shift = 0.0f;
-        // The packed Nyquist bin left in the target buffer by the wave before it. Most
-        // morph functions do not clear it and the inverse transform reads it.
-        mono_float nyquist = 0.0f;
+        // What the wave before it left behind the bins of the target buffer. Most morph
+        // functions do not clear it, and the inverse transform reads the Nyquist bin from
+        // it (all four values with VCOMPAT_FFT_KISS_FIXED=0).
+        mono_float leftover[poly_float::kSize] = { };
       };
       static bool sameWaveSource(const WaveSource& a, const WaveSource& b);
       WaveSource wave_sources_[kNumBuffers];
