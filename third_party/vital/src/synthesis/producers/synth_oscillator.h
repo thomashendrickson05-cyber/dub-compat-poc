@@ -291,6 +291,26 @@ namespace vital {
       const mono_float* next_buffers_[kNumBuffers];
       const mono_float* wave_buffers_[kNumBuffers];
       const mono_float* last_buffers_[kNumBuffers];
+
+      // dub-compat-poc patch 0008: everything the spectral morph functions read. The same
+      // source gives the same wave, so computeSpectralWaveBufferPair copies it.
+      struct WaveSource {
+        const SynthOscillator* owner = nullptr; // a cloned oscillator starts anew
+        const mono_float* buffer = nullptr;     // where this wave is
+        const Wavetable::WavetableData* data = nullptr;
+        int version = 0;
+        int edits = 0;
+        int morph = 0;
+        int table_index = 0;
+        int last_harmonic = 0;
+        mono_float shift = 0.0f;
+        // The packed Nyquist bin left in the target buffer by the wave before it. Most
+        // morph functions do not clear it and the inverse transform reads it.
+        mono_float nyquist = 0.0f;
+      };
+      static bool sameWaveSource(const WaveSource& a, const WaveSource& b);
+      WaveSource wave_sources_[kNumBuffers];
+
       poly_float spectral_morph_values_[kNumPolyPhase];
       poly_float last_spectral_morph_values_[kNumPolyPhase];
       poly_float distortion_values_[kNumPolyPhase];

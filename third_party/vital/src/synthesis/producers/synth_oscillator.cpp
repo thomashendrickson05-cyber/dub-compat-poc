@@ -22,6 +22,14 @@
 #include "wavetable.h"
 
 #include <climits>
+#include <cstdlib>
+#include <cstring>
+
+// dub-compat-poc patch 0008: 1 also calculates every wave that is copied and aborts if one
+// sample differs. For tests and fuzzing only.
+#ifndef VCOMPAT_VERIFY_WAVE_REUSE
+#define VCOMPAT_VERIFY_WAVE_REUSE 0
+#endif
 
 namespace vital {
   namespace {
@@ -778,6 +786,15 @@ namespace vital {
     voice_block_.current_buffer_sample.set(index + 1, 0);
   }
 
+  // dub-compat-poc patch 0008. Floats are compared by their bits: -0 and 0 are different
+  // inputs, and a NaN is equal to itself.
+  bool SynthOscillator::sameWaveSource(const WaveSource& a, const WaveSource& b) {
+    return a.owner == b.owner && a.buffer == b.buffer && a.data == b.data && a.version == b.version &&
+           a.edits == b.edits && a.morph == b.morph && a.table_index == b.table_index &&
+           a.last_harmonic == b.last_harmonic && memcmp(&a.shift, &b.shift, sizeof(mono_float)) == 0 &&
+           memcmp(&a.nyquist, &b.nyquist, sizeof(mono_float)) == 0;
+  }
+
   template<void(*spectralMorph)(const Wavetable::WavetableData*, int, poly_float*,
                                 FourierTransform*, float, int, const poly_float*)>
   void SynthOscillator::computeSpectralWaveBufferPair(int phase_update, int index, bool formant_shift,
@@ -805,9 +822,36 @@ namespace vital {
       int last_harmonic = std::max<int>(0, WaveFrame::kWaveformSize * futils::exp2(-bin_shift));
       last_harmonic = std::min(last_harmonic, WaveFrame::kWaveformSize / 2);
 
-      spectralMorph(wavetable_data, table_index, fourier_buffer,
-                    fourier_transform_.get(), shift, last_harmonic, RandomValues::instance()->buffer());
+      // dub-compat-poc patch 0008: copy the previous wave when it was made from the same
+      // source, instead of calculating the same samples again on every update.
+      WaveSource source;
+      source.owner = this;
+      source.buffer = wave_buffers_[buffer_index];
+      source.data = wavetable_data;
+      source.version = wavetable_data->version;
+      source.edits = wavetable_data->edits;
+      source.morph = voice_block_.spectral_morph;
+      source.table_index = table_index;
+      source.last_harmonic = last_harmonic;
+      source.shift = shift;
+      source.nyquist = ((mono_float*)fourier_buffer)[poly_float::kSize + WaveFrame::kWaveformSize];
+      bool same_wave = sameWaveSource(source, wave_sources_[buffer_index]);
+      if (!same_wave || VCOMPAT_VERIFY_WAVE_REUSE) {
+        spectralMorph(wavetable_data, table_index, fourier_buffer,
+                      fourier_transform_.get(), shift, last_harmonic, RandomValues::instance()->buffer());
+      }
+      if (same_wave) {
+        static constexpr size_t kWaveBytes = (WaveFrame::kWaveformSize + 2 * poly_float::kSize) * sizeof(mono_float);
+        const mono_float* last_wave = wave_buffers_[buffer_index] - (poly_float::kSize - 1);
+#if VCOMPAT_VERIFY_WAVE_REUSE
+        if (memcmp((const void*)fourier_buffer, last_wave, kWaveBytes) != 0)
+          std::abort();
+#endif
+        memcpy((void*)fourier_buffer, last_wave, kWaveBytes);
+      }
       wave_buffers_[buffer_index] = ((mono_float*)fourier_buffer) + poly_float::kSize - 1;
+      source.buffer = wave_buffers_[buffer_index];
+      wave_sources_[buffer_index] = source;
 
       if (i == index && morph_amount[i] == morph_amount[i + 1] && wave_index[i] == wave_index[i + 1]) {
         last_buffers_[buffer_index + 1] = wave_buffers_[buffer_index + 1];

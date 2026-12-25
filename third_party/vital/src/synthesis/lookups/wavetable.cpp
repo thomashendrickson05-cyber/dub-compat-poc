@@ -103,6 +103,7 @@ namespace vital {
     if (to_index >= current_data_->num_frames)
       return;
 
+    current_data_->edits++; // dub-compat-poc patch 0008
     loadFrequencyAmplitudes(wave_frame->frequency_domain, to_index);
     loadNormalizedFrequencies(wave_frame->frequency_domain, to_index);
     memcpy(current_data_->wave_data[to_index], wave_frame->time_domain, kWaveformSize * sizeof(mono_float));
@@ -111,6 +112,7 @@ namespace vital {
   void Wavetable::postProcess(float max_span) {
     static constexpr float kMinAmplitudePhase = 0.1f;
 
+    current_data_->edits++; // dub-compat-poc patch 0008
     if (max_span > 0.0f) {
       float scale = 2.0f / max_span;
       for (int w = 0; w < current_data_->num_frames; ++w) {

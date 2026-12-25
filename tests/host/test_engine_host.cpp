@@ -8,6 +8,8 @@
 //   rapid N [coalesce] [small]   T-RAPID: N load requests while playing ("small": only the two
 //                smallest fixtures, as the 1,000-request TSan run specifies)
 //   alloc      T-ALLOC: every valid fixture, 1 s warm-up + 10 s measured, zero process allocations
+//   cycles     patch 0009: sounds whose modulations form a cycle (vibrato, crossed amounts): zero
+//                process allocations from the first block until every voice has played
 //   multi [HOSTS] [REQUESTS_PER_LOADER] [small] [all]   T-MULTI ("all": build every request) (P5): four hosts, four audio threads,
 //                four loader threads requesting at random
 //   multidet [ROUNDS] [REQUESTS_PER_LOADER] [small]   T-MULTI deterministic clause (P6): as multi, with
@@ -41,6 +43,7 @@
 #include "../fp_register.h"
 
 #include "chunk_scheduler.h"
+#include "json_value.h"
 #include "vcompat/engine_host.h"
 #include "vcompat/preset.h"
 #include "../test_support.h"
@@ -1526,6 +1529,66 @@ void testAlloc(const std::string& only) {
   std::printf("alloc: counting mode %s; fixtures with measured allocations: %d\n", vcompat_alloc::mode(), failures);
 }
 
+// ----------------------------------------------------------------------- cycles
+// osc_basic with the given modulations (source, destination), made here from the fixture.
+using Route = std::pair<std::string, std::string>;
+std::vector<std::uint8_t> withModulations(const std::vector<Route>& routes) {
+  namespace json = vcompat::json;
+  const auto bytes = fixture("osc_basic.vital");
+  json::Value root;
+  json::ParseError error;
+  if (!json::parse(reinterpret_cast<const char*>(bytes.data()), bytes.size(), root, error)) return {};
+  auto* settings = root.find("settings");
+  auto list = json::Value::array();
+  for (size_t i = 0; i < 64; ++i) {
+    auto one = json::Value::object();
+    one.set("destination", json::Value::string(i < routes.size() ? routes[i].second : ""));
+    one.set("source", json::Value::string(i < routes.size() ? routes[i].first : ""));
+    list.push(one);
+    if (i < routes.size()) settings->set("modulation_" + std::to_string(i + 1) + "_amount", json::Value::number(0.1));
+  }
+  settings->set("modulations", list);
+  settings->set("polyphony", json::Value::number(32));
+  const auto text = json::writeCanonical(root);
+  return std::vector<std::uint8_t>(text.begin(), text.end());
+}
+
+void testCycles() {
+  std::vector<std::vector<Route>> sounds;
+  for (const char* source : {"lfo_1", "random_1", "note", "env_2"})
+    for (const char* destination : {"voice_transpose", "voice_tune", "portamento_time", "portamento_slope", "pitch_bend_range"})
+      sounds.push_back({{source, destination}});
+  sounds.push_back({{"lfo_1", "osc_1_tune"}});
+  sounds.push_back({{"lfo_1", "osc_1_level"}, {"lfo_2", "modulation_1_amount"}});
+  sounds.push_back({{"lfo_1", "modulation_2_amount"}, {"lfo_2", "modulation_1_amount"}});
+  sounds.push_back({{"lfo_1", "modulation_2_power"}, {"lfo_2", "modulation_1_power"}});
+  sounds.push_back({{"lfo_1", "lfo_2_frequency"}, {"lfo_2", "lfo_1_frequency"}});
+  sounds.push_back({{"lfo_1", "voice_tune"}, {"random_1", "voice_transpose"}, {"lfo_2", "modulation_4_amount"}, {"lfo_3", "modulation_3_amount"}});
+  const int block = 128;
+  for (const auto& sound : sounds) {
+    std::string name;
+    for (const auto& route : sound) name += (name.empty() ? "" : ", ") + route.first + " to " + route.second;
+    EngineHost host;
+    CHECK(host.prepare(48000, block));
+    CHECK_MSG(loadAndWait(host, withModulations(sound)), name.c_str());
+    Stereo out;
+    out.resize(size_t(block) * 80);
+    const auto before = vcompat_alloc::snapshot();
+    // A few silent blocks, then one more note every second block until 33 keys are held.
+    for (int b = 0; b < 80; ++b) {
+      std::vector<MidiEvent> events;
+      if (b >= 4 && b % 2 == 0 && (b - 4) / 2 < 33) events = {makeMidiEvent(b, 0x90, std::uint8_t(36 + (b - 4) / 2), 90)};
+      run(host, out, size_t(b) * block, block, events);
+    }
+    const auto after = vcompat_alloc::snapshot();
+    std::printf("cycles %-110s allocs=%llu frees=%llu\n", name.c_str(), (unsigned long long)(after.allocations - before.allocations),
+                (unsigned long long)(after.frees - before.frees));
+    ALLOC_CHECK(after.allocations == before.allocations && after.frees == before.frees, (name + ": allocations/frees in process").c_str());
+    CHECK_MSG(allFinite(out), name.c_str());
+    CHECK_MSG(rms(out, out.l.size() / 2, out.l.size()) > 1e-4, name.c_str());
+  }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -1598,6 +1661,13 @@ int main(int argc, char** argv) {
       return 77;  // CTest SKIP_RETURN_CODE: reported as skipped, never as passed
     }
     testAlloc(argc > 3 ? argv[3] : "");
+  }
+  else if (mode == "cycles") {
+    if (!vcompat_alloc::available()) {
+      std::printf("cycles cannot run in this build: allocation counting is unavailable (mode none, TSan)\n");
+      return 77;
+    }
+    testCycles();
   }
   else {
     std::printf("unknown mode %s\n", mode.c_str());

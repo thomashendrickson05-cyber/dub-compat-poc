@@ -41,6 +41,8 @@ namespace vital {
         mono_float frequency_ratio;
         mono_float sample_rate;
         int version;
+        // dub-compat-poc patch 0008: counts changes made in place, which keep the address and the version.
+        int edits = 0;
         std::unique_ptr<mono_float[][kWaveformSize]> wave_data;
         std::unique_ptr<poly_float[][kPolyFrequencySize]> frequency_amplitudes;
         std::unique_ptr<poly_float[][kPolyFrequencySize]> normalized_frequencies;

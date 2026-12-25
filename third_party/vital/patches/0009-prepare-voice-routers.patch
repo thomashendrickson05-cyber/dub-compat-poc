@@ -1,0 +1,78 @@
+dub-compat-poc local patch 0009-prepare-voice-routers
+Upstream: src/synthesis/framework/processor_router.{h,cpp} and voice_handler.{h,cpp} at 636ca0e
+Reason: connecting a modulation changes the processing order that all voices share. Each
+  group of voices notices this only when it processes for the first time, on the audio
+  thread (ProcessorRouter::process -> updateAllProcessors). If the modulations form a
+  cycle, the group then clones the Feedback node of the cycle and allocates memory
+  (a real-time safety defect: about five allocations for each cycle and group of
+  voices, 85 for each cycle in all). Common sounds do this, such as an LFO on an
+  oscillator's or the voice's tuning (vibrato). The new prepareLocalProcessors() runs
+  the same update ahead of time for every group of voices and nested router; buildEngine calls it
+  at the end, on the builder thread. process() is unchanged: its check then finds nothing to do.
+Test: tests/host test_engine_host alloc and cycles (0 allocations from the first block),
+  the exact state goldens and renders (unchanged).
+
+--- a/src/synthesis/framework/processor_router.cpp
++++ b/src/synthesis/framework/processor_router.cpp
+@@ -310,6 +310,18 @@
+     feedback_processors_.erase(feedback);
+   }
+ 
++  // dub-compat-poc patch 0009
++  void ProcessorRouter::prepareLocalProcessors() {
++    if (shouldUpdate())
++      updateAllProcessors();
++
++    for (Processor* processor : local_order_) {
++      ProcessorRouter* router = dynamic_cast<ProcessorRouter*>(processor);
++      if (router)
++        router->prepareLocalProcessors();
++    }
++  }
++
+   void ProcessorRouter::updateAllProcessors() {
+     if (local_changes_ == *global_changes_)
+       return;
+
+--- a/src/synthesis/framework/processor_router.h
++++ b/src/synthesis/framework/processor_router.h
+@@ -61,6 +61,10 @@
+       virtual ProcessorRouter* getPolyRouter();
+       virtual void resetFeedbacks(poly_mask reset_mask);
+ 
++      // dub-compat-poc patch 0009: bring this router and the routers inside it up to date
++      // now, as process() does when it finds changes, so that it does not have to allocate.
++      virtual void prepareLocalProcessors();
++
+     protected:
+       // When we create a cycle into the ProcessorRouter graph, we must insert
+       // a Feedback node and add it here.
+
+--- a/src/synthesis/framework/voice_handler.cpp
++++ b/src/synthesis/framework/voice_handler.cpp
+@@ -807,6 +807,14 @@
+     global_router_.removeProcessor(processor);
+   }
+ 
++  // dub-compat-poc patch 0009
++  void VoiceHandler::prepareLocalProcessors() {
++    ProcessorRouter::prepareLocalProcessors();
++    global_router_.prepareLocalProcessors();
++    for (auto& aggregate_voice : all_aggregate_voices_)
++      static_cast<ProcessorRouter*>(aggregate_voice->processor.get())->prepareLocalProcessors();
++  }
++
+   void VoiceHandler::resetFeedbacks(poly_mask reset_mask) {
+     voice_router_.resetFeedbacks(reset_mask);
+   }
+
+--- a/src/synthesis/framework/voice_handler.h
++++ b/src/synthesis/framework/voice_handler.h
+@@ -374,6 +374,7 @@
+       void addGlobalProcessor(Processor* processor);
+       void removeGlobalProcessor(Processor* processor);
+       void resetFeedbacks(poly_mask reset_mask) override;
++      void prepareLocalProcessors() override; // dub-compat-poc patch 0009: also every voice
+       Output* registerOutput(Output* output) override;
+       Output* registerControlRateOutput(Output* output, bool active);
+       Output* registerOutput(Output* output, int index) override;

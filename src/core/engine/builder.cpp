@@ -123,6 +123,9 @@ std::unique_ptr<BuiltEngine> buildEngine(const PresetDocument& document, ImportR
       if (m.first != "settings") built.metadata.set(m.first, m.second);
     engine.checkOversampling();
     engine.allSoundsOff();
+    // Patch 0009: let every group of voices take over the modulation connections now. It would
+    // otherwise do so in its first audio block, with allocations if the connections form a cycle.
+    engine.prepareLocalProcessors();
     // Inspect the actual generated data, including spectral buffers read by DSP.
     for (int i = 0; i < vital::kNumOscillators; ++i) {
       auto* table = engine.getWavetable(i);

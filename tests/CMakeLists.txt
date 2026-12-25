@@ -181,6 +181,14 @@ target_include_directories(test_preset_engine_boundary PRIVATE ${PROJECT_SOURCE_
 target_link_libraries(test_preset_engine_boundary PRIVATE vcompat_core vcompat_test_config)
 target_compile_options(test_preset_engine_boundary PRIVATE ${_test_warnings} -ffast-math -fno-math-errno)
 add_test(NAME preset_engine_boundary COMMAND test_preset_engine_boundary)
+# Patch 0008: waves are copied only while nothing they depend on has changed. A build with
+# VCOMPAT_VERIFY_WAVE_REUSE=ON also calculates every copied wave and aborts on a difference.
+add_executable(test_wave_reuse unit/test_wave_reuse.cpp)
+target_include_directories(test_wave_reuse PRIVATE ${PROJECT_SOURCE_DIR}/src/core ${PROJECT_SOURCE_DIR}/src/core/engine)
+target_link_libraries(test_wave_reuse PRIVATE vcompat_core vcompat_test_config)
+target_compile_options(test_wave_reuse PRIVATE ${_test_warnings})
+add_test(NAME oscillator_wave_reuse COMMAND test_wave_reuse ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
+set_tests_properties(oscillator_wave_reuse PROPERTIES LABELS "integration" TIMEOUT 900)
 add_test(NAME preset_boundaries COMMAND ${Python3_EXECUTABLE} -I
   ${CMAKE_CURRENT_SOURCE_DIR}/preset/boundaries.py $<TARGET_FILE:vcompat-preset>
   ${CMAKE_CURRENT_SOURCE_DIR}/fixtures/init.vital)
@@ -286,7 +294,7 @@ add_executable(test_engine_host host/test_engine_host.cpp)
 target_include_directories(test_engine_host PRIVATE ${PROJECT_SOURCE_DIR}/src/core)
 target_link_libraries(test_engine_host PRIVATE vcompat_core Threads::Threads)
 target_compile_options(test_engine_host PRIVATE ${_test_warnings} -fno-fast-math -fno-finite-math-only)
-foreach(_mode lifecycle timing crossfade retire saturation alloc)
+foreach(_mode lifecycle timing crossfade retire saturation alloc cycles)
   add_test(NAME host_${_mode} COMMAND test_engine_host ${_mode} ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
   set_tests_properties(host_${_mode} PROPERTIES LABELS "integration;p4" TIMEOUT 900 SKIP_RETURN_CODE 77)
 endforeach()

@@ -1,0 +1,152 @@
+dub-compat-poc local patch 0008-copy-unchanged-waves
+Upstream: src/synthesis/producers/synth_oscillator.{h,cpp} and src/synthesis/lookups/wavetable.{h,cpp} at 636ca0e
+Reason: computeSpectralWaveBufferPair calculates every sounding wave again on each
+  wave update (about every 7 ms for each pair of voices), each with an inverse Fourier
+  transform, also when nothing it depends on has changed. This is the largest single
+  CPU cost of a held chord. Each wave buffer now records what its wave was calculated
+  from: table address, version and number of edits in place, morph type, frame, highest
+  harmonic, morph amount (after formant scaling) and the Nyquist bin that the previous
+  wave left in the target buffer, which most morph functions do not clear and the
+  inverse transform reads. If all of it is the same again, the previous wave is copied
+  into the target buffer; otherwise it is calculated as before. Buffers, pointers,
+  crossfades and the leftover bin end up as they would upstream, so the audio is
+  bit-identical. A buffer that another voice has written since is not reused, because
+  every write updates the record of the buffer it goes to. No allocation or lock.
+  VCOMPAT_VERIFY_WAVE_REUSE=1 (tests and fuzzing only) also calculates every copied wave
+  and aborts if one sample differs.
+Test: oscillator_wave_reuse (verify build: every morph type, still and moving, table
+  edits in place), the exact state goldens and renders (unchanged), T-FUZZ again.
+
+--- a/src/synthesis/lookups/wavetable.cpp
++++ b/src/synthesis/lookups/wavetable.cpp
+@@ -103,6 +103,7 @@
+     if (to_index >= current_data_->num_frames)
+       return;
+ 
++    current_data_->edits++; // dub-compat-poc patch 0008
+     loadFrequencyAmplitudes(wave_frame->frequency_domain, to_index);
+     loadNormalizedFrequencies(wave_frame->frequency_domain, to_index);
+     memcpy(current_data_->wave_data[to_index], wave_frame->time_domain, kWaveformSize * sizeof(mono_float));
+@@ -111,6 +112,7 @@
+   void Wavetable::postProcess(float max_span) {
+     static constexpr float kMinAmplitudePhase = 0.1f;
+ 
++    current_data_->edits++; // dub-compat-poc patch 0008
+     if (max_span > 0.0f) {
+       float scale = 2.0f / max_span;
+       for (int w = 0; w < current_data_->num_frames; ++w) {
+
+--- a/src/synthesis/lookups/wavetable.h
++++ b/src/synthesis/lookups/wavetable.h
+@@ -41,6 +41,8 @@
+         mono_float frequency_ratio;
+         mono_float sample_rate;
+         int version;
++        // dub-compat-poc patch 0008: counts changes made in place, which keep the address and the version.
++        int edits = 0;
+         std::unique_ptr<mono_float[][kWaveformSize]> wave_data;
+         std::unique_ptr<poly_float[][kPolyFrequencySize]> frequency_amplitudes;
+         std::unique_ptr<poly_float[][kPolyFrequencySize]> normalized_frequencies;
+
+--- a/src/synthesis/producers/synth_oscillator.cpp
++++ b/src/synthesis/producers/synth_oscillator.cpp
+@@ -22,6 +22,14 @@
+ #include "wavetable.h"
+ 
+ #include <climits>
++#include <cstdlib>
++#include <cstring>
++
++// dub-compat-poc patch 0008: 1 also calculates every wave that is copied and aborts if one
++// sample differs. For tests and fuzzing only.
++#ifndef VCOMPAT_VERIFY_WAVE_REUSE
++#define VCOMPAT_VERIFY_WAVE_REUSE 0
++#endif
+ 
+ namespace vital {
+   namespace {
+@@ -778,6 +786,15 @@
+     voice_block_.current_buffer_sample.set(index + 1, 0);
+   }
+ 
++  // dub-compat-poc patch 0008. Floats are compared by their bits: -0 and 0 are different
++  // inputs, and a NaN is equal to itself.
++  bool SynthOscillator::sameWaveSource(const WaveSource& a, const WaveSource& b) {
++    return a.owner == b.owner && a.buffer == b.buffer && a.data == b.data && a.version == b.version &&
++           a.edits == b.edits && a.morph == b.morph && a.table_index == b.table_index &&
++           a.last_harmonic == b.last_harmonic && memcmp(&a.shift, &b.shift, sizeof(mono_float)) == 0 &&
++           memcmp(&a.nyquist, &b.nyquist, sizeof(mono_float)) == 0;
++  }
++
+   template<void(*spectralMorph)(const Wavetable::WavetableData*, int, poly_float*,
+                                 FourierTransform*, float, int, const poly_float*)>
+   void SynthOscillator::computeSpectralWaveBufferPair(int phase_update, int index, bool formant_shift,
+@@ -805,9 +822,36 @@
+       int last_harmonic = std::max<int>(0, WaveFrame::kWaveformSize * futils::exp2(-bin_shift));
+       last_harmonic = std::min(last_harmonic, WaveFrame::kWaveformSize / 2);
+ 
+-      spectralMorph(wavetable_data, table_index, fourier_buffer,
+-                    fourier_transform_.get(), shift, last_harmonic, RandomValues::instance()->buffer());
++      // dub-compat-poc patch 0008: copy the previous wave when it was made from the same
++      // source, instead of calculating the same samples again on every update.
++      WaveSource source;
++      source.owner = this;
++      source.buffer = wave_buffers_[buffer_index];
++      source.data = wavetable_data;
++      source.version = wavetable_data->version;
++      source.edits = wavetable_data->edits;
++      source.morph = voice_block_.spectral_morph;
++      source.table_index = table_index;
++      source.last_harmonic = last_harmonic;
++      source.shift = shift;
++      source.nyquist = ((mono_float*)fourier_buffer)[poly_float::kSize + WaveFrame::kWaveformSize];
++      bool same_wave = sameWaveSource(source, wave_sources_[buffer_index]);
++      if (!same_wave || VCOMPAT_VERIFY_WAVE_REUSE) {
++        spectralMorph(wavetable_data, table_index, fourier_buffer,
++                      fourier_transform_.get(), shift, last_harmonic, RandomValues::instance()->buffer());
++      }
++      if (same_wave) {
++        static constexpr size_t kWaveBytes = (WaveFrame::kWaveformSize + 2 * poly_float::kSize) * sizeof(mono_float);
++        const mono_float* last_wave = wave_buffers_[buffer_index] - (poly_float::kSize - 1);
++#if VCOMPAT_VERIFY_WAVE_REUSE
++        if (memcmp((const void*)fourier_buffer, last_wave, kWaveBytes) != 0)
++          std::abort();
++#endif
++        memcpy((void*)fourier_buffer, last_wave, kWaveBytes);
++      }
+       wave_buffers_[buffer_index] = ((mono_float*)fourier_buffer) + poly_float::kSize - 1;
++      source.buffer = wave_buffers_[buffer_index];
++      wave_sources_[buffer_index] = source;
+ 
+       if (i == index && morph_amount[i] == morph_amount[i + 1] && wave_index[i] == wave_index[i + 1]) {
+         last_buffers_[buffer_index + 1] = wave_buffers_[buffer_index + 1];
+
+--- a/src/synthesis/producers/synth_oscillator.h
++++ b/src/synthesis/producers/synth_oscillator.h
+@@ -291,6 +291,26 @@
+       const mono_float* next_buffers_[kNumBuffers];
+       const mono_float* wave_buffers_[kNumBuffers];
+       const mono_float* last_buffers_[kNumBuffers];
++
++      // dub-compat-poc patch 0008: everything the spectral morph functions read. The same
++      // source gives the same wave, so computeSpectralWaveBufferPair copies it.
++      struct WaveSource {
++        const SynthOscillator* owner = nullptr; // a cloned oscillator starts anew
++        const mono_float* buffer = nullptr;     // where this wave is
++        const Wavetable::WavetableData* data = nullptr;
++        int version = 0;
++        int edits = 0;
++        int morph = 0;
++        int table_index = 0;
++        int last_harmonic = 0;
++        mono_float shift = 0.0f;
++        // The packed Nyquist bin left in the target buffer by the wave before it. Most
++        // morph functions do not clear it and the inverse transform reads it.
++        mono_float nyquist = 0.0f;
++      };
++      static bool sameWaveSource(const WaveSource& a, const WaveSource& b);
++      WaveSource wave_sources_[kNumBuffers];
++
+       poly_float spectral_morph_values_[kNumPolyPhase];
+       poly_float last_spectral_morph_values_[kNumPolyPhase];
+       poly_float distortion_values_[kNumPolyPhase];

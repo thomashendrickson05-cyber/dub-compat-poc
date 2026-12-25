@@ -374,6 +374,7 @@ namespace vital {
       void addGlobalProcessor(Processor* processor);
       void removeGlobalProcessor(Processor* processor);
       void resetFeedbacks(poly_mask reset_mask) override;
+      void prepareLocalProcessors() override; // dub-compat-poc patch 0009: also every voice
       Output* registerOutput(Output* output) override;
       Output* registerControlRateOutput(Output* output, bool active);
       Output* registerOutput(Output* output, int index) override;

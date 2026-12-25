@@ -310,6 +310,18 @@ namespace vital {
     feedback_processors_.erase(feedback);
   }
 
+  // dub-compat-poc patch 0009
+  void ProcessorRouter::prepareLocalProcessors() {
+    if (shouldUpdate())
+      updateAllProcessors();
+
+    for (Processor* processor : local_order_) {
+      ProcessorRouter* router = dynamic_cast<ProcessorRouter*>(processor);
+      if (router)
+        router->prepareLocalProcessors();
+    }
+  }
+
   void ProcessorRouter::updateAllProcessors() {
     if (local_changes_ == *global_changes_)
       return;

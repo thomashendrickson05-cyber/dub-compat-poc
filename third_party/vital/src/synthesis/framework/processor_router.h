@@ -61,6 +61,10 @@ namespace vital {
       virtual ProcessorRouter* getPolyRouter();
       virtual void resetFeedbacks(poly_mask reset_mask);
 
+      // dub-compat-poc patch 0009: bring this router and the routers inside it up to date
+      // now, as process() does when it finds changes, so that it does not have to allocate.
+      virtual void prepareLocalProcessors();
+
     protected:
       // When we create a cycle into the ProcessorRouter graph, we must insert
       // a Feedback node and add it here.

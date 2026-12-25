@@ -807,6 +807,14 @@ namespace vital {
     global_router_.removeProcessor(processor);
   }
 
+  // dub-compat-poc patch 0009
+  void VoiceHandler::prepareLocalProcessors() {
+    ProcessorRouter::prepareLocalProcessors();
+    global_router_.prepareLocalProcessors();
+    for (auto& aggregate_voice : all_aggregate_voices_)
+      static_cast<ProcessorRouter*>(aggregate_voice->processor.get())->prepareLocalProcessors();
+  }
+
   void VoiceHandler::resetFeedbacks(poly_mask reset_mask) {
     voice_router_.resetFeedbacks(reset_mask);
   }

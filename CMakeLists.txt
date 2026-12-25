@@ -25,6 +25,7 @@ set(VCOMPAT_FFT "auto" CACHE STRING "FFT backend: auto | vdsp | kiss_fixed | kis
 set_property(CACHE VCOMPAT_FFT PROPERTY STRINGS auto vdsp kiss_fixed kiss_upstream)
 option(VCOMPAT_X86_AVX2 "x86-64: compile upstream with -mavx2 -mfma (code generation only; upstream's own AVX2 path is disabled in 1.0.6)" OFF)
 option(VCOMPAT_BUILD_TESTS "Build the tests" ON)
+option(VCOMPAT_VERIFY_WAVE_REUSE "Tests and fuzzing only: calculate every wave that patch 0008 copies as well, and abort if one sample differs" OFF)
 # P7 (T-JUCE8): fetch JUCE 8.0.6 into the build directory and build the coexistence
 # test in tests/juce8. Off by default: no other target ever uses JUCE.
 option(VCOMPAT_BUILD_JUCE8_COEXISTENCE "Build tests/juce8 against JUCE 8.0.6 (51a8a6d)" OFF)
@@ -55,6 +56,10 @@ else()
   message(FATAL_ERROR "Unknown VCOMPAT_FFT value: ${VCOMPAT_FFT}")
 endif()
 message(STATUS "vcompat: FFT backend ${VCOMPAT_FFT_RESOLVED}")
+if(VCOMPAT_VERIFY_WAVE_REUSE)
+  list(APPEND _fft_defs VCOMPAT_VERIFY_WAVE_REUSE=1)
+  message(STATUS "vcompat: every copied wave is verified (slow; not for releases)")
+endif()
 
 # ------------------------------------------- private upstream compile settings
 # INTERNAL ONLY. Carries the shim and upstream include directories and the
