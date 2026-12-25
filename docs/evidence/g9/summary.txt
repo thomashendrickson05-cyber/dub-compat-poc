@@ -1,0 +1,53 @@
+scenario baseline max candidate min/median/max delta additional medians peak max
+silence 145.41 114.02 114.02 114.1 31.31 144.94 113.62 290.3 227.52
+note_1 145.54 114.04 114.1 114.21 31.33 144.94 113.62 290.32 227.66
+chord_8 145.41 114.02 114.02 114.04 31.37 144.94 113.62 290.11 227.52
+chord_8_unison_8 145.35 114.01 114.02 114.02 31.33 144.94 113.62 289.89 227.52
+chord_8_3osc_unison_8_fx 145.41 114.01 114.1 114.1 31.31 144.94 113.62 290.25 227.61
+chord_8_os_4x 154.48 124.79 124.8 124.8 29.68 153.95 124.12 308.24 248.73
+poly_16 145.4 114.01 114.01 114.1 31.3 144.94 113.62 290.11 227.68
+base 108 frames 4535040 matches 0
+new 108 frames 4535040 matches 108
+base1.json {'g8_p99_pct': 150.84, 'g8_crossfade_p99_pct': 202.419, 'g9_max_first_engine_mib': 154.55}
+new1.json {'g8_p99_pct': 139.034, 'g8_crossfade_p99_pct': 201.056, 'g9_max_first_engine_mib': 124.74}
+avg_us silence 14.18 18.55
+avg_us note_1 58.3 66.79
+avg_us chord_8 201.16 207.77
+avg_us chord_8_unison_8 259.54 265.13
+avg_us chord_8_3osc_unison_8_fx 1134.82 1145.33
+avg_us chord_8_os_4x 262.16 292.21
+avg_us poly_16 365.01 360.23
+avg_us crossfade 2835.85 2899.13
+avg_us median % change -0.0027922248724499
+p99_us silence 40.63 33.48
+p99_us note_1 628.96 1065.43
+p99_us chord_8 2028.54 2148.42
+p99_us chord_8_unison_8 2998.43 2084.74
+p99_us chord_8_3osc_unison_8_fx 4022.39 3707.58
+p99_us chord_8_os_4x 2541.93 2129.4
+p99_us poly_16 2183.99 2604.11
+p99_us crossfade 5397.85 5361.5
+p99_us median % change -0.4545770635441315
+base2.json {'g8_p99_pct': 150.188, 'g8_crossfade_p99_pct': 230.14, 'g9_max_first_engine_mib': 154.61}
+new2.json {'g8_p99_pct': 142.897, 'g8_crossfade_p99_pct': 224.559, 'g9_max_first_engine_mib': 124.8}
+avg_us silence 18.01 15.98
+avg_us note_1 63.33 61.49
+avg_us chord_8 191.1 193.19
+avg_us chord_8_unison_8 241.42 255.46
+avg_us chord_8_3osc_unison_8_fx 1169.33 1106.76
+avg_us chord_8_os_4x 261.04 295.11
+avg_us poly_16 429.37 377.74
+avg_us crossfade 2977.59 2840.14
+avg_us median % change -3.7607826882412434
+p99_us silence 65.24 37.58
+p99_us note_1 719.56 486.71
+p99_us chord_8 1598.12 2132.85
+p99_us chord_8_unison_8 1651.97 1816.03
+p99_us chord_8_3osc_unison_8_fx 4005.01 3810.58
+p99_us chord_8_os_4x 1677.02 2011.93
+p99_us poly_16 2855.34 2284.07
+p99_us crossfade 6137.08 5988.24
+p99_us median % change -3.6399635703942614
+chord_8_3osc_unison_8_fx thread us medians 1132.08999 1102.0662699999998 median paired delta % -2.9718516735484757 range -19.300697429153345 3.196035175456702
+chord_8_os_4x thread us medians 288.519595 269.40076999999997 median paired delta % -5.44186438740879 range -20.11387985978521 1.4942096858366671
+delay_comb thread us medians 275.50476 273.635455 median paired delta % 0.3412831317993803 range -30.194463487216737 4.5930892619413966

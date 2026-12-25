@@ -1,8 +1,15 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P10 done (results and stop), awaiting the owner's review (approved P10 only)
+## Isolated G9 candidate for independent review
 
-**Read this section first.**
+The owner authorized the compact ring candidate only. See [results and
+combination procedure](docs/G9_CANDIDATE.md) and [logs](docs/evidence/g9/).
+The P10 record below describes the pinned baseline. No change to the
+integration pin, Stage 8 work, external CI or fuzz campaign is implied.
+
+## Baseline record — P10 done (results and stop), awaiting the owner's review (approved P10 only)
+
+**Historical handoff at the base revision.**
 
 - 2026-12-22: the owner **conditionally accepted P9** (final commit
   `a64211c5ddb7f49db03cb08681f77a4db46163ec`, CI green; G8 and G9 not met; ARM64 goldens

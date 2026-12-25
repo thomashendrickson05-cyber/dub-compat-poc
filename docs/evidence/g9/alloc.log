@@ -1,0 +1,27 @@
+counting allocator: malloc
+alloc init.vital                   warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc osc_basic.vital              warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc osc_three_unison.vital       warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc wavetable_custom.vital       warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc wavetable_filesource.vital   warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc sample_osc.vital             warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc filters_each.vital           warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc filter_model_0.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc filter_model_1.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc filter_model_2.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc filter_model_3.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc filter_model_4.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc filter_model_5.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc filter_model_6.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc mod_matrix.vital             warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc fx_chain.vital               warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc oversampling_4x.vital        warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc random_phase.vital           warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc version_0_x.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc version_1_5.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc version_1_6.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc tier_3.vital                 warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc normalize.vital              warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc wavetable_modifiers.vital    warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+alloc: counting mode malloc; fixtures with measured allocations: 0
+EngineHost alloc: 120 checks, 0 failures

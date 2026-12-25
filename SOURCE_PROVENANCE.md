@@ -232,3 +232,8 @@ upstream revision and pristine hashes are unchanged.
 |---|---|---|
 | `third_party/vital/patches/0008-compact-rings.patch` and regenerated `src/synthesis/lookups/memory.h` under that vendor root | Local storage change to Matt Tytel's Vital 1.0.6 at 636ca0ef517a4db087a6a08a6a8a5e704e21f836 | GPL-3.0-or-later |
 | `tests/unit/test_ring_storage.cpp` and registration in `tests/CMakeLists.txt` | Project test with independent full-length mirror and real upstream interpolation | AGPL-3.0-only |
+
+The local G9 measurement probes and scripts under `docs/evidence/g9/` were
+written for this project (AGPL-3.0-only). They reuse the project's benchmark
+via include and consume only project fixtures and generated data. Logs and
+measurement tables were generated locally. No new engine source was imported.

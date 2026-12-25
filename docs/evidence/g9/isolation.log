@@ -1,0 +1,44 @@
+Internal ctest changing into directory: /workspace/g9-release
+UpdateCTestConfiguration  from :/workspace/g9-release/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/g9-release/DartConfiguration.tcl
+Test project /workspace/g9-release
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 15
+    Start 15: shim_no_file_access
+
+15: Test command: /workspace/g9-candidate/tests/build/check_shim_file_access.sh "/workspace/g9-release/tests/test_shim"
+15: Working Directory: /workspace/g9-release/tests
+15: Test timeout computed to be: 10000000
+15: file-probe done: tuning name 'vcompat-shim-probe-5410-does-not-exist'
+15: file-related system calls made by the probe process: 19
+15: RESULT: PASS (probe path never touched)
+1/2 Test #15: shim_no_file_access ..............   Passed    0.24 sec
+test 27
+    Start 27: net_unshare
+
+27: Test command: /workspace/g9-candidate/tests/build/check_no_network.sh "/workspace/g9-release/compat-render" "/workspace/g9-candidate/tests/fixtures" "/workspace/g9-release/tests/net_unshare"
+27: Working Directory: /workspace/g9-release/tests
+27: Test timeout computed to be: 10000000
+27: interfaces inside unshare -rn: lo
+27: compat-render: 72000 frames, 48000 Hz, block 128, fft kiss_fixed, peak 0.16055 (-15.887767291404822 dBFS), rms 0.0309776, realtime x1.1402, allocations in process after warm-up 0 (malloc), wav data sha256 86fecdab2e42ff8afd803c7bc303901d008ccfddfe6f6c8d6ab9179fc94218ef
+27: compat-render under unshare: exit 0
+27: report: frames 72000, finite True, peak 0.1606, silent False
+27: RESULT: PASS
+2/2 Test #27: net_unshare ......................   Passed    4.00 sec
+
+The following tests passed:
+	shim_no_file_access
+	net_unshare
+
+100% tests passed, 0 tests failed out of 2
+
+Label Time Summary:
+p7      =   4.00 sec*proc (1 test)
+unit    =   0.24 sec*proc (1 test)
+
+Total Test time (real) =   4.30 sec

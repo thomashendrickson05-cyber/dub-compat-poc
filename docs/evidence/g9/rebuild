@@ -1,0 +1,10 @@
+ninja: Entering directory `/workspace/g9-release'
+[0/1] Re-running CMake...
+-- vcompat: 87 upstream closure .cpp files, compiled through /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp;/workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp
+-- vcompat: FFT backend kiss_fixed
+-- vcompat: exact golden profile debian-13/clang
+-- Configuring done (2.9s)
+-- Generating done (0.4s)
+-- Build files have been written to: /workspace/g9-release
+[1/3] Building CXX object tests/CMakeFiles/test_ring_storage.dir/unit/test_ring_storage.cpp.o
+[2/3] Linking CXX executable tests/test_ring_storage

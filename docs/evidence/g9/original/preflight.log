@@ -1,0 +1,33 @@
+772999756b674457d71c97e22f2e286ca4fb35e5 c9202f06001d05ea8764bac83f26d35aba66498f
+Linux x86_64
+200000 100000
+8589934592
+Debian clang version 18.1.8 (++20240731024826+3b5b5c1ec4a3-1~exp1~20240731144843.145)
+Target: x86_64-pc-linux-gnu
+Thread model: posix
+InstalledDir: /workspace/llvm18/usr/lib/llvm-18/bin
+cmake version 3.31.10
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+1.13.2.git.kitware.jobserver-pipe-1
+710d9a637dd8c0d6a0a94dd6a4cd661ffeceb8c81ce932874bf5c43c88f186a6  -
+259
+695
+== A. manifest, allowlist, headers
+[1] pristine: 199 manifest rows checked (188 closure files, 32526 closure lines)
+[2] allowlist: pristine 199 files, working tree 197 files
+[3] exclusions: checked
+[4] license headers: checked
+[5] LICENSE copy: checked
+[6] patch headers: checked
+RESULT: PASS
+== B. pristine + patches reproduces the working tree
+applied 0001-trim-load-save.patch
+applied 0002-atomic-seed.patch
+applied 0003-random-phase-conversion.patch
+applied 0004-fft-thread-safe-kiss.patch
+applied 0005-unity-common-without-application.patch
+applied 0006-optional-modulation-buffer.patch
+applied 0007-prepare-decimator-stages.patch
+working tree reproduced exactly; 11 file(s) differ from pristine (all via patches)
+RESULT: PASS
