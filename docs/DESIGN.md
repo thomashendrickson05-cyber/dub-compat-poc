@@ -1076,6 +1076,7 @@ The patch keeps, for every wave buffer, a record of what the wave in it was calc
 | table address, version, `edits` | `version` changes only when the number of frames changes; `edits` is new and counts changes in place |
 | morph type, frame, highest harmonic, morph amount | the arguments of the morph function. The amount is compared by its bits |
 | four leftover values | most morph functions leave them in the target buffer, and the inverse transform reads the first (the Nyquist bin), or all four with `kiss_upstream` |
+| rounding mode of the processor | the engine keeps the one the host has set (section 12); found by `host_lifecycle` in the verify build |
 
 If the record of the wave that is playing equals the source of the wave that is due, the wave is
 copied into the other buffer, exactly where the calculation would have put it. The rest of the

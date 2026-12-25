@@ -308,6 +308,8 @@ namespace vital {
         // functions do not clear it, and the inverse transform reads the Nyquist bin from
         // it (all four values with VCOMPAT_FFT_KISS_FIXED=0).
         mono_float leftover[poly_float::kSize] = { };
+        // The processor's rounding mode and flush-to-zero setting, which belong to the host.
+        uint32_t float_mode = 0;
       };
       static bool sameWaveSource(const WaveSource& a, const WaveSource& b);
       WaveSource wave_sources_[kNumBuffers];

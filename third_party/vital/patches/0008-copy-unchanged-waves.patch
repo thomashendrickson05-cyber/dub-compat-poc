@@ -7,10 +7,11 @@ Reason: computeSpectralWaveBufferPair calculates every sounding wave again on ea
   from: table address, version and number of edits in place, morph type, frame, highest
   harmonic, morph amount (after formant scaling) and the four values that the previous
   wave left in the target buffer behind the bins, which most morph functions do not clear
-  and the inverse transform reads (the Nyquist bin; all four with kiss_upstream). If all of it is the same again, the previous wave is copied
-  into the target buffer; otherwise it is calculated as before. Buffers, pointers,
-  crossfades and the leftover bin end up as they would upstream, so the audio is
-  bit-identical. A buffer that another voice has written since is not reused, because
+  and the inverse transform reads (the Nyquist bin; all four with kiss_upstream), and
+  the processor's rounding mode, which a host could change. If all of it is the same
+  again, the previous wave is copied into the target buffer; otherwise it is calculated
+  as before. Buffers, pointers, crossfades and the leftover values end up as they would
+  upstream, so the audio is bit-identical. A buffer that another voice has written since is not reused, because
   every write updates the record of the buffer it goes to. No allocation or lock.
   VCOMPAT_VERIFY_WAVE_REUSE=1 (tests and fuzzing only) also calculates every copied wave
   and aborts if one sample differs.
@@ -65,7 +66,7 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
  
  namespace vital {
    namespace {
-@@ -778,6 +786,15 @@
+@@ -778,6 +786,28 @@
      voice_block_.current_buffer_sample.set(index + 1, 0);
    }
  
@@ -75,13 +76,26 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
 +    return a.owner == b.owner && a.buffer == b.buffer && a.data == b.data && a.version == b.version &&
 +           a.edits == b.edits && a.morph == b.morph && a.table_index == b.table_index &&
 +           a.last_harmonic == b.last_harmonic && memcmp(&a.shift, &b.shift, sizeof(mono_float)) == 0 &&
-+           memcmp(a.leftover, b.leftover, sizeof(a.leftover)) == 0;
++           memcmp(a.leftover, b.leftover, sizeof(a.leftover)) == 0 && a.float_mode == b.float_mode;
++  }
++
++  // Without the status flags, which every calculation can set.
++  static force_inline uint32_t getFloatMode() {
++#if VITAL_SSE2
++    return _mm_getcsr() & ~0x3fu;
++#elif defined(__aarch64__)
++    uint64_t control;
++    asm volatile("mrs %0, fpcr" : "=r"(control));
++    return static_cast<uint32_t>(control);
++#else
++    return 0;
++#endif
 +  }
 +
    template<void(*spectralMorph)(const Wavetable::WavetableData*, int, poly_float*,
                                  FourierTransform*, float, int, const poly_float*)>
    void SynthOscillator::computeSpectralWaveBufferPair(int phase_update, int index, bool formant_shift,
-@@ -805,9 +822,36 @@
+@@ -805,9 +835,37 @@
        int last_harmonic = std::max<int>(0, WaveFrame::kWaveformSize * futils::exp2(-bin_shift));
        last_harmonic = std::min(last_harmonic, WaveFrame::kWaveformSize / 2);
  
@@ -100,6 +114,7 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
 +      source.last_harmonic = last_harmonic;
 +      source.shift = shift;
 +      memcpy(source.leftover, (mono_float*)fourier_buffer + poly_float::kSize + WaveFrame::kWaveformSize, sizeof(source.leftover));
++      source.float_mode = getFloatMode();
 +      bool same_wave = sameWaveSource(source, wave_sources_[buffer_index]);
 +      if (!same_wave || VCOMPAT_VERIFY_WAVE_REUSE) {
 +        spectralMorph(wavetable_data, table_index, fourier_buffer,
@@ -123,7 +138,7 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
 
 --- a/src/synthesis/producers/synth_oscillator.h
 +++ b/src/synthesis/producers/synth_oscillator.h
-@@ -291,6 +291,27 @@
+@@ -291,6 +291,29 @@
        const mono_float* next_buffers_[kNumBuffers];
        const mono_float* wave_buffers_[kNumBuffers];
        const mono_float* last_buffers_[kNumBuffers];
@@ -144,6 +159,8 @@ Test: oscillator_wave_reuse (verify build: every morph type, still and moving, t
 +        // functions do not clear it, and the inverse transform reads the Nyquist bin from
 +        // it (all four values with VCOMPAT_FFT_KISS_FIXED=0).
 +        mono_float leftover[poly_float::kSize] = { };
++        // The processor's rounding mode and flush-to-zero setting, which belong to the host.
++        uint32_t float_mode = 0;
 +      };
 +      static bool sameWaveSource(const WaveSource& a, const WaveSource& b);
 +      WaveSource wave_sources_[kNumBuffers];

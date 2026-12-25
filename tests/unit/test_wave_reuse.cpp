@@ -9,6 +9,7 @@
 #include "engine_internal.h"
 #include "wave_frame.h"
 #include "../test_support.h"
+#include "../fp_register.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -67,8 +68,8 @@ bool same(const std::vector<float>& a, const std::vector<float>& b) {
 
 // What changes while the chord is held, one step after another. Each one is something that a wave
 // depends on; the last is nothing at all.
-enum Moving { kAmount, kType, kFrame, kPitch, kUnison, kStill, kNumMoving };
-const char* const kMovingNames[] = {"amount", "type", "frame", "pitch", "unison", "nothing"};
+enum Moving { kAmount, kType, kFrame, kPitch, kUnison, kRounding, kStill, kNumMoving };
+const char* const kMovingNames[] = {"amount", "type", "frame", "pitch", "unison", "rounding mode", "nothing"};
 
 int main(int argc, char** argv) {
   if (argc < 2) return 2;
@@ -99,17 +100,21 @@ int main(int argc, char** argv) {
             if (moving == kPitch) player.engine().setPitchWheel(0.2f * float(step), 0);
             if (moving == kUnison) set("unison_voices", float(1 + (step * 3) % 8));
           }
+          // A host can hand over the processor in another rounding mode; the engine keeps it.
+          const auto host_mode = vtest::readFpRegister();
+          if (moving == kRounding && k != 3) vtest::writeFpRegister(vtest::kFpHostModes[step % 3]);
           player.render(audio[k], 20);
+          vtest::writeFpRegister(host_mode);
           if (step == 2 && k != 2) player.editTable(step);
         }
       }
       const std::string name = "morph " + std::to_string(morph) + ", moving " + kMovingNames[moving];
       CHECK_MSG(same(audio[0], audio[1]), (name + ": copying waves changes the sound").c_str());
       CHECK_MSG(!same(audio[0], audio[2]), (name + ": an edited wavetable still sounds like the old one").c_str());
-      if (moving != kStill && !(moving == kAmount && (morph == 0)))
+      if (moving != kStill && !(moving == kAmount && morph == 0) && !(moving == kRounding && !VTEST_HAVE_FP_REGISTER))
         CHECK_MSG(!same(audio[0], audio[3]), (name + ": the change is not heard").c_str());
       CHECK_MSG(std::any_of(audio[0].begin(), audio[0].end(), [](float v) { return v != 0.0f; }), name.c_str());
-      std::printf("%-32s %s\n", name.c_str(), same(audio[0], audio[1]) ? "identical with and without copying" : "DIFFERENT");
+      std::printf("%-34s %s\n", name.c_str(), same(audio[0], audio[1]) ? "identical with and without copying" : "DIFFERENT");
     }
   return TEST_SUMMARY("wave reuse");
 }
