@@ -71,24 +71,39 @@ with FFTW in place of KISS FFT, **only to estimate** what a platform with a fast
 
 | 99 of 100 blocks take at most | `7729997` | Candidate | `7729997`, fast transform | Candidate, fast transform |
 |---|---|---|---|---|
-| G8: heavy sound (limit 50) | 42.2 | 21.0 | 24.5 | 20.6 |
-| G8: change of preset (limit 75) | 92.6 | 91.5 | 69.9 | 69.8 |
-| Eight notes, one oscillator | 9.7 | 3.1 | 6.1 | 2.9 |
-| Sixteen notes | 19.3 | 5.7 | 7.4 | 5.2 |
-| Heavy sound, 16 notes | 75.9 | 43.2 | 40.2 | 33.5 |
-| Heavy sound, filter automated | 43.2 | 20.0 | 23.9 | 21.2 |
-| Heavy sound, vibrato on all voices | 45.6 | 25.2 | 21.9 | 20.3 |
-| Heavy sound, LFOs on wave position and two morphs | 42.9 | 37.1 | 25.6 | 21.3 |
-| Heavy sound, chord stabs four times a second | 42.6 | 43.1 | 23.7 | 24.7 |
-| Two oscillators, 8 voices, spread spectral morph (11 types) | 67 to 77 | 11 to 19 | 20 to 28 | 11 to 13 |
+| G8: heavy sound (limit 50) | 41.3 | 23.7 | 24.4 | 21.5 |
+| G8: change of preset (limit 75) | 94.9 | 77.2 | 73.2 | 71.8 |
+| Eight notes, one oscillator | 10.6 | 2.9 | 4.0 | 2.9 |
+| Sixteen notes | 19.2 | 5.1 | 7.4 | 5.3 |
+| Heavy sound, 16 notes | 74.4 | 33.7 | 40.9 | 33.5 |
+| Heavy sound, filter automated | 43.0 | 21.8 | 25.2 | 22.7 |
+| Heavy sound, vibrato on all voices | 42.5 | 26.5 | 25.2 | 22.4 |
+| Heavy sound, LFOs on wave position and two morphs | 42.0 | 36.2 | 25.2 | 25.0 |
+| Heavy sound, chord stabs four times a second | 44.0 | 43.8 | 26.4 | 26.4 |
+| Two oscillators, 8 voices, spread spectral morph (11 types) | 68 to 75 | 12 to 14 | 21 to 29 | 12 to 13 |
 
-All rows: `docs/evidence/candidate-0008-0009/`. The machine is shared: single values move by a few points, and the change of preset by much more
-(candidate: 91.5, 76.0 and 139.4 in three runs).
+All rows: `docs/evidence/candidate-0008-0009/`. Measured at `7591941`. The machine is shared: single values move by a few points, and the change of preset by more.
+An earlier series at `90d914f` gave the same picture, except that two of its three values for the change of preset were far off (91.5 and 139.4 beside 76.0).
 
 - **Held and slowly moving chords gain**, most with spread spectral morphs.
-- **The first block of a chord gains nothing**, because every new note needs its first wave. That is also why a change of preset gains nothing worth mentioning.
-- **G8 is judged on Apple Silicon and stays failed** (61.2 % and 100.6 % at `7729997`). With a fast transform the heavy sound gains about a sixth. That would not
-  bring 61.2 % below 50 % with certainty, and nothing here suggests that the change of preset gets below 75 %. Only a macOS run can tell.
+- **The first block of a chord gains nothing**, because every new note needs its first wave.
+- **The change of preset** gains with KISS FFT (the old engine, which still runs, copies its waves) and next to nothing with a fast transform. The new engine's first block, a chord start,
+  costs most of it.
+- **G8 is judged on Apple Silicon and stays failed** (61.2 % and 100.6 % at `7729997`). With a fast transform the heavy sound gained an eighth in this series and a sixth in the earlier one,
+  the change of preset about 2 %. That would leave the first near its limit, rather above than below, and the second above it. Only a macOS run can tell.
+
+### What would help the change of preset (a trial, not part of the candidate)
+
+Fading the old engine out over 5 ms and then the new one in over 5 ms, so that never two run at once, was tried in a scratch copy of the candidate
+(`EngineHost` only, about 25 lines; no vendored file). G8, change of preset, three runs each:
+
+| | Candidate | Candidate with the trial |
+|---|---|---|
+| KISS FFT | 80.0, 74.3, 77.2 | 53.5, 55.3, 53.2 |
+| Fast transform | 93.8, 68.2, 71.8 | 45.8, 48.6, 45.2 |
+
+`host_crossfade`, `host_lifecycle` and 100 rapid changes pass with it. Keys pressed in the first 5 ms still go to the old engine and start again in the new one, so they sound up to
+5 ms late, and the two sounds no longer overlap. It needs the owner's approval, tests of its own and a listening test.
 
 Memory: 0.2 MiB more for each engine (144.9 to 145.1 MiB for each further one). G9 stays failed.
 

@@ -13,8 +13,10 @@ section 18.
 - The complete suite passes in six builds (GCC, Clang, address and undefined-behaviour checks,
   thread check, self-check, `kiss_upstream`). Deliberately faulty versions are noticed.
 - 0 allocations for cyclic modulation instead of 85 for each cycle.
-- Held chords need about half the time with KISS FFT and about a sixth less with a fast
-  transform; note starts and the change of preset gain nothing. **G8 and G9 stay failed.**
+- Held chords need about half the time with KISS FFT and an eighth to a sixth less with a
+  fast transform; note starts gain nothing, the change of preset only with KISS FFT. **G8 and G9 stay
+  failed.** A trial that never runs two engines at once (not part of the candidate) lowers the
+  change of preset from about 77 to 53 %, with a fast transform from about 72 to 46 %.
 - DUB MACHINE, built with the candidate in a scratch copy, passes its own regression.
 - Not done: macOS, ARM64, fuzzing. T-FUZZ starts from zero for any new revision.
 

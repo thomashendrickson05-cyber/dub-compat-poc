@@ -1,0 +1,67 @@
+--- a/src/core/engine/engine_host.cpp	2026-12-25 21:48:24.438681523 +0000
++++ b/src/core/engine/engine_host.cpp	2026-12-26 01:11:09.846919568 +0000
+@@ -105,6 +105,7 @@
+   double sampleTime = 1.0 / 48000.0;
+   MidiAdapter<vital::SoundEngine> midi;
+   bool replayPending = false;
++  bool leaving() const { return fading && fadePos < fadeLength / 2; }
+ 
+   // -------------------------------------------------------------------- statistics
+   struct Stats {
+@@ -329,8 +330,11 @@
+       bump(stats.silentFramesNoEngine, static_cast<std::uint64_t>(size));
+     }
+     else {
+-      live->engine->process(size);
+-      const vital::poly_float* buffer = live->engine->output(0)->buffer;
++      const int half = fadeLength / 2;
++      const bool old = leaving();
++      vital::SoundEngine* engine = (old ? fading : live)->engine;
++      engine->process(size);
++      const vital::poly_float* buffer = engine->output(0)->buffer;
+       if (!fading) {
+         for (int i = 0; i < size; ++i) {
+           left[i] = buffer[i][0];
+@@ -338,15 +342,14 @@
+         }
+       }
+       else {
+-        fading->engine->process(size);
+-        const vital::poly_float* old = fading->engine->output(0)->buffer;
+         for (int i = 0; i < size; ++i) {
+-          const int k = std::min(fadePos + i, fadeLength);
+-          const float gainIn = fadeIn[static_cast<size_t>(k)];
+-          const float gainOut = fadeIn[static_cast<size_t>(fadeLength - k)];
+-          left[i] = gainIn * buffer[i][0] + gainOut * old[i][0];
+-          right[i] = gainIn * buffer[i][1] + gainOut * old[i][1];
++          const int k = old ? std::max(0, 2 * (half - fadePos - i)) : std::min(2 * (fadePos - half + i), fadeLength);
++          const float gain = fadeIn[static_cast<size_t>(std::min(k, fadeLength))];
++          left[i] = gain * buffer[i][0];
++          right[i] = gain * buffer[i][1];
+         }
++        if (old) fadePos = std::min(fadePos + size, half);
++        else
+         fadePos = std::min(fadePos + size, fadeLength);
+         finishFadeIfDone();
+       }
+@@ -371,16 +374,16 @@
+     scheduleChunks(numSamples, events, numEvents, kChunk, counts,
+       [&](int, int) {
+         applyControls();
+-        if (live) live->engine->correctToTime(seconds);
+-        if (fading) fading->engine->correctToTime(seconds);
+-        if (replayPending && live) {
++        if (leaving()) fading->engine->correctToTime(seconds);
++        else if (live) live->engine->correctToTime(seconds);
++        if (replayPending && live && !leaving()) {
+           midi.replay(*live->engine);
+           replayPending = false;
+         }
+       },
+       [&](const MidiEvent& e, int sampleInChunk) {
+         if (live)
+-          midi.process(*live->engine, e.data, std::min<int>(e.size, 3), sampleInChunk);
++          midi.process(*(leaving() ? fading : live)->engine, e.data, std::min<int>(e.size, 3), sampleInChunk);
+         else
+           bump(stats.eventsWithoutEngine);
+       },

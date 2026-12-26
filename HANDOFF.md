@@ -23,6 +23,10 @@
 - To repeat the comparison: build `compat-render` from both revisions, then
   `python3 -I tools/identity/compare_presets.py OLD NEW tests/fixtures EMPTY_FOLDER 200` and
   `python3 -I tools/identity/moving_sounds.py OLD NEW tests/fixtures EMPTY_FOLDER 300 SEED`.
+- **A trial, not part of the candidate:** changing presets without two engines running at once
+  (`docs/evidence/candidate-0008-0009/trial-fade-one-after-the-other.patch`, `EngineHost` only). It
+  would lower the G8 change-of-preset load by about a third. Do not apply it without the owner's
+  approval.
 - **Not approved:** adopting the candidate, any macOS run, any external fuzz job, merging pull
   request #1 or this branch, force-pushing, anything on `main`.
 
