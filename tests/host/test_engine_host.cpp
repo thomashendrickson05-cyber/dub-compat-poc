@@ -1358,7 +1358,10 @@ DetRoundResult detRound(int round, bool deterministic, int requestsPerLoader,
     CHECK(a.swapCount > 0 && a.swapCount < DetAudio::kMaxSwaps);
     if (a.swapCount <= 0) continue;
     const std::uint64_t finalId = a.swapId[static_cast<size_t>(a.swapCount - 1)];
-    const std::uint64_t swapFrame = a.swapFrame[static_cast<size_t>(a.swapCount - 1)];
+    // An engine that replaces another one starts when the old one has faded out: one chunk later at 48 kHz.
+    // Free-running effects (fx_chain.vital) hear the difference, so the reference starts at that frame too.
+    static_assert(kDetBlock == EngineHost::kChunk && EngineHost::kFadeOutSeconds * 48000 <= kDetBlock, "one block");
+    const std::uint64_t swapFrame = a.swapFrame[static_cast<size_t>(a.swapCount - 1)] + (a.swapCount > 1 ? kDetBlock : 0);
     CHECK_MSG(finalId == lastId, "the last engine to become live is the newest request");
     const auto scriptStart = static_cast<std::uint64_t>(a.scriptStart.load());
     Stereo reference, control;
@@ -1377,7 +1380,7 @@ DetRoundResult detRound(int round, bool deterministic, int requestsPerLoader,
       ++result.controlDiffered;
     }
     CHECK(allFinite(a.script) && rms(a.script, 0, a.script.l.size()) > 1e-4);
-    std::printf("multidet round %d (%s): host %d requests=%zu final=%s swaps=%d live-at-frame=%llu script-at-frame=%llu "
+    std::printf("multidet round %d (%s): host %d requests=%zu final=%s swaps=%d plays-from-frame=%llu script-at-frame=%llu "
                 "single-instance-equal=%s seed-sensitive=%s rms=%.4f\n",
                 round, deterministic ? "deterministic" : "NOT deterministic, negative control", h, map.size(),
                 names[p].c_str(), a.swapCount, (unsigned long long)swapFrame, (unsigned long long)scriptStart,

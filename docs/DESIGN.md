@@ -1164,3 +1164,6 @@ expected events: identical from the end of the fade on, bit for bit, for 14 situ
 block size and 9 pairs of sounds. `changenotes` measures the delay, plays 126 short notes around changes and plays at
 random over 132 changes;
 `host_midi_mock` does the latter 19,000 times with a model of the keys and pedals.
+One existing test needed another expectation, not another tolerance: `host_multidet` compares with an engine that starts at the
+frame of the change. A replacing engine now starts one chunk later, and `fx_chain.vital` has effects that run freely, so the
+reference starts at that frame too. It is still compared bit for bit.
