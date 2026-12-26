@@ -1,0 +1,50 @@
+One fault at a time in the code of change 4: [original] -> [fault], then the results of four tests (Linux x86-64, GCC 13.3).
+Fault 8 ran with the later changeover test, which has one more sound (20,805 checks); the others ran before that sound was added.
+
+1 [if (handover_)
+                noteStruck(channel, d1);
+              else
+] -> [if (handover_) noteStruck(channel, d1);
+]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 3 failures | EngineHost changeover: 20532 checks, 40 failures | EngineHost changenotes: 4267 checks, 56 failures | EngineHost crossfade: 976 checks, 0 failures
+2 [if (late_[channel][note]) return;  // released already; its release is on its way
+] -> []
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 53 failures | EngineHost changeover: 20532 checks, 0 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures
+3 [if (!struck_[c][n]) strikeIfSounding(engine, c, n);] -> [strikeIfSounding(engine, c, n);]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 39837 failures | EngineHost changeover: 20532 checks, 84 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures
+4 [else if (midi.starting())] -> [else if (false)]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20532 checks, 12 failures | EngineHost changenotes: 4267 checks, 117 failures | EngineHost crossfade: 976 checks, 0 failures
+5 [fadePos = last ? fadeOutLength : end;] -> [fadePos = end;]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20532 checks, 9 failures | EngineHost changenotes: 4267 checks, 4 failures | EngineHost crossfade: 976 checks, 0 failures
+6 [ || end + size > fadeOutLimit] -> []
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20532 checks, 6 failures | EngineHost changenotes: 4267 checks, 4 failures | EngineHost crossfade: 976 checks, 0 failures
+7 [midi.process(playing(), e.data] -> [midi.process(*live->engine, e.data]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20532 checks, 36 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures
+8 [playing().correctToTime(seconds);] -> [live->engine->correctToTime(seconds);]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20805 checks, 1 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures
+9 [        if (leaving()) return;
+] -> []
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20532 checks, 142 failures | EngineHost changenotes: 4267 checks, 58 failures | EngineHost crossfade: 976 checks, 0 failures
+10 [if (midi.starting()) midi.finishHandover(*live->engine);
+] -> []
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20532 checks, 0 failures | EngineHost changenotes: 4267 checks, 1 failures | EngineHost crossfade: 976 checks, 0 failures
+11 [if (handover_ && struck_[channel][n] && sustained_] -> [if (false && struck_[channel][n] && sustained_]
+    T-MIDI mock (adapter + chunk scheduler): 14486420 checks, 666 failures | EngineHost changeover: 20532 checks, 4 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures
+12 [fadePos - fadeOutLength + i, length] -> [fadePos + i, length]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20532 checks, 55 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures
+13 [playing().correctToTime(seconds);] -> [if (leaving()) playing().correctToTime(seconds);]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures | EngineHost changeover: 20532 checks, 12 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures
+14 [        starting_ = handover_;
+        handover_ = false;
+] -> [        starting_ = handover_;
+        handover_ = false;
+        forgetStruck();
+]
+    T-MIDI mock (adapter + chunk scheduler): 14486420 checks, 2711 failures | EngineHost changeover: 20532 checks, 4 failures | EngineHost changenotes: 4267 checks, 15 failures | EngineHost crossfade: 976 checks, 0 failures
+15 [        lateCount_ = 0;
+        forgetStruck();
+] -> [        lateCount_ = 0;
+]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 10 failures | EngineHost changeover: 20532 checks, 0 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures
+16 [            struck_[channel][n] = 0;  // over] -> [            (void)0;  // over]
+    T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 4 failures | EngineHost changeover: 20532 checks, 0 failures | EngineHost changenotes: 4267 checks, 0 failures | EngineHost crossfade: 976 checks, 0 failures

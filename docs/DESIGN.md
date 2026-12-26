@@ -1161,7 +1161,7 @@ exceed 5 ms by one chunk. Below 25.6 kHz one chunk is longer than 5 ms.
 
 `tests/host` mode `changeover` compares the result with an engine that was started at that very moment with the
 expected events: identical from the end of the fade on, bit for bit, for 14 situations, 27 combinations of rate and
-block size and 9 pairs of sounds. `changenotes` measures the delay, plays 126 short notes around changes and plays at
+block size and 10 pairs of sounds. `changenotes` measures the delay, plays 126 short notes around changes and plays at
 random over 132 changes;
 `host_midi_mock` does the latter 19,000 times with a model of the keys and pedals.
 One existing test needed another expectation, not another tolerance: `host_multidet` compares with an engine that starts at the

@@ -407,10 +407,13 @@ struct ChangeCase {
   std::vector<TimedEvent> first = {};  // from the start of the new engine on, in its first chunk
 };
 
-// A fixture, or "synced": a sound whose level follows an LFO that runs with the time line.
+// A fixture, or a sound that runs with the time line: "synced" by an LFO, which asks for the time when a note starts,
+// "synced random" by a random source, which stands still if a chunk does not tell it the time.
 using Route = std::pair<std::string, std::string>;
 std::vector<std::uint8_t> withModulations(const std::vector<Route>& routes, const std::vector<std::pair<std::string, double>>& settings = {});
 std::vector<std::uint8_t> changeSound(const std::string& name) {
+  if (name == "synced random")
+    return withModulations({{"random_1", "osc_1_level"}}, {{"random_1_sync_type", 1}, {"random_1_sync", 0}, {"random_1_frequency", 4}, {"modulation_1_amount", 0.9}});
   if (name != "synced") return fixture(name);
   return withModulations({{"lfo_1", "osc_1_level"}}, {{"lfo_1_sync_type", 1}, {"lfo_1_sync", 0}, {"lfo_1_frequency", 2.3}, {"modulation_1_amount", 0.6}});
 }
@@ -556,6 +559,7 @@ void testChangeover() {
   for (const char* to : {"wavetable_modifiers.vital", "filters_each.vital", "fx_chain.vital", "oversampling_4x.vital", "sample_osc.vital"})
     checkChange(cases[3], "osc_three_unison.vital", to, 48000, 256, false);
   checkChange(cases[3], "synced", "synced", 48000, 64, false);
+  checkChange(cases[3], "synced random", "synced random", 48000, 64, false);
   const auto allocAfter = vcompat_alloc::snapshot();
   ALLOC_CHECK(allocAfter.allocations == allocBefore.allocations && allocAfter.frees == allocBefore.frees, "changeover: allocations/frees in process");
 }
