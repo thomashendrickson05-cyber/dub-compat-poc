@@ -1,0 +1,63 @@
+Engine test suite (Linux x86-64, 2026-12-26). Engine code 3af24b9 in all runs.
+
+== first run: GCC and the self-check with the tests of 3af24b9, the other four with those of 83b26b8
+gcc build 0 warnings outside upstream 0
+gcc: 	 44 - host_multidet (Failed)
+gcc: 45/52 Test #44: host_multidet ....................***Failed   23.85 sec
+gcc: 98% tests passed, 1 tests failed out of 52
+gcc: 100% tests passed, 0 tests failed out of 2
+gcc done 05:59:20
+verify build 0 warnings outside upstream 0
+verify: 	 44 - host_multidet (Failed)
+verify: 45/52 Test #44: host_multidet ....................***Failed   23.39 sec
+verify: 98% tests passed, 1 tests failed out of 52
+verify: 100% tests passed, 0 tests failed out of 2
+verify done 06:11:47
+clang build 0 warnings outside upstream 0
+clang: 100% tests passed, 0 tests failed out of 52
+clang: 100% tests passed, 0 tests failed out of 2
+clang done 06:26:23
+kissup build 0 warnings outside upstream 0
+kissup: 100% tests passed, 0 tests failed out of 49
+kissup: 100% tests passed, 0 tests failed out of 2
+kissup done 06:43:27
+asan build 0 warnings outside upstream 0
+asan:  8/52 Test  #5: preset_load ......................***Timeout 180.14 sec
+asan: 98% tests passed, 1 tests failed out of 52
+asan: 100% tests passed, 0 tests failed out of 2
+asan done 07:48:21
+tsan build 0 warnings outside upstream 0
+tsan: 	 38 - host_alloc (Skipped)
+tsan: 	 39 - host_cycles (Skipped)
+tsan: 100% tests passed, 0 tests failed out of 52
+tsan: 36/52 Test #38: host_alloc .......................***Skipped   0.03 sec
+tsan: 37/52 Test #39: host_cycles ......................***Skipped   0.04 sec
+tsan: 100% tests passed, 0 tests failed out of 2
+tsan done 08:43:43
+
+preset_load of the asan build stopped at its limit of 180 s because other jobs used the machine; alone it passes:
+1/1 Test #5: preset_load ......................   Passed   61.43 sec
+100% tests passed, 0 tests failed out of 1
+
+== host_multidet (corrected, 83b26b8) and host_changeover (one more sound, a212a71) in every build
+gcc build 0 warnings 0
+gcc: 100% tests passed, 0 tests failed out of 2
+verify build 0 warnings 0
+verify: 100% tests passed, 0 tests failed out of 2
+clang build 0 warnings 0
+clang: 100% tests passed, 0 tests failed out of 2
+kissup build 0 warnings 0
+kissup: 100% tests passed, 0 tests failed out of 2
+asan build 0 warnings 0
+asan: 100% tests passed, 0 tests failed out of 2
+tsan build 0 warnings 0
+tsan: 100% tests passed, 0 tests failed out of 2
+
+== the complete suite once more on exactly a212a71 (engine code unchanged since 3af24b9)
+commit a212a71a3b611d2da91659da2d5f808b8ab9f33e clean: 0 files changed
+gcc build 0 warnings outside upstream 0
+gcc: 100% tests passed, 0 tests failed out of 52
+gcc: 100% tests passed, 0 tests failed out of 2
+verify build 0 warnings outside upstream 0
+verify: 100% tests passed, 0 tests failed out of 52
+verify: 100% tests passed, 0 tests failed out of 2

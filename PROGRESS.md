@@ -1,4 +1,20 @@
 # Progress log (newest first)
+
+## 2026-12-26: final engine candidate, four improvements, tested on Linux; not adopted
+
+The owner approved preparing and fully validating one combined candidate on `candidate/final-engine`:
+patches 0008, 0009 and 0010, and a change of preset that fades the old engine out before the new one
+fades in. Engine code: `3af24b9`. Results, limits and speed: `docs/FINAL_CANDIDATE.md`.
+
+- Bit-identical to `7729997` in everything compared, except the first 10 ms after a change of preset, as intended: 373 presets in three
+  builds, 900 moving sounds, 400 changes of preset, and in an emulated ARM64 build 233 presets and 100 moving sounds.
+- The complete suite passes in six builds. `host_multidet` needed another starting point for its reference (`83b26b8`); no limit was changed.
+  Sixteen deliberate faults are all noticed, one of them only after a sound was added to `host_changeover` (`a212a71`).
+- On Linux: heavy sound 20 instead of 45 % of a block's time (20 instead of 25 with a fast transform), change of preset 50 instead of 91 %
+  (45 instead of 66), first engine 125.1 instead of 154.7 MiB. **G8 and G9 stay failed** until Apple Silicon has been measured.
+- DUB MACHINE, built with it in a scratch copy, passes its regression; projects open bit-identically in both directions.
+- Not done: macOS, listening test, fuzzing (0 executions on this revision; T-FUZZ waits for the owner's approval of the final revision).
+
 ## G9 publication and follow-up validation
 
 The isolated head 012d234 was published. See [G9 follow-up](docs/G9_FOLLOWUP.md) and [logs](docs/evidence/g9-followup/). The exact file-source discrepancy follows the compiler used for common.cpp. The original Clang 18 failure is preserved. No integration decision was made.

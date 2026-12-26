@@ -1,6 +1,6 @@
 # Final engine candidate: four improvements on one branch
 
-Branch `candidate/final-engine`, 2026-12-26. Tested code: `3af24b9c4bbca5b2903fd53c48e32812b8df97e7`; later commits are tools, documents and evidence.
+Branch `candidate/final-engine`, 2026-12-26. Tested engine code: `3af24b9c4bbca5b2903fd53c48e32812b8df97e7`; later commits change no engine code, only two tests (`83b26b8`, `a212a71`), tools, documents and evidence.
 **A proposal for the owner, not adopted.** DUB MACHINE keeps using `7729997` until the owner approves another revision. No macOS run was done for it and no fuzzing.
 
 ## What is in it
@@ -23,4 +23,93 @@ Changes 1 to 3 change no sample. Change 4 changes the first 10 ms after a new pr
 - A key pressed in exactly those milliseconds sounds only in the new sound, after 2.7 to 2.9 ms with usual block sizes and 5.02 ms at the most.
 - The same happens whenever the host loads a new engine, also for the same preset with an edited structure.
 
-@@RESULTS@@
+## Is everything else the same sound?
+
+Compared with a build of `7729997`, sample by sample, Linux x86-64:
+
+| Build | Presets | Moving sounds |
+|---|---|---|
+| GCC 13.3 | 373 play, 463,017,154 bytes, **0 differ** | 300, 543,991,784 bytes, **0 differ** |
+| GCC 13.3 with the self-check | the same presets, **0 differ** | 300 others, 554,825,464 bytes, **0 differ** |
+| Clang 18 with FMA | the same presets, **0 differ** | 300 others, 549,587,128 bytes, **0 differ** |
+
+**Changes of preset** (`tools/identity/after_change.py`): 400 changes between random pairs of 175 presets, with held notes. After the change (159,870,720 bytes) **0 differ**.
+During the fade-in 356 of them differ, as intended.
+
+## Notes and pedals
+
+| Test | Checks | Failed |
+|---|---|---|
+| `host_midi_mock`: 19,000 random performances around changes against a model of keys and pedals | 14,486,421 | 0 |
+| `changeover`: 62 changes: 14 situations, 27 rates and block sizes, 10 pairs of sounds; compared bit for bit with an engine started at that moment | 20,805 | 0 |
+| `changenotes`: delays, 126 short notes, 132 changes in random playing | 4,267 | 0 |
+| `host_crossfade`, `host_timing`, `host_lifecycle`, `host_saturation`, `host_retire` | 976, 193, 275, 17, 41 | 0 |
+
+**Would a mistake be noticed?** Sixteen faults were put into the new code on purpose, one at a time. Each makes at least one of the first three tests or `host_crossfade` fail. One of them was
+found by none of these at first: during the fade-out, the time line went to the new engine instead of the old one. A sound with a random source that follows
+the time line was added to `changeover`; it notices the fault. All of them: `evidence/final-candidate/deliberate-faults.txt`.
+
+**Musical check** with three generated sounds, before and after, by measurement (the owner has not listened yet):
+
+- A chord struck together with the change reaches its level 2 to 4 ms later.
+- A bass or chord held through the change is 2.5 to 4 dB quieter in the first 20 ms, 10 dB if a slowly rising pad follows.
+- The click of the old sound is smaller: -66 dB instead of -50 dB above 2 kHz for a low chord.
+
+## Tests
+
+The engine's complete suite, all of `ctest`, the timing tests alone afterwards:
+
+| Build | Result |
+|---|---|
+| GCC 13.3 | 52 of 52, timing 2 of 2, also on exactly the final commit |
+| GCC 13.3, self-check on (`VCOMPAT_VERIFY_WAVE_REUSE`) | 52 of 52, timing 2 of 2, also on exactly the final commit |
+| Clang 18 | 52 of 52, timing 2 of 2 |
+| GCC 13.3, `kiss_upstream`, self-check on | 49 of 49, timing 2 of 2 |
+| Clang 18, address and undefined-behaviour checks, self-check on | 52 of 52, timing 2 of 2; `preset_load` met its limit of 180 s while the machine was overloaded and passes alone in 61 s |
+| Clang 18, thread check | 50 of 52, timing 2 of 2; the two that count memory (`host_alloc`, `host_cycles`) cannot run under this check and are skipped |
+
+`host_multidet` compares with an engine that starts at the frame of the change. A replacing engine now starts one chunk later, so the start of its reference was moved (`83b26b8`, test only). It still
+compares bit for bit; no threshold and no stored result was changed. The first two builds had run it with the old expectation, where it failed. It and `host_changeover` were built and run again in all
+six builds after the last change of a test (`a212a71`): both pass in all six.
+
+**ARM64, emulated** (GCC 13 for `aarch64`, run with QEMU; not a Mac, not Apple's compiler or Fourier transform): the MIDI model, `ring_storage` (49,581,498 checks), wave reuse and six modes of `test_engine_host` pass; 233 presets and 100 moving sounds are bit-identical to an ARM64 build of `7729997`.
+`evidence/final-candidate/arm64-emulated.txt`.
+
+`verify_upstream` passes.
+
+## Inside DUB MACHINE
+
+DUB MACHINE's unified instrument and the experimental plug-in, built with this engine in a scratch copy: its complete regression passes in two builds (GCC; Clang with FMA), its longest tests also under
+the address, undefined-behaviour and thread checks. Projects and library sounds written with one engine open bit-identically with the other, in both directions.
+
+## Speed and memory
+
+This computer only, 48 kHz, 128 samples, median of three runs, 99 of 100 blocks at or below; per cent of a block's time. All runs: `evidence/final-candidate/bench_engine.tsv`.
+
+| | `7729997` | Final candidate | `7729997`, fast transform | Final candidate, fast transform |
+|---|---|---|---|---|
+| G8 heavy sound (limit 50) | 44.7 | **20.2** | 24.8 | **19.8** |
+| G8 change of preset (limit 75) | 91.2 | **50.5** | 65.8 | **45.0** |
+| Eight notes, one oscillator | 9.8 | 3.2 | 3.6 | 2.9 |
+| Sixteen notes | 20.9 | 4.7 | 6.7 | 5.3 |
+| G9 first engine, worst case, MiB (limit 128) | 154.7 | **125.1** | 156.5 | **127.0** |
+| First engine, usual case, MiB | 145.6 | 114.5 | 147.5 | 116.3 |
+| Each further engine, usual case, MiB | 144.9 | 113.7 | 144.9 | 113.7 |
+
+"Fast transform" is a build with FFTW, for measuring only. Apple's transform is a fast one too, so these two columns are the better guess for a Mac, not a
+prediction. The change of preset gains with both; the heavy sound gains much less with a fast transform. G9 has only 1 MiB of room there.
+
+## Open
+
+- **G8 and G9 are judged on Apple Silicon and stay failed** until a macOS run has shown otherwise. All numbers here are from Linux.
+- macOS ARM64: build, tests, bit identity, speed, memory.
+- **T-FUZZ** (10,000,000 executions of `fuzz_preset`) was not started. It begins with zero on the revision that the owner approves. A part of it should run with
+  `-DVCOMPAT_VERIFY_WAVE_REUSE=ON`: then a wrongly copied wave is a crash that the fuzzer finds.
+- A listening test of change 4.
+- A sound with a very long sample or many wavetables of its own still needs more than 128 MiB.
+- Known and accepted limits of change 4: `DESIGN.md` section 19.
+- Everything that was open at `7729997` is still open.
+
+## Recommendation
+
+Use this revision as the final one, in this order: one macOS run with it (G8, G9, bit identity), a listening test, the owner's decision to adopt it, and only then the long fuzz test.

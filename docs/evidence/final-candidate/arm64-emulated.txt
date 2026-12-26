@@ -1,0 +1,21 @@
+ARM64, emulated: GCC 13 cross build for aarch64, run with qemu-aarch64-static on Linux x86-64, 2026-12-26. Not a Mac, not Apple's compiler, not Apple's Fourier transform.
+Compared: a build of the pinned revision 7729997 with this candidate (3af24b9), both for aarch64.
+
+arm build 0
+T-MIDI mock (adapter + chunk scheduler): 14486421 checks, 0 failures
+ring_storage: 49581498 checks, 0 failures
+wave reuse: 659 checks, 0 failures
+timing: EngineHost timing: 193 checks, 0 failures
+crossfade: EngineHost crossfade: 976 checks, 0 failures
+cycles: EngineHost cycles: 130 checks, 0 failures
+changenotes: EngineHost changenotes: 4267 checks, 0 failures
+changeover: EngineHost changeover: 20532 checks, 0 failures
+07:05:57
+== moving
+100 random moving sounds; 100 play (96 not silent), 0 are refused or fail; 191167072 bytes compared
+different: 0
+== presets
+174 generated presets and 60 random variations; 233 play, 1 are refused by both or fail; 298522634 bytes compared
+different: 0
+not played version_2_0.vital [2, 2]
+09:06:41

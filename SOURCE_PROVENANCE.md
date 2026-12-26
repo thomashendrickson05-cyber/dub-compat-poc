@@ -18,7 +18,7 @@ Where every piece of this repository came from. Hashes are git blob SHA-1s
 | Files | 199, listed with hash and line count in `third_party/vital/MANIFEST.tsv`: 188 engine-closure files (32,526 lines; = handoff Appendix A, 0 mismatches), 2 unity-build files, 7 bundled third-party files, upstream `LICENSE` and `README.md` |
 | Retrieval | `tools/scripts/fetch_upstream.sh` (blobless clone, checkout of the needed paths, copy of manifest files only, blob-hash verification) |
 | Unmodified reference | `third_party/vital/pristine/` (exact bytes; verified by `verify_upstream.sh`) |
-| Local modifications | 9 patches (6 of them until P3; 0008 and 0009 are candidates) in `third_party/vital/patches/` touching 18 files; see `docs/DESIGN.md` section 5 |
+| Local modifications | 10 patches (6 of them until P3; 0008, 0009 and 0010 are candidates) in `third_party/vital/patches/` touching 19 files; see `docs/DESIGN.md` section 5 |
 | Not vendored | GUI, MIDI application code, `synth_base`, `startup`, authentication, networking (Firebase), plug-in wrappers, presets, wavetables, skins, fonts, icons, upstream's bundled JUCE |
 
 Unity-build files (manifest kind `unity`):
@@ -252,3 +252,9 @@ The scripts in docs/evidence/g9-followup are local project diagnostics
 (AGPL-3.0-only). All inputs derive from the project's own fixtures. Debian
 Clang 19.1.7-3+b1 and the earlier Clang 18.1.8 environment were used for
 comparison only. No compiler or additional upstream source was vendored.
+
+## 15. Change of preset, one engine after the other (2026-12-26)
+
+Changes to this project's own files `include/vcompat/engine_host.h`, `src/core/engine/engine_host.cpp`, `src/core/midi_adapter.h` and `src/core/chunk_scheduler.h`,
+the tests `tests/host/test_midi_adapter.cpp` and `tests/host/test_engine_host.cpp`, and `tools/identity/after_change.py` and `play_changes.cpp`. All written for this project (AGPL-3.0-only). No vendored file was changed for it, and no third-party
+code, preset or sample was added.
