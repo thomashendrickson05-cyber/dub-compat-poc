@@ -9,7 +9,8 @@
 //   * exactly one audio thread: process
 // process() never allocates, frees, locks, blocks, touches files or destroys an
 // engine. Engines are built on the host's builder thread, published through an
-// atomic slot, crossfaded over 10 ms (equal power), handed to a bounded
+// atomic slot, changed over within 10 ms (the old engine fades out, then the new one
+// starts and fades in; the two never render in the same chunk), handed to a bounded
 // preallocated retire queue and destroyed by serviceRetired() (or by the builder
 // thread if superseded before publication). See docs/DESIGN.md section 12.
 #pragma once
@@ -136,7 +137,13 @@ namespace vcompat {
         std::function<void(const EngineLifetimeEvent&)> lifetimeObserver;
       };
 
+      // A change of engine takes this long. Its first part is the fade-out of the old engine:
+      // kFadeOutSeconds, rounded up to whole chunks of kChunk frames (128 frames at 44.1 and
+      // 48 kHz), and with any steady block size at most half of kCrossfadeSeconds (from
+      // 25.6 kHz on). A note struck in that part sounds as soon as the new engine starts, so
+      // it can be late by as much.
       static constexpr double kCrossfadeSeconds = 0.010;
+      static constexpr double kFadeOutSeconds = 0.0025;
       static constexpr int kChunk = 128;  // vital::kMaxBufferSize
 
       EngineHost();
@@ -163,7 +170,7 @@ namespace vcompat {
       std::vector<LoadOutcome> takeLoadOutcomes();
 
       // Audio thread. out[0] = left, out[1] = right, numSamples in [0, maxBlock].
-      // Output is the raw engine output (no gain except during a crossfade).
+      // Output is the raw engine output (no gain except while engines change).
       void process(float* const* out, int numSamples, const MidiEvent* events, int numEvents);
 
       // Destroys retired engines on the calling (non-audio) thread. Returns the number

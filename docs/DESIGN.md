@@ -468,8 +468,9 @@ mutex and the upstream `CircularQueue` are not a host publication protocol.
 - FP: MXCSR is saved, FTZ/DAZ set for processing (upstream engines leave denormal
   handling changed; JUCE wrappers set `ScopedNoDenormals`), recorded in the statistics,
   and restored before returning.
-- Crossfade: 10 ms equal-power (sin/cos table built in `prepare`, exact 0 and 1
-  endpoints). The first engine starts without a fade.
+- Change of engine: 10 ms, **one engine after the other** since the final candidate (section 19;
+  up to `7729997` both rendered during an equal-power crossfade). The first engine starts without a
+  fade.
 - Events go only to the live engine. On a swap, the adapter replays held controller
   state (pitch, mod wheel, pressure, slide, sustain, sostenuto) and then re-strikes held
   notes on the new engine in its first chunk (spec rule 4, extended: D9).
@@ -1125,3 +1126,39 @@ serialization, or publication and retirement logic changes. The storage test
 compares a full mirror with the compact implementation through the actual
 interpolator. Its rate sweep exercises synthetic fractional delays, separately
 from the full engine render comparisons.
+
+## 19. Final candidate: one engine after the other (2026-12-26)
+
+Up to `7729997` a new engine started at once and was crossfaded with the old one for 10 ms, so
+both rendered in the same blocks. That is the most expensive moment of all (G8, second limit).
+Since the final candidate `EngineHost` renders **exactly one engine in each chunk**:
+
+1. **Fade-out.** The old engine goes on alone and fades out with a raised cosine: 2.5 ms rounded
+   up to whole chunks, 128 frames (2.7 ms) at 44.1 and 48 kHz. A chunk is the smallest step in
+   which the new engine can start. With a steady block size that does not fit, the fade ends
+   with the last chunk before 5 ms and is stretched to end exactly there.
+2. **Start.** The new engine gets the controllers and the notes held **at that moment**
+   (`MidiAdapter::replay`, as before) and fades in for the rest of the 10 ms, equal power curve.
+
+The fade-out clicks less than the old 10 ms one although it is shorter: the cosine is flat at both ends, the
+old curve ended with a corner. Peak above 2 kHz for a low chord: -66 dB instead of -50 dB.
+
+**Events during the fade-out** go to the old engine, except new notes:
+
+| Event | Old engine | New engine |
+|---|---|---|
+| note struck | not told: it would only be heard as a click of the old sound | struck at its start, after the notes held before, in the order played. Late by at most the fade-out |
+| key released that was held before | released | not struck |
+| note struck and released | not told | struck at its start and released one chunk later (a voice takes one event in each chunk). Not lost |
+| pedal, wheel, bend, pressure, slide | as usual | gets the state at its start |
+| all notes off, all sound off | as usual | nothing is struck |
+
+Limits: an aftertouch message for one key in those milliseconds is not repeated for the new
+engine (nor was it before, for held keys). If a note is struck and released and *then* the pedal goes down, all within
+the fade-out, the pedal keeps the note until it is lifted. A host that changes its block size all the time can
+exceed 5 ms by one chunk. Below 25.6 kHz one chunk is longer than 5 ms.
+
+`tests/host` mode `changeover` compares the result with an engine that was started at that very moment with the
+expected events: identical from the end of the fade on, bit for bit, for 12 situations, 27 combinations of rate and
+block size and 7 pairs of sounds. `changenotes` measures the delay and plays at random over 132 changes;
+`host_midi_mock` does the latter 19,000 times with a model of the keys and pedals.

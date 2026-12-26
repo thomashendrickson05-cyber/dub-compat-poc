@@ -66,4 +66,16 @@ namespace vcompat {
     table[length] = 1;
   }
 
+  // Fade-out before another engine takes over: a raised cosine from exactly 1 to exactly 0.
+  // Nothing else sounds meanwhile, so equal power does not matter; both ends are flat, and
+  // that is what keeps a fade this short from clicking.
+  template <class Float>
+  void fadeOutTable(Float* table, int length) {
+    const double pi = 3.14159265358979323846;
+    for (int k = 0; k <= length; ++k)
+      table[k] = static_cast<Float>(0.5 + 0.5 * std::cos(pi * k / length));
+    table[0] = 1;
+    table[length] = 0;
+  }
+
 } // namespace vcompat

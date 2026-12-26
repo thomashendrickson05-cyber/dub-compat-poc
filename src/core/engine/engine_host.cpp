@@ -98,13 +98,19 @@ struct EngineHost::Impl {
   Hosted* live = nullptr;
   Hosted* fading = nullptr;
   Hosted* finished = nullptr;  // fade complete, waiting for space in retired
+  // A change of engine: the old one fades out for the first fadeOutLength frames, then the
+  // new one starts and fades in until fadeLength. Never both in one chunk.
   int fadePos = 0;
   int fadeLength = 1;
-  std::vector<float> fadeIn;   // sin(t * pi / 2), t = k / fadeLength, k = 0..fadeLength
+  int fadeOutLength = 0;
+  int fadeOutLimit = 0;        // with a steady block size the new engine starts at the latest here
+  std::vector<float> fadeIn;   // equalPowerTable, 0..fadeLength - fadeOutLength
+  std::vector<float> fadeOut;  // fadeOutTable, 0..fadeOutLength
   double seconds = 0.0;
   double sampleTime = 1.0 / 48000.0;
   MidiAdapter<vital::SoundEngine> midi;
   bool replayPending = false;
+  bool leaving() const { return fading && fadePos < fadeOutLength; }
 
   // -------------------------------------------------------------------- statistics
   struct Stats {
@@ -280,6 +286,8 @@ struct EngineHost::Impl {
     next->published = true;
     bump(stats.swaps);
     if (live) {
+      if (midi.hasLateReleases()) midi.sendLateReleases(*live->engine);
+      midi.beginHandover();
       fading = live;
       fadePos = 0;
       crossfading.store(true, std::memory_order_relaxed);
@@ -322,6 +330,9 @@ struct EngineHost::Impl {
     fading = nullptr;
   }
 
+  // The engine that renders this chunk and receives its events. Only with a live engine.
+  vital::SoundEngine& playing() { return *(leaving() ? fading : live)->engine; }
+
   void renderChunk(float* left, float* right, int size) {
     if (!live) {
       std::fill(left, left + size, 0.0f);
@@ -329,23 +340,37 @@ struct EngineHost::Impl {
       bump(stats.silentFramesNoEngine, static_cast<std::uint64_t>(size));
     }
     else {
-      live->engine->process(size);
-      const vital::poly_float* buffer = live->engine->output(0)->buffer;
+      vital::SoundEngine& engine = playing();
+      engine.process(size);
+      const vital::poly_float* buffer = engine.output(0)->buffer;
       if (!fading) {
         for (int i = 0; i < size; ++i) {
           left[i] = buffer[i][0];
           right[i] = buffer[i][1];
         }
       }
-      else {
-        fading->engine->process(size);
-        const vital::poly_float* old = fading->engine->output(0)->buffer;
+      else if (leaving()) {
+        // The last chunk of the fade-out is the one that reaches its length, or after which
+        // another one of this size would go past the limit. The fade ends exactly with it.
+        const int end = fadePos + size;
+        const bool last = end >= fadeOutLength || end + size > fadeOutLimit;
+        const float step = last ? static_cast<float>(fadeOutLength - fadePos) / static_cast<float>(size) : 1.0f;
         for (int i = 0; i < size; ++i) {
-          const int k = std::min(fadePos + i, fadeLength);
-          const float gainIn = fadeIn[static_cast<size_t>(k)];
-          const float gainOut = fadeIn[static_cast<size_t>(fadeLength - k)];
-          left[i] = gainIn * buffer[i][0] + gainOut * old[i][0];
-          right[i] = gainIn * buffer[i][1] + gainOut * old[i][1];
+          const float at = static_cast<float>(fadePos) + step * static_cast<float>(i);
+          const int k = std::min(static_cast<int>(at), fadeOutLength - 1);
+          const float a = fadeOut[static_cast<size_t>(k)], b = fadeOut[static_cast<size_t>(k + 1)];
+          const float gain = a + (at - static_cast<float>(k)) * (b - a);
+          left[i] = gain * buffer[i][0];
+          right[i] = gain * buffer[i][1];
+        }
+        fadePos = last ? fadeOutLength : end;
+      }
+      else {
+        const int length = fadeLength - fadeOutLength;
+        for (int i = 0; i < size; ++i) {
+          const float gain = fadeIn[static_cast<size_t>(std::min(fadePos - fadeOutLength + i, length))];
+          left[i] = gain * buffer[i][0];
+          right[i] = gain * buffer[i][1];
         }
         fadePos = std::min(fadePos + size, fadeLength);
         finishFadeIfDone();
@@ -371,16 +396,19 @@ struct EngineHost::Impl {
     scheduleChunks(numSamples, events, numEvents, kChunk, counts,
       [&](int, int) {
         applyControls();
-        if (live) live->engine->correctToTime(seconds);
-        if (fading) fading->engine->correctToTime(seconds);
-        if (replayPending && live) {
+        if (!live) return;
+        playing().correctToTime(seconds);
+        if (leaving()) return;
+        if (replayPending) {
           midi.replay(*live->engine);
           replayPending = false;
         }
+        else if (midi.hasLateReleases())
+          midi.sendLateReleases(*live->engine);
       },
       [&](const MidiEvent& e, int sampleInChunk) {
         if (live)
-          midi.process(*live->engine, e.data, std::min<int>(e.size, 3), sampleInChunk);
+          midi.process(playing(), e.data, std::min<int>(e.size, 3), sampleInChunk);
         else
           bump(stats.eventsWithoutEngine);
       },
@@ -422,8 +450,14 @@ bool EngineHost::prepare(double sampleRate, int maxBlock) {
   }
   d.blockLimit.store(maxBlock);
   d.fadeLength = std::max(1, static_cast<int>(std::lround(kCrossfadeSeconds * sampleRate)));
-  d.fadeIn.assign(static_cast<size_t>(d.fadeLength) + 1, 0.0f);
-  equalPowerTable(d.fadeIn.data(), d.fadeLength);
+  // 2.5 ms rounded up to whole chunks: 128 frames at 44.1 and 48 kHz. The new engine can
+  // only start with a chunk, so a length in between would only add silence.
+  d.fadeOutLimit = d.fadeLength / 2;
+  d.fadeOutLength = std::min((static_cast<int>(kFadeOutSeconds * sampleRate) + kChunk - 1) / kChunk * kChunk, d.fadeOutLimit);
+  d.fadeOut.assign(static_cast<size_t>(d.fadeOutLength) + 1, 0.0f);
+  if (d.fadeOutLength) fadeOutTable(d.fadeOut.data(), d.fadeOutLength);
+  d.fadeIn.assign(static_cast<size_t>(d.fadeLength - d.fadeOutLength) + 1, 0.0f);
+  equalPowerTable(d.fadeIn.data(), d.fadeLength - d.fadeOutLength);
   d.fadePos = 0;
   d.seconds = 0.0;
   d.sampleTime = 1.0 / sampleRate;

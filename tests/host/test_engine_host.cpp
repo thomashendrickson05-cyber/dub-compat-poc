@@ -2,7 +2,11 @@
 // P4 EngineHost tests against the real engine. One executable, one mode per CTest:
 //   lifecycle  prepare/process/load/reject/re-prepare, controls, BPM, FP register, variable blocks
 //   timing     sample-accurate note onsets (127/128/129 in 300-frame blocks, other layouts)
-//   crossfade  10 ms equal-power transition, held-note re-strike, no crossfade for the first engine
+//   crossfade  the 10 ms change of engine, held-note re-strike, no fade for the first engine
+//   changeover the old engine fades out, then the new one starts: every sound after the change equals,
+//              bit for bit, an engine started at that moment with the keys held then
+//   changenotes  the delay of a note struck with a change, for many block sizes; random playing
+//              over many changes leaves no note behind
 //   retire     T-RETIRE: destructor thread and audio epoch for every engine; superseded pending engines
 //   saturation bounded retire queue full / control queue full behaviour
 //   rapid N [coalesce] [small]   T-RAPID: N load requests while playing ("small": only the two
@@ -358,6 +362,248 @@ void testCrossfade() {
   for (int i = 0; i < 100; ++i, pos += 64) run(host, out, pos, 64);
   CHECK(rms(out, swapAt + 960, pos) < 1e-5);
   CHECK(host.serviceRetired() == 2);
+}
+
+// ------------------------------------------------------------------ changeover
+struct TimedEvent {
+  long at = 0;
+  std::uint8_t status = 0, d1 = 0, d2 = 0;
+};
+
+// Renders [cuts[0], cuts.back()) in blocks from cut to cut, with events at absolute positions.
+void renderCuts(EngineHost& host, Stereo& out, const std::vector<long>& cuts, const std::vector<TimedEvent>& events) {
+  for (size_t i = 0; i + 1 < cuts.size(); ++i) {
+    std::vector<MidiEvent> block;
+    for (const auto& e : events)
+      if (e.at >= cuts[i] && e.at < cuts[i + 1]) block.push_back(makeMidiEvent(static_cast<int>(e.at - cuts[i]), e.status, e.d1, e.d2));
+    run(host, out, static_cast<size_t>(cuts[i]), static_cast<int>(cuts[i + 1] - cuts[i]), block);
+  }
+}
+std::vector<long> steadyCuts(long from, long to, long block) {
+  std::vector<long> cuts;
+  for (long p = from; p < to; p += block) cuts.push_back(p);
+  cuts.push_back(to);
+  return cuts;
+}
+// The next position after `at` at which the host starts an engine chunk (at most 128 frames,
+// counted from the start of the block).
+long nextChunk(long at, long origin, long block) {
+  const long start = origin + (at - origin) / block * block;
+  return std::min(start + ((at - start) / 128 + 1) * 128, start + block);
+}
+
+EngineHost::Options repeatable() {
+  EngineHost::Options options;
+  options.deterministicSeeds = true;
+  return options;
+}
+
+struct ChangeCase {
+  const char* name;
+  std::vector<TimedEvent> before;     // absolute
+  std::vector<TimedEvent> during;     // from the change on, in the first frames
+  std::vector<TimedEvent> expected;   // what the new engine must behave as if it had received at its start
+  std::vector<TimedEvent> expectedNext;  // ... and at its second chunk
+};
+
+void checkChange(const ChangeCase& c, const char* from, const char* to, double rate, long block, bool print) {
+  const std::string name = std::string(c.name) + " (" + from + " to " + to + ", " + std::to_string(int(rate)) + " Hz, blocks of " + std::to_string(block) + ")";
+  const long change = (static_cast<long>(rate) / 5 / block + 1) * block, end = change + (static_cast<long>(rate) / 2 / block + 1) * block;
+  const long full = std::lround(EngineHost::kCrossfadeSeconds * rate);
+  const long outLength = std::min((static_cast<long>(EngineHost::kFadeOutSeconds * rate) + 127) / 128 * 128, full / 2);
+  // The documented rule: whole chunks, until the length is reached or one more of the same
+  // size would pass half of the change.
+  long start = change, size = 0;
+  do {
+    const long next = nextChunk(start, change, block);
+    size = next - start;
+    start = next;
+  } while (start - change < outLength && start - change + size <= full / 2);
+  CHECK_MSG(start - change <= full / 2, name + ": the new engine starts within half of the change");
+
+  std::vector<TimedEvent> common = {{start + full + 700, 0x90, 52, 90}, {start + full + 3000, 0x80, 52, 40},
+                                    {start + full + 3100, 0xb0, 64, 0}, {start + full + 3200, 0x90, 59, 70}};
+  std::vector<TimedEvent> played = c.before, oldOnly = c.before, fresh;
+  for (auto e : c.during) {
+    e.at += change;
+    CHECK_MSG(e.at < start, name + ": the test's event lies in the fade-out");
+    played.push_back(e);
+    if ((e.status & 0xf0) != 0x90) oldOnly.push_back(e);  // the old engine gets no new notes
+  }
+  for (auto e : c.expected) { e.at = start; fresh.push_back(e); }
+  for (auto e : c.expectedNext) { e.at = nextChunk(start, change, block); fresh.push_back(e); }
+  played.insert(played.end(), common.begin(), common.end());
+  fresh.insert(fresh.end(), common.begin(), common.end());
+
+  Stereo out, old, next;
+  for (Stereo* s : {&out, &old, &next}) s->resize(static_cast<size_t>(end));
+  {
+    EngineHost host(repeatable());
+    CHECK(host.prepare(rate, 1024) && loadAndWait(host, fixture(from)));
+    renderCuts(host, out, steadyCuts(0, change, block), played);
+    CHECK_MSG(loadAndWait(host, fixture(to)), name);
+    renderCuts(host, out, steadyCuts(change, end, block), played);
+    CHECK(!host.crossfading() && host.stats().crossfadesCompleted == 1 && host.stats().swaps == 2);
+  }
+  {
+    EngineHost host(repeatable());
+    CHECK(host.prepare(rate, 1024) && loadAndWait(host, fixture(from)));
+    renderCuts(host, old, steadyCuts(0, change + (start - change + block - 1) / block * block, block), oldOnly);
+  }
+  {
+    // The same time line without any engine until the moment the new one starts.
+    EngineHost host(repeatable());
+    CHECK(host.prepare(rate, 1024));
+    std::vector<long> silent = steadyCuts(0, change, block), rest;
+    for (long p = change; p < start;) silent.push_back(p = std::min(start, p + block));
+    renderCuts(host, next, silent, {});
+    CHECK_MSG(loadAndWait(host, fixture(to)), name);
+    const long boundary = change + (start - change + block - 1) / block * block;
+    rest.push_back(start);
+    if (boundary > start) rest.push_back(boundary);
+    for (long p = boundary; p < end;) rest.push_back(p += block);
+    renderCuts(host, next, rest, fresh);
+  }
+
+  double peak = 0;
+  for (size_t i = 0; i < out.l.size(); ++i) peak = std::max({peak, std::fabs(double(out.l[i])), std::fabs(double(old.l[i])), std::fabs(double(next.l[i]))});
+  long beforeDiffers = 0, afterDiffers = 0;
+  double fadeOutError = 0, fadeInError = 0, last = 1;
+  const long lastStart = [&] { long p = change; while (nextChunk(p, change, block) < start) p = nextChunk(p, change, block); return p; }();
+  const long inLength = full - outLength;
+  for (long i = 0; i < end; ++i) {
+    const size_t k = static_cast<size_t>(i);
+    for (const auto& ch : {std::array<const std::vector<float>*, 3>{&out.l, &old.l, &next.l}, {&out.r, &old.r, &next.r}}) {
+      const double x = (*ch[0])[k], o = (*ch[1])[k], n = (*ch[2])[k];
+      if (i < change) beforeDiffers += x != o;
+      else if (i < start) {
+        const double at = i < lastStart ? double(i - change) : double(lastStart - change) + double(outLength - (lastStart - change)) * double(i - lastStart) / double(start - lastStart);
+        const double gain = 0.5 + 0.5 * std::cos(3.14159265358979323846 * at / double(outLength));
+        CHECK_MSG(gain <= last + 1e-12, name + ": the fade-out never rises");
+        last = gain;
+        fadeOutError = std::max(fadeOutError, std::fabs(x - gain * o));
+      }
+      else if (i < start + inLength)
+        fadeInError = std::max(fadeInError, std::fabs(x - std::sin(1.57079632679489661923 * double(i - start) / double(inLength)) * n));
+      else
+        afterDiffers += x != n;
+    }
+  }
+  CHECK_MSG(beforeDiffers == 0, name + ": identical before the change");
+  CHECK_MSG(fadeOutError <= 2e-4 * peak, name + ": the fade-out is the old engine alone, error " + std::to_string(fadeOutError));
+  CHECK_MSG(fadeInError <= 2e-6 * std::max(peak, 1.0), name + ": the fade-in is the new engine alone, error " + std::to_string(fadeInError));
+  CHECK_MSG(afterDiffers == 0, name + ": identical after the change, " + std::to_string(afterDiffers) + " values differ");
+  CHECK_MSG(rms(next, static_cast<size_t>(start + full + 1000), static_cast<size_t>(end)) > 1e-4, name + ": the test is not silent");
+  if (print) std::printf("changeover: %s: new engine after %.2f ms\n", name.c_str(), 1000.0 * double(start - change) / rate);
+}
+
+void testChangeover() {
+  // Table: exact ends, never rising.
+  for (const int length : {1, 5, 128, 256, 512}) {
+    std::vector<float> table(static_cast<size_t>(length) + 1);
+    vcompat::fadeOutTable(table.data(), length);
+    CHECK(table[0] == 1.0f && table[static_cast<size_t>(length)] == 0.0f);
+    for (int k = 1; k <= length; ++k) CHECK(table[static_cast<size_t>(k)] <= table[static_cast<size_t>(k - 1)]);
+  }
+  const auto allocBefore = vcompat_alloc::snapshot();
+  const std::vector<TimedEvent> chord = {{10, 0x90, 48, 100}, {11, 0x90, 55, 90}, {12, 0x90, 60, 80}};
+  std::vector<TimedEvent> pedalled = chord;
+  pedalled.insert(pedalled.end(), {{500, 0xb0, 64, 127}, {600, 0x80, 55, 0}});
+  const std::vector<ChangeCase> cases = {
+      {"a held chord", chord, {}, {{0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}}, {}},
+      {"no key held", {{10, 0x90, 48, 100}, {4000, 0x80, 48, 0}}, {}, {}, {}},
+      {"a chord struck in the fade", {}, {{0, 0x90, 60, 100}, {0, 0x90, 43, 90}, {5, 0x90, 67, 80}},
+       {{0, 0x90, 60, 100}, {0, 0x90, 43, 90}, {0, 0x90, 67, 80}}, {}},
+      {"a chord change in the fade", chord, {{3, 0x80, 48, 10}, {3, 0x80, 55, 10}, {3, 0x80, 60, 10}, {4, 0x90, 50, 100}, {4, 0x90, 57, 99}},
+       {{0, 0x90, 50, 100}, {0, 0x90, 57, 99}}, {}},
+      {"a note shorter than the fade", chord, {{2, 0x90, 72, 110}, {70, 0x80, 72, 50}},
+       {{0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}, {0, 0x90, 72, 110}}, {{0, 0x80, 72, 50}}},
+      {"notes held by the pedal", pedalled, {}, {{0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}, {0, 0xb0, 64, 127}, {0, 0x80, 55, 0}}, {}},
+      {"the pedal lifted in the fade", pedalled, {{20, 0xb0, 64, 0}}, {{0, 0x90, 48, 100}, {0, 0x90, 60, 80}}, {}},
+      {"the pedal pressed, a key released in the fade", chord, {{20, 0xb0, 64, 127}, {30, 0x80, 60, 0}},
+       {{0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}, {0, 0xb0, 64, 127}, {0, 0x80, 60, 0}}, {}},
+      {"wheel, bend, pressure and slide in the fade", chord, {{1, 0xe0, 0, 90}, {2, 0xb0, 1, 77}, {3, 0xd0, 66, 0}, {4, 0xb0, 74, 55}},
+       {{0, 0xe0, 0, 90}, {0, 0xb0, 1, 77}, {0, 0xd0, 66, 0}, {0, 0xb0, 74, 55}, {0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}}, {}},
+      {"all notes off in the fade", chord, {{5, 0xb0, 123, 0}}, {}, {}},
+      {"all sound off in the fade", chord, {{5, 0x90, 70, 100}, {6, 0xb0, 120, 0}}, {}, {}},
+      {"a held key struck again in the fade", chord, {{9, 0x90, 55, 33}}, {{0, 0x90, 48, 100}, {0, 0x90, 60, 80}, {0, 0x90, 55, 33}}, {}},
+  };
+  for (const auto& c : cases) {
+    checkChange(c, "osc_basic.vital", "osc_three_unison.vital", 48000, 128, false);
+    checkChange(c, "fx_chain.vital", "mod_matrix.vital", 48000, 32, false);
+  }
+  for (const double rate : {44100.0, 48000.0, 96000.0})
+    for (const long block : {16L, 64L, 100L, 127L, 128L, 200L, 480L, 512L, 1024L})
+      checkChange(cases[block % 3 == 0 ? 7 : 3], "osc_basic.vital", "random_phase.vital", rate, block, true);
+  for (const char* to : {"wavetable_modifiers.vital", "filters_each.vital", "fx_chain.vital", "oversampling_4x.vital", "sample_osc.vital"})
+    checkChange(cases[3], "osc_three_unison.vital", to, 48000, 256, false);
+  const auto allocAfter = vcompat_alloc::snapshot();
+  ALLOC_CHECK(allocAfter.allocations == allocBefore.allocations && allocAfter.frees == allocBefore.frees, "changeover: allocations/frees in process");
+}
+
+void testChangeNotes() {
+  const auto allocBefore = vcompat_alloc::snapshot();
+  // How late is a note struck together with the change? With every steady block size at most 5 ms.
+  double latest = 0;
+  for (const double rate : {44100.0, 48000.0, 96000.0}) {
+    EngineHost host;
+    CHECK(host.prepare(rate, 1024) && loadAndWait(host, fixture("init.vital")));
+    Stereo first;
+    first.resize(1024);
+    run(host, first, 0, 1024);
+    for (const int block : {1, 7, 16, 31, 32, 48, 63, 64, 65, 96, 100, 110, 111, 113, 120, 127, 128, 129, 192, 200, 220, 256, 300, 441, 480, 512, 1000, 1024}) {
+      Stereo out;
+      out.resize(static_cast<size_t>(block) * static_cast<size_t>(2 + 2000 / block));
+      CHECK(loadAndWait(host, fixture("init.vital")));
+      for (size_t at = 0; at < out.l.size(); at += static_cast<size_t>(block))
+        run(host, out, at, block, at ? std::vector<MidiEvent>{} : std::vector<MidiEvent>{makeMidiEvent(0, 0x90, 60, 127)});
+      const long heard = firstAudible(out);
+      latest = std::max(latest, 1000.0 * double(heard) / rate);
+      CHECK_MSG(heard > 0 && double(heard) <= 0.005 * rate + 4, "blocks of " + std::to_string(block) + " at " + std::to_string(int(rate)) + " Hz: heard after " + std::to_string(heard) + " frames");
+      Stereo tail;
+      tail.resize(1024);
+      for (int k = 0; k < 40; ++k) run(host, tail, 0, 1024, k ? std::vector<MidiEvent>{} : std::vector<MidiEvent>{makeMidiEvent(0, 0x80, 60, 0)});
+      host.serviceRetired();
+    }
+  }
+  std::printf("changenotes: a note struck with the change is heard after at most %.2f ms\n", latest);
+
+  // Random playing and block sizes over many changes; at the end every key and pedal is up.
+  std::mt19937 random(7);
+  const auto pick = [&](int n) { return static_cast<int>(random() % static_cast<unsigned>(n)); };
+  int changes = 0;
+  for (int round = 0; round < 12; ++round) {
+    EngineHost host;
+    CHECK(host.prepare(round % 3 == 2 ? 8000 : 48000, 1024) && loadAndWait(host, fixture("init.vital")));
+    Stereo out;
+    out.resize(1024);
+    const auto play = [&](int n, const std::vector<MidiEvent>& events) { run(host, out, 0, n, events); CHECK(allFinite(out)); };
+    for (int change = 0; change < 12; ++change) {
+      CHECK(loadAndWait(host, fixture(std::array<const char*, 3>{"init.vital", "osc_basic.vital", "osc_three_unison.vital"}[static_cast<size_t>(pick(3))])));
+      for (int b = 0; b < 12; ++b) {
+        const int n = 1 + pick(b < 8 ? 90 : 600);
+        std::vector<MidiEvent> events;
+        for (int e = pick(4), at = 0; e > 0; --e) {
+          at = std::min(n - 1, at + pick(n));
+          const auto note = static_cast<std::uint8_t>(48 + pick(5));
+          const int kind = pick(12);
+          events.push_back(kind < 6 ? makeMidiEvent(at, 0x90, note, 100) : kind < 11 ? makeMidiEvent(at, 0x80, note, 0) : makeMidiEvent(at, 0xb0, 64, pick(2) ? 127 : 0));
+        }
+        play(n, events);
+      }
+      host.serviceRetired();
+    }
+    std::vector<MidiEvent> up = {makeMidiEvent(0, 0xb0, 64, 0)};
+    for (int n = 48; n < 53; ++n) up.push_back(makeMidiEvent(0, 0x80, static_cast<std::uint8_t>(n), 0));
+    play(1024, up);
+    for (int k = 0; k < 150; ++k) play(1024, {});
+    CHECK_MSG(rms(out, 0, 1024) < 1e-6, "round " + std::to_string(round) + ": nothing sounds once every key is up");
+    changes += static_cast<int>(host.stats().crossfadesCompleted);
+  }
+  std::printf("changenotes: %d changes with random playing\n", changes);
+  CHECK(changes >= 12 * 10);
+  const auto allocAfter = vcompat_alloc::snapshot();
+  ALLOC_CHECK(allocAfter.allocations == allocBefore.allocations && allocAfter.frees == allocBefore.frees, "changenotes: allocations/frees in process");
 }
 
 // ---------------------------------------------------------------------- retire
@@ -1602,6 +1848,8 @@ int main(int argc, char** argv) {
   if (mode == "lifecycle") testLifecycle();
   else if (mode == "timing") testTiming();
   else if (mode == "crossfade") testCrossfade();
+  else if (mode == "changeover") testChangeover();
+  else if (mode == "changenotes") testChangeNotes();
   else if (mode == "retire") testRetire();
   else if (mode == "saturation") testSaturation();
   else if (mode == "rapid") {

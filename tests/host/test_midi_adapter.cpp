@@ -282,6 +282,162 @@ void testReplay() {
   for (const auto& c : after.calls) CHECK_MSG(c.fn != "noteOn", "no notes replayed after all-notes-off");
 }
 
+// EngineHost fades the old engine out before the new one starts (beginHandover ... replay).
+void testHandover() {
+  Adapter m;
+  RecordingEngine before;
+  send(m, before, {0x90, 60, 100}, 0);
+  send(m, before, {0x90, 67, 90}, 0);
+  m.beginHandover();
+  RecordingEngine old;
+  send(m, old, {0x90, 64, 80}, 3);     // struck and still held at the change
+  send(m, old, {0x90, 40, 70}, 4);     // struck after it, lower
+  send(m, old, {0x90, 72, 60}, 5);     // struck and released: must not be lost
+  send(m, old, {0x80, 72, 33}, 9);
+  send(m, old, {0x80, 67, 11}, 10);    // held before, released: must not be struck again
+  send(m, old, {0xe0, 0, 80}, 11);
+  send(m, old, {0x90, 73, 50}, 12);    // struck, released, struck again: held
+  send(m, old, {0x80, 73, 1}, 13);
+  send(m, old, {0x90, 73, 55}, 14);
+  expectCalls(old, {{"noteOff", 33 / kC, 0, 72, 9, 0}, {"noteOff", 11 / kC, 0, 67, 10, 0},
+                    {"setZonedPitchWheel", 2 * ((0 | (80 << 7)) / kH) - 1.0f, 0, 0, 0},
+                    {"noteOff", 1 / kC, 0, 73, 13, 0}}, "the old engine gets no new notes");
+  RecordingEngine next;
+  m.replay(next);
+  expectCalls(next, {{"setZonedPitchWheel", 2 * ((0 | (80 << 7)) / kH) - 1.0f, 0, 0, 0},
+                     {"noteOn", 100 / kC, 0, 60, 0, 0}, {"noteOn", 80 / kC, 0, 64, 0, 0},
+                     {"noteOn", 70 / kC, 0, 40, 0, 0}, {"noteOn", 60 / kC, 0, 72, 0, 0},
+                     {"noteOn", 55 / kC, 0, 73, 0, 0}}, "held notes, then the new ones in their order");
+  CHECK(m.hasLateReleases());
+  send(m, next, {0x90, 41, 20}, 7);    // the change is over: straight to the new engine
+  RecordingEngine later;
+  m.sendLateReleases(later);
+  expectCalls(later, {{"noteOff", 33 / kC, 0, 72, 0, 0}}, "the short note ends one chunk later");
+  CHECK(!m.hasLateReleases());
+  CHECK(m.heldNoteCount() == 5);
+  CHECK(next.calls.back() == (Call{"noteOn", 20 / kC, 0, 41, 7, 0}));
+  // All notes off during the fade: nothing is struck, nothing is released later.
+  for (const std::uint8_t number : {std::uint8_t(123), std::uint8_t(120)}) {
+    m.beginHandover();
+    send(m, old, {0x90, 50, 80}, 0);
+    send(m, old, {0x80, 50, 0}, 1);
+    send(m, old, {0xb0, number, 0}, 2);
+    RecordingEngine quiet;
+    m.replay(quiet);
+    for (const auto& c : quiet.calls) CHECK_MSG(c.fn != "noteOn", "nothing struck after all notes off during the fade");
+    CHECK(!m.hasLateReleases());
+    CHECK(m.heldNoteCount() == 0);
+  }
+}
+
+// What a synthesizer does with the calls: which notes sound, and for whom.
+struct SoundingEngine {
+  bool pedal[16] = {}, sounding[16][128] = {}, released[16][128] = {};
+  int struck[16][128] = {};
+  void noteOn(int n, float, int, int c) { sounding[c][n] = true; released[c][n] = false; ++struck[c][n]; }
+  void noteOff(int n, float, int, int c) { if (pedal[c]) released[c][n] = true; else sounding[c][n] = false; }
+  void sustainOn(int c) { pedal[c] = true; }
+  void sustainOff(int, int c) { pedal[c] = false; for (int n = 0; n < 128; ++n) if (released[c][n]) sounding[c][n] = released[c][n] = false; }
+  void allNotesOff(int, int) {
+    for (int c = 0; c < 16; ++c) for (int n = 0; n < 128; ++n) sounding[c][n] = released[c][n] = false;
+  }
+  void allSoundsOff() { allNotesOff(0, 0); }
+  void setAftertouch(float, float, int, int) {}
+  void setChannelAftertouch(int, float, int) {}
+  void setZonedPitchWheel(float, int, int) {}
+  void setChannelSlide(int, float, int) {}
+  void setModWheel(float, int) {}
+  void sostenutoOn(int) {}
+  void sostenutoOff(int, int) {}
+};
+
+// Random playing over many changes of engine: no note hangs, none is missing and none that was
+// struck during a fade is lost, compared with a plain model of the keys and pedals.
+void testRandomHandovers() {
+  std::uint32_t state = 12345;
+  const auto random = [&](int n) { state = state * 1664525u + 1013904223u; return static_cast<int>((state >> 8) % static_cast<std::uint32_t>(n)); };
+  long changes = 0, struckInFade = 0;
+  for (int run = 0; run < 1000; ++run) {
+    vcompat::MidiAdapter<SoundingEngine> m;
+    SoundingEngine engines[2];
+    int now = 0;
+    bool fading = false, fresh = false;
+    bool key[2][128] = {}, pedal[2] = {}, ringing[2][128] = {};
+    bool wanted[2][128] = {}, brief[2][128] = {};
+    // A note shorter than the fade is released a chunk after the change. A pedal that went
+    // down in between, within the same few milliseconds, keeps it until the pedal is up.
+    const auto lateReleases = [&] {
+      if (m.hasLateReleases()) m.sendLateReleases(engines[now]);
+      for (int k = 0; k < 2; ++k)
+        for (int i = 0; i < 128; ++i) {
+          if (brief[k][i] && !key[k][i] && pedal[k]) ringing[k][i] = true;
+          brief[k][i] = false;
+        }
+    };
+    for (int step = 0; step < 400; ++step) {
+      const int action = random(20), c = random(2), n = 50 + random(6);
+      std::uint8_t b[3] = {0, static_cast<std::uint8_t>(n), static_cast<std::uint8_t>(1 + random(127))};
+      if (action < 8) {
+        b[0] = static_cast<std::uint8_t>(0x90 | c);
+        key[c][n] = true; ringing[c][n] = brief[c][n] = false;
+        if (fading) { wanted[c][n] = true; ++struckInFade; }
+      }
+      else if (action < 15) {
+        b[0] = static_cast<std::uint8_t>(0x80 | c);
+        if (key[c][n] && pedal[c]) ringing[c][n] = true;
+        else if (key[c][n] && fading && wanted[c][n]) brief[c][n] = true;
+        key[c][n] = false;
+      }
+      else if (action < 17) {
+        pedal[c] = !pedal[c];
+        b[0] = static_cast<std::uint8_t>(0xb0 | c); b[1] = 64; b[2] = pedal[c] ? 127 : 0;
+        if (!pedal[c])
+          for (int i = 0; i < 128; ++i) {
+            if (fading && wanted[c][i] && ringing[c][i]) brief[c][i] = true;
+            ringing[c][i] = false;
+          }
+      }
+      else if (action == 17 && !random(6)) {
+        b[0] = 0xb0; b[1] = random(2) ? 123 : 120; b[2] = 0;
+        for (int k = 0; k < 2; ++k) for (int i = 0; i < 128; ++i) key[k][i] = ringing[k][i] = wanted[k][i] = brief[k][i] = false;
+      }
+      else {
+        // The host's next step: begin a change, or finish the one that runs.
+        if (!fading) {
+          lateReleases();
+          fresh = false;
+          if (random(2)) {
+            m.beginHandover();
+            fading = true;
+            for (auto& k : wanted) for (bool& w : k) w = false;
+          }
+        }
+        else {
+          now ^= 1;
+          engines[now] = SoundingEngine();
+          m.replay(engines[now]);
+          fading = false; fresh = true; ++changes;
+          for (int k = 0; k < 2; ++k)
+            for (int i = 0; i < 128; ++i) {
+              CHECK_MSG(!wanted[k][i] || engines[now].struck[k][i] == 1, "a note struck during the fade is played once");
+
+            }
+        }
+        if (!fading && !fresh)
+          for (int k = 0; k < 2; ++k)
+            for (int i = 0; i < 128; ++i) {
+              const bool should = key[k][i] || ringing[k][i];
+              CHECK_MSG(engines[now].sounding[k][i] == should, std::string("run ") + std::to_string(run) + " note " + std::to_string(i) + (should ? " is missing" : " hangs"));
+            }
+        continue;
+      }
+      m.process(engines[now], b, 3, 0);
+    }
+  }
+  std::printf("random hand-overs: %ld changes, %ld notes struck during a fade\n", changes, struckInFade);
+  CHECK(changes > 1000 && struckInFade > 1000);
+}
+
 void testHighResolutionHelper() {
   CHECK(Adapter::toHighResolutionValue(127, -1) == 1.0f);
   CHECK(Adapter::toHighResolutionValue(0, -1) == 0.0f);
@@ -297,6 +453,8 @@ int main() {
   testChunkBoundaries();
   testOffsetEdgeCases();
   testReplay();
+  testHandover();
+  testRandomHandovers();
   testHighResolutionHelper();
   return TEST_SUMMARY("T-MIDI mock (adapter + chunk scheduler)");
 }
