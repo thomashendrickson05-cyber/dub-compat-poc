@@ -236,7 +236,7 @@ repository.
 | Path | Contents |
 |---|---|
 | `third_party/vital/pristine/` | The original Vital 1.0.6 files, unchanged (the reference copy) |
-| `third_party/vital/patches/` | The 7 small changes made to them, each with its reason |
+| `third_party/vital/patches/` | The 9 small changes made to them, each with its reason |
 | `third_party/vital/src/` | Original + changes: what actually gets compiled |
 | `compat/shim/` | A tiny JUCE-free replacement for the few JUCE pieces the engine uses (private to this build) |
 | `include/vcompat/` | Public API: preset loading (`preset.h`) and the engine host (`engine_host.h`) |
