@@ -107,6 +107,22 @@ Fading the old engine out over 5 ms and then the new one in over 5 ms, so that n
 
 Memory: 0.2 MiB more for each engine (144.9 to 145.1 MiB for each further one). G9 stays failed.
 
+## Together with the memory candidate
+
+`candidate/g9-compact-rings` (`012d234`, `docs/G9_CANDIDATE.md` there) was joined with this candidate **in a scratch copy**, as patch 0010. The code does not overlap; four documents do
+(`HANDOFF.md`, `PROGRESS.md`, `SOURCE_PROVENANCE.md`, `docs/DESIGN.md`), and both use the patch number 0008.
+
+| | Result (GCC 13.3, Linux x86-64) |
+|---|---|
+| `verify_upstream` | passes, 19 files differ from the pristine source |
+| Complete suite, normally and with the self-check | 52 of 52 each |
+| 373 presets and 300 moving sounds against `7729997` | 0 differ |
+| Largest first engine (G9, limit 128 MiB) | 125.2, against 154.8 at `7729997` |
+| G8: heavy sound, change of preset | 21 and 75 % |
+| the same with the trial above | 20 and 52 % |
+
+Numbers: `docs/evidence/candidate-0008-0009/joined-with-g9.txt`. Nothing was pushed as a joined revision; that needs the owner's approval. G8 and G9 stay failed until a macOS run.
+
 ## Open
 
 - T-FUZZ (10,000,000 executions of `fuzz_preset`) starts from zero for any new revision. A part of it should run with `-DVCOMPAT_VERIFY_WAVE_REUSE=ON`:

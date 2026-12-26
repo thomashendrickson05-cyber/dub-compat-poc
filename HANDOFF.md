@@ -16,7 +16,10 @@
 - **For the fuzz test:** run a part of it with `-DVCOMPAT_VERIFY_WAVE_REUSE=ON`. That build
   calculates every copied wave again and aborts at a difference, so a mistake in patch 0008 becomes a
   crash that the fuzzer finds. It is slower: use it for a part, not for all of the runs.
-- **If the memory work changes `SynthOscillator`, `FilterModule`, `ProcessorRouter` or the builder**
+- **The memory candidate is finished** (`candidate/g9-compact-rings`, `012d234`) and was tested
+  together with this one in a scratch copy: no overlap in code, bit-identical, 125.2 MiB. See the
+  end of `docs/CANDIDATE_0008_0009.md`. A joined branch needs the owner's approval.
+- **If later work changes `SynthOscillator`, `FilterModule`, `ProcessorRouter` or the builder**
   (0008 and 0009 change the first and third and call into the builder), join the two on one
   branch and repeat: the full suite, the suite with the self-check, both tools in `tools/identity`
   against the pinned revision, and `tests/bench/bench_situations.cpp`.
