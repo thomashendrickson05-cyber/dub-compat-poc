@@ -1,0 +1,362 @@
+ninja: Entering directory `/workspace/g9-release'
+[1/74] Building CXX object CMakeFiles/vcompat_shim_obj.dir/compat/shim/vcompat_shim.cpp.o
+[2/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/json_value.cpp.o
+[3/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/decimal_number.cpp.o
+[4/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/codec.cpp.o
+[5/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/import_report.cpp.o
+[6/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/version.cpp.o
+[7/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/validator.cpp.o
+[8/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/classify.cpp.o
+[9/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/normalizer.cpp.o
+[10/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/preset_reader.cpp.o
+[11/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/finite_check.cpp.o
+[12/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/host_checks.cpp.o
+[13/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/midi_file.cpp.o
+[14/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/wav_writer.cpp.o
+[15/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/render_analysis.cpp.o
+[16/74] Building CXX object src/core/CMakeFiles/vcompat_core_safe.dir/export_merge.cpp.o
+[17/74] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/common.cpp.o
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/line_generator.cpp:17:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/line_generator.h:21:
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:5255:41: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 5255 |                     val = (mant == 0) ? std::numeric_limits<double>::infinity()
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/line_generator.cpp:18:
+/workspace/g9-candidate/third_party/vital/src/synthesis/framework/poly_utils.h:403:14: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+  403 |         if (!std::isfinite(val))
+      |              ^~~~~~~~~~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:20:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/distortion.h:29:64: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   29 |       static constexpr mono_float kMinDistortionMult = 32.0f / INT_MAX;
+      |                                                              ~ ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:25:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:123:
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:35:
+/workspace/g9-candidate/third_party/vital/src/common/wavetable/file_source.cpp:229:46: warning: implicit conversion from 'int' to 'mono_float' (aka 'float') changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  229 |   random_seed_ = random_generator_.next() * (INT_MAX / vital::kPi);
+      |                                              ^~~~~~~ ~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:46:
+/workspace/g9-candidate/third_party/vital/src/common/wavetable/pitch_detector.cpp:78:22: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   78 |   float best_error = INT_MAX;
+      |         ~~~~~~~~~~   ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/line_generator.cpp:17:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/line_generator.h:21:
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:8713:17: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 8713 |         if (not std::isfinite(x))
+      |                 ^~~~~~~~~~~~~~~~
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:8481:17: note: in instantiation of member function 'nlohmann::detail::serializer<nlohmann::basic_json<>>::dump_float' requested here
+ 8481 |                 dump_float(val.m_value.number_float);
+      |                 ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:11565:15: note: in instantiation of member function 'nlohmann::detail::serializer<nlohmann::basic_json<>>::dump' requested here
+ 11565 |             s.dump(*this, true, ensure_ascii, static_cast<unsigned int>(indent));
+       |               ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:17216:20: note: in instantiation of member function 'nlohmann::basic_json<>::dump' requested here
+ 17216 |         return h(j.dump());
+       |                    ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:3496:39: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 3496 |                 if (JSON_UNLIKELY(not std::isfinite(result.m_value.number_float)))
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:180:53: note: expanded from macro 'JSON_UNLIKELY'
+  180 |     #define JSON_UNLIKELY(x)    __builtin_expect(!!(x), 0)
+      |                                                     ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:3205:9: note: in instantiation of member function 'nlohmann::detail::parser<nlohmann::basic_json<>>::parse_internal' requested here
+ 3205 |         parse_internal(true, result);
+      |         ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:15692:74: note: in instantiation of member function 'nlohmann::detail::parser<nlohmann::basic_json<>>::parse' requested here
+ 15692 |         parser(detail::input_adapter(first, last), cb, allow_exceptions).parse(true, result);
+       |                                                                          ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:17254:28: note: in instantiation of function template specialization 'nlohmann::basic_json<>::parse<const char *, 0>' requested here
+ 17254 |     return nlohmann::json::parse(s, s + n);
+       |                            ^
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:25:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:123:
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:121:26: note: in instantiation of member function 'vital::kissfft<float>::kf_bfly_generic' requested here
+  121 |                 default: kf_bfly_generic(fft_out,fstride,m,p); break;
+      |                          ^
+/workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:154:18: note: in instantiation of member function 'vital::kissfft<float>::transform' requested here
+  154 |         forward_.transform(input_.get(), buffer_.get());
+      |                  ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+9 warnings generated.
+[18/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/json_bridge.cpp.o
+[19/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/upgrade.cpp.o
+[20/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/builder.cpp.o
+[21/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/catalog.cpp.o
+[22/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/dump.cpp.o
+[23/74] Building CXX object CMakeFiles/vcompat_upstream.dir/third_party/vital/src/unity_build/synthesis.cpp.o
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:17:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/filters/fir_halfband_decimator.cpp:17:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/filters/fir_halfband_decimator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/framework/processor.h:20:
+/workspace/g9-candidate/third_party/vital/src/synthesis/framework/poly_utils.h:403:14: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+  403 |         if (!std::isfinite(val))
+      |              ^~~~~~~~~~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:34:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:17:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:123:
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:34:
+/workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:115:73: warning: implicit conversion from 'int' to 'mono_float' (aka 'float') changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  115 |       poly_float clamped_phase = utils::clamp(distorted_phase, INT_MIN, INT_MAX);
+      |                                  ~~~~~                                  ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:34:
+/workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:598:112: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  598 |           uint32_t random_phase_left = randomPhaseToUnsigned(random_generator_.next() * random_amount[2 * v] * INT_MAX);
+      |                                                                                                              ~ ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:34:
+/workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:599:117: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  599 |           uint32_t random_phase_right = randomPhaseToUnsigned(random_generator_.next() * random_amount[2 * v + 1] * INT_MAX);
+      |                                                                                                                   ~ ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:34:
+/workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:1078:85: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+ 1078 |             poly_float distortion = utils::max(poly_float(1.0f) - values[i], 1.0f / UINT_MAX);
+      |                                                                                   ~ ^~~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:34:
+/workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:1083:83: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+ 1083 |           poly_float distortion = utils::max(poly_float(1.0f) - values[0], 1.0f / UINT_MAX);
+      |                                                                                 ~ ^~~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:35:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/sample_source.cpp:17:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/sample_source.h:20:
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:5255:41: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 5255 |                     val = (mant == 0) ? std::numeric_limits<double>::infinity()
+      |                                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:65:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/modules/distortion_module.cpp:19:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/distortion.h:29:64: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   29 |       static constexpr mono_float kMinDistortionMult = 32.0f / INT_MAX;
+      |                                                              ~ ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:76:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/phaser.cpp:55:59: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+   55 |     poly_int tick_delta_phase = utils::toInt(tick_delta * UINT_MAX);
+      |                                                         ~ ^~~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:76:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/phaser.cpp:59:57: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   59 |     poly_int phase_offset = utils::toInt(phase_spread * INT_MAX);
+      |                                                       ~ ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:76:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/phaser.cpp:63:63: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   63 |     poly_int delta_phase_offset = utils::toInt(delta_spread * INT_MAX);
+      |                                                             ~ ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:76:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/phaser.cpp:77:70: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   77 |       poly_float modulation = utils::toFloat(folded_phase) * (2.0f / INT_MAX) - 1.0f;
+      |                                                                    ~ ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:121:21: note: expanded from macro '__INT_MAX__'
+  121 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:76:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/phaser.cpp:83:57: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+   83 |     phase_ += utils::toInt((tick_delta * num_samples) * UINT_MAX);
+      |                                                       ~ ^~~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:76:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/phaser.cpp:101:45: warning: implicit conversion from 'unsigned int' to 'float' changes value from 4294967295 to 4294967296 [-Wimplicit-const-int-float-conversion]
+  101 |     phase_ = utils::toInt((offset - 0.5f) * UINT_MAX) + INT_MAX / 2;
+      |                                           ~ ^~~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:60:37: note: expanded from macro 'UINT_MAX'
+   60 | #define UINT_MAX  (__INT_MAX__  *2U +1U)
+      |                    ~~~~~~~~~~~~~~~~~^~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:34:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.cpp:17:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:123:
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:121:26: note: in instantiation of member function 'vital::kissfft<float>::kf_bfly_generic' requested here
+  121 |                 default: kf_bfly_generic(fft_out,fstride,m,p); break;
+      |                          ^
+/workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:154:18: note: in instantiation of member function 'vital::kissfft<float>::transform' requested here
+  154 |         forward_.transform(input_.get(), buffer_.get());
+      |                  ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp:35:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/sample_source.cpp:17:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/sample_source.h:20:
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:8713:17: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 8713 |         if (not std::isfinite(x))
+      |                 ^~~~~~~~~~~~~~~~
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:8481:17: note: in instantiation of member function 'nlohmann::detail::serializer<nlohmann::basic_json<>>::dump_float' requested here
+ 8481 |                 dump_float(val.m_value.number_float);
+      |                 ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:11565:15: note: in instantiation of member function 'nlohmann::detail::serializer<nlohmann::basic_json<>>::dump' requested here
+ 11565 |             s.dump(*this, true, ensure_ascii, static_cast<unsigned int>(indent));
+       |               ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:17216:20: note: in instantiation of member function 'nlohmann::basic_json<>::dump' requested here
+ 17216 |         return h(j.dump());
+       |                    ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:3496:39: warning: use of infinity is undefined behavior due to the currently enabled floating-point options [-Wnan-infinity-disabled]
+ 3496 |                 if (JSON_UNLIKELY(not std::isfinite(result.m_value.number_float)))
+      |                                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:180:53: note: expanded from macro 'JSON_UNLIKELY'
+  180 |     #define JSON_UNLIKELY(x)    __builtin_expect(!!(x), 0)
+      |                                                     ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:3205:9: note: in instantiation of member function 'nlohmann::detail::parser<nlohmann::basic_json<>>::parse_internal' requested here
+ 3205 |         parse_internal(true, result);
+      |         ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:15692:74: note: in instantiation of member function 'nlohmann::detail::parser<nlohmann::basic_json<>>::parse' requested here
+ 15692 |         parser(detail::input_adapter(first, last), cb, allow_exceptions).parse(true, result);
+       |                                                                          ^
+/workspace/g9-candidate/third_party/vital/third_party/json/json.h:17254:28: note: in instantiation of function template specialization 'nlohmann::basic_json<>::parse<const char *, 0>' requested here
+ 17254 |     return nlohmann::json::parse(s, s + n);
+       |                            ^
+18 warnings generated.
+[24/74] Linking CXX static library libvcompat_upstream.a
+[25/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/render_check.cpp.o
+[26/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/default_document.cpp.o
+[27/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/preset_writer.cpp.o
+[28/74] Building CXX object CMakeFiles/vcompat-preset.dir/tools/vcompat-preset/main.cpp.o
+[29/74] Building CXX object tests/CMakeFiles/test_preset_api.dir/unit/test_preset_api.cpp.o
+[30/74] Building CXX object src/core/CMakeFiles/vcompat_core_engine.dir/engine/engine_host.cpp.o
+[31/74] Linking CXX static library src/core/libvcompat_core.a
+[32/74] Building CXX object CMakeFiles/compat-render.dir/tools/compat-render/main.cpp.o
+[33/74] Building CXX object tests/CMakeFiles/test_roundtrip.dir/unit/test_roundtrip.cpp.o
+[34/74] Building CXX object tests/CMakeFiles/test_preset_primitives.dir/unit/test_preset_primitives.cpp.o
+[35/74] Building CXX object tests/CMakeFiles/test_decimal_number.dir/unit/test_decimal_number.cpp.o
+[36/74] Building CXX object tests/CMakeFiles/test_preset_engine_boundary.dir/unit/test_preset_engine_boundary.cpp.o
+[37/74] Building CXX object tests/CMakeFiles/test_fft_kiss_fixed.dir/unit/test_fft_patch.cpp.o
+[38/74] Building CXX object tests/CMakeFiles/test_fft_kiss_upstream.dir/unit/test_fft_patch.cpp.o
+[39/74] Building CXX object tests/CMakeFiles/test_shim.dir/unit/test_shim.cpp.o
+[40/74] Building CXX object tests/CMakeFiles/test_arch_conversions.dir/unit/test_arch_conversions.cpp.o
+[41/74] Building CXX object tests/CMakeFiles/test_no_shim_leak.dir/build/no_shim_leak.cpp.o
+[42/74] Building CXX object tests/CMakeFiles/test_core_no_shim_leak.dir/build/no_shim_leak.cpp.o
+[43/74] Building CXX object tests/CMakeFiles/test_midi_adapter.dir/host/test_midi_adapter.cpp.o
+[44/74] Building CXX object tests/CMakeFiles/bench_engine.dir/bench/bench_engine.cpp.o
+[45/74] Building CXX object tests/CMakeFiles/test_render_formats.dir/host/test_render_formats.cpp.o
+[46/74] Building CXX object tests/CMakeFiles/test_engine_link_smoke.dir/unit/test_engine_link_smoke.cpp.o
+[47/74] Building CXX object tests/CMakeFiles/fuzz_preset_replay.dir/fuzz/fuzz_preset.cpp.o
+[48/74] Building CXX object tests/CMakeFiles/fuzz_preset_read_replay.dir/fuzz/fuzz_preset_read.cpp.o
+[49/74] Building CXX object tests/CMakeFiles/fuzz_preset_read_replay.dir/fuzz/replay_main.cpp.o
+[50/74] Building CXX object tests/CMakeFiles/fuzz_preset_replay.dir/fuzz/replay_main.cpp.o
+[51/74] Building CXX object tests/CMakeFiles/test_engine_host.dir/host/test_engine_host.cpp.o
+[52/74] Linking CXX executable vcompat-preset
+[53/74] Building CXX object tests/CMakeFiles/fuzz_base64_lfo_replay.dir/fuzz/replay_main.cpp.o
+[54/74] Linking CXX executable compat-render
+[55/74] Linking CXX executable tests/test_preset_api
+[56/74] Linking CXX executable tests/test_roundtrip
+[57/74] Linking CXX executable tests/test_decimal_number
+[58/74] Linking CXX executable tests/test_preset_primitives
+[59/74] Linking CXX executable tests/test_preset_engine_boundary
+[60/74] Linking CXX executable tests/test_fft_kiss_fixed
+[61/74] Linking CXX executable tests/test_shim
+[62/74] Linking CXX executable tests/test_fft_kiss_upstream
+[63/74] Linking CXX executable tests/test_arch_conversions
+[64/74] Linking CXX executable tests/bench_engine
+[65/74] Linking CXX executable tests/test_no_shim_leak
+[66/74] Linking CXX executable tests/test_engine_link_smoke
+[67/74] Linking CXX executable tests/test_midi_adapter
+[68/74] Linking CXX executable tests/test_core_no_shim_leak
+[69/74] Linking CXX executable tests/test_render_formats
+[70/74] Linking CXX executable tests/test_engine_host
+[71/74] Linking CXX executable tests/fuzz_preset_replay
+[72/74] Linking CXX executable tests/fuzz_preset_read_replay
+[73/74] Building CXX object tests/CMakeFiles/fuzz_base64_lfo_replay.dir/fuzz/fuzz_base64_lfo.cpp.o
+[74/74] Linking CXX executable tests/fuzz_base64_lfo_replay

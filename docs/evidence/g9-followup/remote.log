@@ -1,0 +1,23 @@
+012d234cdd2d4c4f17ef41014d11c91e427c9a30 21d3009a6723767879f9be137f1c2a58351b61c1
+9a4d7923ea2db6f4b34798aea8e48d557449dd7a 1e186204bf597d215f8326e461044582fb67431c
+772999756b674457d71c97e22f2e286ca4fb35e5 c9202f06001d05ea8764bac83f26d35aba66498f
+== A. manifest, allowlist, headers
+[1] pristine: 199 manifest rows checked (188 closure files, 32526 closure lines)
+[2] allowlist: pristine 199 files, working tree 197 files
+[3] exclusions: checked
+[4] license headers: checked
+[5] LICENSE copy: checked
+[6] patch headers: checked
+RESULT: PASS
+== B. pristine + patches reproduces the working tree
+applied 0001-trim-load-save.patch
+applied 0002-atomic-seed.patch
+applied 0003-random-phase-conversion.patch
+applied 0004-fft-thread-safe-kiss.patch
+applied 0005-unity-common-without-application.patch
+applied 0006-optional-modulation-buffer.patch
+applied 0007-prepare-decimator-stages.patch
+applied 0008-compact-rings.patch
+working tree reproduced exactly; 12 file(s) differ from pristine (all via patches)
+RESULT: PASS
+Evidence hashes and regenerated summary verified

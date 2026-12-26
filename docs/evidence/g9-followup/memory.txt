@@ -1,0 +1,21 @@
+built 56
+rssMiB min 224.445 max 475.273 last 473.273
+allocatedPlusMappedMiB min 110.301 max 313.769 last 284.097
+freeArenaMiB min 103.303 max 211.586 last 185.556
+retired 56
+rssMiB min 224.445 max 475.273 last 425.27
+allocatedPlusMappedMiB min 110.301 max 184.342 last 115.022
+freeArenaMiB min 110.523 max 316.667 last 306.627
+seconds 21
+rssMiB min 299.238 max 299.371 last 299.238
+allocatedPlusMappedMiB min 116.45 max 116.45 last 116.45
+freeArenaMiB min 371.554 max 371.554 last 371.554
+destroyed 7
+rssMiB min 134.914 max 153.031 last 141.027
+allocatedPlusMappedMiB min 9.708 max 9.726 last 9.726
+freeArenaMiB min 121.733 max 140.923 last 127.841
+reprepare 9
+rssMiB min 425.27 max 425.27 last 425.27
+allocatedPlusMappedMiB min 104.89 max 151.777 last 115.028
+freeArenaMiB min 269.871 max 316.758 last 306.62
+Cumulative audio thread allocations and frees both zero

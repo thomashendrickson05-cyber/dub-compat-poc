@@ -1,0 +1,24 @@
+-- The C compiler identification is Clang 18.1.8
+-- The CXX compiler identification is Clang 18.1.8
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /workspace/llvm18/usr/lib/llvm-18/bin/clang - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /workspace/llvm18/usr/lib/llvm-18/bin/clang++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- vcompat: 87 upstream closure .cpp files, compiled through /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp;/workspace/g9-candidate/third_party/vital/src/unity_build/synthesis.cpp
+-- vcompat: FFT backend kiss_fixed
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found Python3: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12 (found version "3.12.14") found components: Interpreter
+-- Performing Test VCOMPAT_STDLIB_IS_LIBCXX
+-- Performing Test VCOMPAT_STDLIB_IS_LIBCXX - Failed
+-- vcompat: exact golden profile debian-13/clang
+-- Configuring done (2.3s)
+-- Generating done (0.1s)
+-- Build files have been written to: /workspace/g9-release

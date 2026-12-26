@@ -1,0 +1,132 @@
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:20:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/distortion.h:29:64: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   29 |       static constexpr mono_float kMinDistortionMult = 32.0f / INT_MAX;
+      |                                                              ~ ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:120:21: note: expanded from macro '__INT_MAX__'
+  120 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:25:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:123:
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:35:
+/workspace/g9-candidate/third_party/vital/src/common/wavetable/file_source.cpp:229:46: warning: implicit conversion from 'int' to 'mono_float' (aka 'float') changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  229 |   random_seed_ = random_generator_.next() * (INT_MAX / vital::kPi);
+      |                                              ^~~~~~~ ~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:120:21: note: expanded from macro '__INT_MAX__'
+  120 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:46:
+/workspace/g9-candidate/third_party/vital/src/common/wavetable/pitch_detector.cpp:78:22: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   78 |   float best_error = INT_MAX;
+      |         ~~~~~~~~~~   ^~~~~~~
+/workspace/llvm18/usr/lib/llvm-18/lib/clang/18/include/limits.h:46:19: note: expanded from macro 'INT_MAX'
+   46 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:120:21: note: expanded from macro '__INT_MAX__'
+  120 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:25:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:123:
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:121:26: note: in instantiation of member function 'vital::kissfft<float>::kf_bfly_generic' requested here
+  121 |                 default: kf_bfly_generic(fft_out,fstride,m,p); break;
+      |                          ^
+/workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:154:18: note: in instantiation of member function 'vital::kissfft<float>::transform' requested here
+  154 |         forward_.transform(input_.get(), buffer_.get());
+      |                  ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+5 warnings generated.
+{"counts":{"error":0,"info":0,"warning":0},"issues":[],"ok":true,"sha256":"457f85bfb5d00741e9606471756a288525180adcdd6353b0bdc7c584b8898dbd","size_bytes":69088,"source_version":"1.0.6","tier":1,"tier_reason":"saved by 1.0.6 (<= 1.0.x): the same code path as the 1.0.6 engine","upgrade_steps":[]}
+18 60d701d23ee4e3d50f162c79883de7f269c97b9028495c353d09869034c05faa
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:20:
+/workspace/g9-candidate/third_party/vital/src/synthesis/effects/distortion.h:29:64: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   29 |       static constexpr mono_float kMinDistortionMult = 32.0f / INT_MAX;
+      |                                                              ~ ^~~~~~~
+/workspace/review/llvm19/usr/lib/llvm-19/lib/clang/19/include/limits.h:50:19: note: expanded from macro 'INT_MAX'
+   50 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:124:21: note: expanded from macro '__INT_MAX__'
+  124 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:25:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:123:
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:35:
+/workspace/g9-candidate/third_party/vital/src/common/wavetable/file_source.cpp:229:46: warning: implicit conversion from 'int' to 'mono_float' (aka 'float') changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+  229 |   random_seed_ = random_generator_.next() * (INT_MAX / vital::kPi);
+      |                                              ^~~~~~~ ~
+/workspace/review/llvm19/usr/lib/llvm-19/lib/clang/19/include/limits.h:50:19: note: expanded from macro 'INT_MAX'
+   50 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:124:21: note: expanded from macro '__INT_MAX__'
+  124 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:46:
+/workspace/g9-candidate/third_party/vital/src/common/wavetable/pitch_detector.cpp:78:22: warning: implicit conversion from 'int' to 'float' changes value from 2147483647 to 2147483648 [-Wimplicit-const-int-float-conversion]
+   78 |   float best_error = INT_MAX;
+      |         ~~~~~~~~~~   ^~~~~~~
+/workspace/review/llvm19/usr/lib/llvm-19/lib/clang/19/include/limits.h:50:19: note: expanded from macro 'INT_MAX'
+   50 | #define INT_MAX   __INT_MAX__
+      |                   ^~~~~~~~~~~
+<built-in>:124:21: note: expanded from macro '__INT_MAX__'
+  124 | #define __INT_MAX__ 2147483647
+      |                     ^~~~~~~~~~
+In file included from /workspace/g9-candidate/third_party/vital/src/unity_build/common.cpp:29:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/synth_parameters.cpp:25:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/synth_oscillator.h:19:
+In file included from /workspace/g9-candidate/third_party/vital/src/synthesis/producers/spectral_morph.h:18:
+In file included from /workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:123:
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: warning: variable length arrays in C++ are a Clang extension [-Wvla-cxx-extension]
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:121:26: note: in instantiation of member function 'vital::kissfft<float>::kf_bfly_generic' requested here
+  121 |                 default: kf_bfly_generic(fft_out,fstride,m,p); break;
+      |                          ^
+/workspace/g9-candidate/third_party/vital/src/common/fourier_transform.h:154:18: note: in instantiation of member function 'vital::kissfft<float>::transform' requested here
+  154 |         forward_.transform(input_.get(), buffer_.get());
+      |                  ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:329:30: note: function parameter 'p' with unknown value cannot be used in a constant expression
+  329 |             cpx_t scratchbuf[p];
+      |                              ^
+/workspace/g9-candidate/third_party/vital/third_party/kissfft/kissfft.h:325:35: note: declared here
+  325 |                 const std::size_t p
+      |                                   ^
+5 warnings generated.
+{"counts":{"error":0,"info":0,"warning":0},"issues":[],"ok":true,"sha256":"457f85bfb5d00741e9606471756a288525180adcdd6353b0bdc7c584b8898dbd","size_bytes":69088,"source_version":"1.0.6","tier":1,"tier_reason":"saved by 1.0.6 (<= 1.0.x): the same code path as the 1.0.6 engine","upgrade_steps":[]}
+19 60d701d23ee4e3d50f162c79883de7f269c97b9028495c353d09869034c05faa

@@ -1,4 +1,17 @@
 # Progress log (newest first)
+## G9 publication and follow-up validation
+
+The isolated head 012d234 was published. See [G9 follow-up](docs/G9_FOLLOWUP.md) and [logs](docs/evidence/g9-followup/). The exact file-source discrepancy follows the compiler used for common.cpp. The original Clang 18 failure is preserved. No integration decision was made.
+
+
+## G9 candidate on top of the P10 pin
+
+Implemented patch 0008 and the ring storage regression in 9a4d792.
+[Review](docs/G9_CANDIDATE.md) and [raw evidence](docs/evidence/g9/)
+cover memory, CPU, direct audio, sanitizer and compatibility checks. Linux
+T-BENCH memory stayed within the target. Reference-platform acceptance is
+pending. G8 still exceeds its limits here. One exact state check failed on
+both revisions against the golden. The candidate is isolated for review.
 
 ## 2026-12-26 — Candidate 0008 + 0009 prepared and tested on Linux; not adopted
 

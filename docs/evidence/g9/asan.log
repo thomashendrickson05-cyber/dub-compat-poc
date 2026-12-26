@@ -1,0 +1,227 @@
+Internal ctest changing into directory: /workspace/g9-san
+UpdateCTestConfiguration  from :/workspace/g9-san/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/g9-san/DartConfiguration.tcl
+Test project /workspace/g9-san
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 8
+      Start  8: preset_api
+
+8: Test command: /workspace/g9-san/tests/test_preset_api
+8: Working Directory: /workspace/g9-san/tests
+8: Test timeout computed to be: 10000000
+test 9
+      Start  9: preset_roundtrip
+
+9: Test command: /workspace/g9-san/tests/test_roundtrip "/workspace/g9-candidate/tests/fixtures"
+9: Working Directory: /workspace/g9-san/tests
+9: Test timeout computed to be: 900
+8: preset public API: 31 checks, 0 failures
+ 1/14 Test  #8: preset_api .......................   Passed   11.49 sec
+test 12
+      Start 12: preset_engine_boundary
+
+12: Test command: /workspace/g9-san/tests/test_preset_engine_boundary
+12: Working Directory: /workspace/g9-san/tests
+12: Test timeout computed to be: 10000000
+12: fast-math boundary: 64 checks, 0 failures
+ 2/14 Test #12: preset_engine_boundary ...........   Passed    0.04 sec
+test 20
+      Start 20: ring_storage
+
+20: Test command: /workspace/g9-san/tests/test_ring_storage
+20: Working Directory: /workspace/g9-san/tests
+20: Test timeout computed to be: 10000000
+20: ring_storage: 49581498 checks, 0 failures
+ 3/14 Test #20: ring_storage .....................   Passed   14.46 sec
+test 21
+      Start 21: engine_link_smoke
+
+21: Test command: /workspace/g9-san/tests/test_engine_link_smoke
+21: Working Directory: /workspace/g9-san/tests
+21: Test timeout computed to be: 10000000
+21: engine controls: 772, parameter table entries: 794
+21: rendered 128 silent samples, peak 0
+21: FP control register before 0x1fa0, after process 0x9fe5 (changed by upstream; host must restore it)
+21: engine link smoke: 3 checks, 0 failures
+ 4/14 Test #21: engine_link_smoke ................   Passed    3.60 sec
+test 30
+      Start 30: host_lifecycle
+
+30: Test command: /workspace/g9-san/tests/test_engine_host "lifecycle" "/workspace/g9-candidate/tests/fixtures"
+30: Working Directory: /workspace/g9-san/tests
+30: Test timeout computed to be: 900
+30: counting allocator: operator_new
+30: lifecycle: MXCSR restored after process() for 3 host modes; flush bits 0x8040 set inside
+30: EngineHost lifecycle: 275 checks, 0 failures
+ 5/14 Test #30: host_lifecycle ...................   Passed   17.99 sec
+test 31
+      Start 31: host_timing
+
+31: Test command: /workspace/g9-san/tests/test_engine_host "timing" "/workspace/g9-candidate/tests/fixtures"
+31: Working Directory: /workspace/g9-san/tests
+31: Test timeout computed to be: 900
+31: counting allocator: operator_new
+31: timing: note-on onset delay 0 frame(s), identical for all 6 layouts x 8 positions
+31: EngineHost timing: 193 checks, 0 failures
+ 6/14 Test #31: host_timing ......................   Passed  146.74 sec
+test 32
+      Start 32: host_crossfade
+
+32: Test command: /workspace/g9-san/tests/test_engine_host "crossfade" "/workspace/g9-candidate/tests/fixtures"
+32: Working Directory: /workspace/g9-san/tests
+32: Test timeout computed to be: 900
+32: counting allocator: operator_new
+32: EngineHost crossfade: 976 checks, 0 failures
+ 7/14 Test #32: host_crossfade ...................   Passed    6.74 sec
+test 33
+      Start 33: host_retire
+
+33: Test command: /workspace/g9-san/tests/test_engine_host "retire" "/workspace/g9-candidate/tests/fixtures"
+33: Working Directory: /workspace/g9-san/tests
+33: Test timeout computed to be: 900
+33: counting allocator: operator_new
+33: retire: swaps=5 crossfades=4 retirePushes=4 deferredByEpoch=0 warmupAllocations=0
+33: EngineHost retire: 41 checks, 0 failures
+ 8/14 Test #33: host_retire ......................   Passed   20.59 sec
+test 34
+      Start 34: host_saturation
+
+34: Test command: /workspace/g9-san/tests/test_engine_host "saturation" "/workspace/g9-candidate/tests/fixtures"
+34: Working Directory: /workspace/g9-san/tests
+34: Test timeout computed to be: 900
+34: counting allocator: operator_new
+34: saturation: swaps=4 retirePushes=3 fullBlocks=24 deferredSwaps=10 superseded=0
+34: EngineHost saturation: 17 checks, 0 failures
+ 9/14 Test #34: host_saturation ..................   Passed   11.19 sec
+test 35
+      Start 35: host_alloc
+
+35: Test command: /workspace/g9-san/tests/test_engine_host "alloc" "/workspace/g9-candidate/tests/fixtures"
+35: Working Directory: /workspace/g9-san/tests
+35: Test timeout computed to be: 900
+9: roundtrip init.vital                         A==B yes (57879 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip osc_basic.vital                    A==B yes (57885 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip osc_three_unison.vital             A==B yes (57891 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_custom.vital             A==B yes (69265 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_filesource.vital         A==B yes (63635 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip sample_osc.vital                   A==B yes (59273 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filters_each.vital                 A==B yes (57887 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_0.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_1.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_2.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_3.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_4.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_5.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_6.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip mod_matrix.vital                   A==B yes (58087 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip fx_chain.vital                     A==B yes (57883 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip oversampling_4x.vital              A==B yes (57890 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip random_phase.vital                 A==B yes (57887 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip version_0_x.vital                  A==B yes (57915 bytes), dumps equal (except metadata.synth_version, relabelled), kept 0 unknown key(s), tier 1
+9: roundtrip version_1_5.vital                  A==B yes (57886 bytes), dumps equal (except metadata.synth_version, relabelled), kept 0 unknown key(s), tier 2
+9: roundtrip version_1_6.vital                  A==B yes (58103 bytes), dumps equal (except metadata.synth_version, relabelled), kept 5 unknown key(s), tier 2
+9: roundtrip tier_3.vital                       A==B yes (57921 bytes), dumps equal (except metadata.synth_version, relabelled), kept 1 unknown key(s), tier 3
+9: roundtrip normalize.vital                    A==B yes (57869 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_modifiers.vital          A==B yes (58724 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip roundtrip/unknown_keys.vital       A==B yes (69974 bytes), dumps equal, kept 12 unknown key(s), tier 1
+9: T-ROUNDTRIP: 25 fixtures
+9: seed control: a deterministic build of random_phase constructs 163 RandomGenerators
+9: test_roundtrip: 275 checks, 0 failures
+10/14 Test  #9: preset_roundtrip .................   Passed  245.28 sec
+test 36
+      Start 36: host_rapid_100
+
+36: Test command: /workspace/g9-san/tests/test_engine_host "rapid" "/workspace/g9-candidate/tests/fixtures" "100"
+36: Working Directory: /workspace/g9-san/tests
+36: Test timeout computed to be: 900
+36: counting allocator: operator_new
+36: rapid: 100 requests (coalesce=0) in 260.04 s: built=100 skipped=0 other=0 swaps=101 superseded=0 crossfades=99 blocks=65696 nonfinite=0 allocs=0 frees=0 (operator_new)
+36: EngineHost rapid: 15 checks, 0 failures
+11/14 Test #36: host_rapid_100 ...................   Passed  267.71 sec
+test 37
+      Start 37: host_multi
+
+37: Test command: /workspace/g9-san/tests/test_engine_host "multi" "/workspace/g9-candidate/tests/fixtures" "4" "25"
+37: Working Directory: /workspace/g9-san/tests
+37: Test timeout computed to be: 1800
+37: counting allocator: operator_new
+37: multi: host 0 requests=22 live=23 swaps=3 crossfades=2 blocks=23775
+37: multi: host 1 requests=27 live=28 swaps=3 crossfades=2 blocks=28142
+37: multi: host 2 requests=21 live=22 swaps=3 crossfades=2 blocks=35719
+37: multi: host 3 requests=30 live=31 swaps=3 crossfades=2 blocks=47655
+37: multi: 4 hosts, 4 loader threads x 25 requests (coalesce=1) in 51.96 s: built=8 skipped=92 other=0 blocks=135291 nonfinite=0 allocs=0 frees=0 (operator_new)
+37: multi: engines destroyed 12, on an audio thread 0
+37: EngineHost multi: 52 checks, 0 failures
+12/14 Test #37: host_multi .......................   Passed   76.39 sec
+test 43
+      Start 43: render_formats
+
+43: Test command: /workspace/g9-san/tests/test_render_formats
+43: Working Directory: /workspace/g9-san/tests
+43: Test timeout computed to be: 10000000
+43: renderer formats (WAV, MIDI file, analysis): 109 checks, 0 failures
+13/14 Test #43: render_formats ...................   Passed    0.13 sec
+35: counting allocator: operator_new
+35: alloc init.vital                   warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc osc_basic.vital              warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc osc_three_unison.vital       warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc wavetable_custom.vital       warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc wavetable_filesource.vital   warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc sample_osc.vital             warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc filters_each.vital           warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc filter_model_0.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc filter_model_1.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc filter_model_2.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc filter_model_3.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc filter_model_4.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc filter_model_5.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc filter_model_6.vital         warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc mod_matrix.vital             warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc fx_chain.vital               warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc oversampling_4x.vital        warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc random_phase.vital           warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc version_0_x.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc version_1_5.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc version_1_6.vital            warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc tier_3.vital                 warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc normalize.vital              warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc wavetable_modifiers.vital    warm-up allocs=0 frees=0 bytes=0 | measured allocs=0 frees=0 | controls applied=3750 refused=0 | notes on=183 | nonfinite=0
+35: alloc: counting mode operator_new; fixtures with measured allocations: 0
+35: EngineHost alloc: 120 checks, 0 failures
+14/14 Test #35: host_alloc .......................   Passed  510.34 sec
+
+The following tests passed:
+	preset_api
+	preset_engine_boundary
+	ring_storage
+	engine_link_smoke
+	host_lifecycle
+	host_timing
+	host_crossfade
+	host_retire
+	host_saturation
+	preset_roundtrip
+	host_rapid_100
+	host_multi
+	render_formats
+	host_alloc
+
+100% tests passed, 0 tests failed out of 14
+
+Label Time Summary:
+build          =   3.60 sec*proc (1 test)
+g9             =  14.46 sec*proc (1 test)
+integration    = 713.60 sec*proc (6 tests)
+p4             = 981.45 sec*proc (8 tests)
+p5             =  76.39 sec*proc (1 test)
+p6             = 245.28 sec*proc (1 test)
+preset         = 245.28 sec*proc (1 test)
+stress         = 344.10 sec*proc (2 tests)
+unit           =  14.59 sec*proc (2 tests)
+
+Total Test time (real) = 743.30 sec

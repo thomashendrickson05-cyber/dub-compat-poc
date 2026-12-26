@@ -232,3 +232,23 @@ build), valgrind massif (the memory breakdown).
 | `tests/unit/test_wave_reuse.cpp`, mode `cycles` of `tests/host/test_engine_host.cpp`, `tests/bench/bench_situations.cpp`, `tools/identity/*` | written for this project | AGPL-3.0-only |
 
 No third-party code, preset or sample was added.
+
+## 14. Compact delay memory (Codex, 2026-12-25)
+
+Prepared as patch 0008 on `candidate/g9-compact-rings`, renumbered 0010 here. Based on engine 772999756b674457d71c97e22f2e286ca4fb35e5. The source closure,
+upstream revision and pristine hashes are unchanged.
+
+| File | Origin | License |
+|---|---|---|
+| `third_party/vital/patches/0010-compact-rings.patch` and regenerated `src/synthesis/lookups/memory.h` under that vendor root | Local storage change to Matt Tytel's Vital 1.0.6 at 636ca0ef517a4db087a6a08a6a8a5e704e21f836 | GPL-3.0-or-later |
+| `tests/unit/test_ring_storage.cpp` and registration in `tests/CMakeLists.txt` | Project test with independent full-length mirror and real upstream interpolation | AGPL-3.0-only |
+
+The local G9 measurement probes and scripts under `docs/evidence/g9/` were
+written for this project (AGPL-3.0-only). They reuse the project's benchmark
+via include and consume only project fixtures and generated data. Logs and
+measurement tables were generated locally. No new engine source was imported.
+
+The scripts in docs/evidence/g9-followup are local project diagnostics
+(AGPL-3.0-only). All inputs derive from the project's own fixtures. Debian
+Clang 19.1.7-3+b1 and the earlier Clang 18.1.8 environment were used for
+comparison only. No compiler or additional upstream source was vendored.

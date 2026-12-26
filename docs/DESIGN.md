@@ -126,10 +126,11 @@ Deliberately absent: `jassert` (the closure never uses it), any `juce::` namespa
 | 0007 | `decimator.*`, `sound_engine.*` | configure the output decimator before the first block (section 12) | T-ALLOC | none |
 | 0008 | `synth_oscillator.*`, `wavetable.*` | **candidate:** copy a wave that is the same as before instead of calculating it again (section 18) | `oscillator_wave_reuse`, verify build, goldens | T-FUZZ on the final revision; Apple Silicon |
 | 0009 | `processor_router.*`, `voice_handler.*` | **candidate:** bring every voice up to date before the first block (section 18) | `host_cycles`, goldens | T-FUZZ on the final revision; Apple Silicon |
+| 0010 | `synthesis/lookups/memory.h` | **candidate:** delay buffers keep only the three samples twice that reading needs (section 18) | `ring_storage`, goldens, identity comparisons |
 
 Every patch header carries `Reason:`, `Upstream:` and `Test:` lines; the full rationale
-is there. `diff -rq pristine/src src` shows exactly the files named here differing (18 with
-the candidate patches 0008 and 0009; `verify_upstream.sh` prints the number).
+is there. `diff -rq pristine/src src` shows exactly the files named here differing (19 with
+the candidate patches 0008 to 0010; `verify_upstream.sh` prints the number).
 
 ### Patch workflow
 
@@ -1105,3 +1106,22 @@ every group of voices. `buildEngine` calls it at the end. The copies are made fr
 originals, in the same state: feedback nodes of the original voice are never processed between the
 build and the first note, so an early copy equals a late one. `tests/host` mode `cycles` counts
 allocations from the first block until all voices have played: 85 for each cycle before, 0 now.
+
+### Patch 0010: compact delay memory (Codex; 0008 on `candidate/g9-compact-rings`)
+
+`MemoryTemplate` keeps the same power-of-two period N, logical mask, interpolation
+limits, cursor and channels. For each channel, a masked read begins at 0 through
+N−1. Both the stereo and four-channel paths load four contiguous floats with an
+unaligned load, so N+2 is the final reachable index. Scalar reads are masked
+individually. Storage now contains N+3 zero-initialized floats. Each push writes
+the primary location and mirrors offsets 0, 1 and 2. Revisit the bound before
+changing the interpolation width or adding any reader.
+
+The old masked clear zeroed the three extension samples unconditionally for
+selected channels even when the prefix was outside the cleared interval. This
+behavior is preserved. Copies still start with zeroed history at the source
+cursor. No voice count, sample-rate policy, processing order, feedback arithmetic,
+serialization, or publication and retirement logic changes. The storage test
+compares a full mirror with the compact implementation through the actual
+interpolator. Its rate sweep exercises synthetic fractional delays, separately
+from the full engine render comparisons.

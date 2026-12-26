@@ -1,4 +1,5 @@
 # Development handoff (for Codex or any other coding agent)
+## Independent G9 follow-up
 
 ## Active state — engine candidate on `candidate/engine-performance-rt-safety` (2026-12-26)
 

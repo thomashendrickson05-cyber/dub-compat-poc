@@ -1,0 +1,21 @@
+replay: 5 inputs, no crash
+fuzz_preset: accepted 4, built 4, non-finite renders 0
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3500325581
+INFO: Loaded 1 modules   (80215 inline 8-bit counters): 80215 [0x55c385402560, 0x55c385415eb7),
+INFO: Loaded 1 PC tables (80215 PCs): 80215 [0x55c385415eb8,0x55c38554f428),
+/workspace/g9-check/tests/fuzz_preset: Running 5 inputs 1 time(s) each.
+Running: init.vital
+Executed init.vital in 5605 ms
+Running: wavetable_filesource.vital
+Executed wavetable_filesource.vital in 3887 ms
+Running: sample_osc.vital
+Executed sample_osc.vital in 2091 ms
+Running: oversampling_4x.vital
+Executed oversampling_4x.vital in 1982 ms
+Running: version_2_0.vital
+Executed version_2_0.vital in 0 ms
+***
+*** NOTE: fuzzing was not performed, you have only
+***       executed the target code on a fixed set of inputs.
+***

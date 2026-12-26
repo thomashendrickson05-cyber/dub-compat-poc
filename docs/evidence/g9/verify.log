@@ -1,0 +1,19 @@
+== A. manifest, allowlist, headers
+[1] pristine: 199 manifest rows checked (188 closure files, 32526 closure lines)
+[2] allowlist: pristine 199 files, working tree 197 files
+[3] exclusions: checked
+[4] license headers: checked
+[5] LICENSE copy: checked
+[6] patch headers: checked
+RESULT: PASS
+== B. pristine + patches reproduces the working tree
+applied 0001-trim-load-save.patch
+applied 0002-atomic-seed.patch
+applied 0003-random-phase-conversion.patch
+applied 0004-fft-thread-safe-kiss.patch
+applied 0005-unity-common-without-application.patch
+applied 0006-optional-modulation-buffer.patch
+applied 0007-prepare-decimator-stages.patch
+applied 0008-compact-rings.patch
+working tree reproduced exactly; 12 file(s) differ from pristine (all via patches)
+RESULT: PASS
