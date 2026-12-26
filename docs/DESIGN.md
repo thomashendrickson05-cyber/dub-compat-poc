@@ -1149,16 +1149,18 @@ old curve ended with a corner. Peak above 2 kHz for a low chord: -66 dB instead 
 |---|---|---|
 | note struck | not told: it would only be heard as a click of the old sound | struck at its start, after the notes held before, in the order played. Late by at most the fade-out |
 | key released that was held before | released | not struck |
-| note struck and released | not told | struck at its start and released one chunk later (a voice takes one event in each chunk). Not lost |
+| note struck and released, or released in the new engine's first chunk | not told | struck at its start and released one chunk later. Not lost: a voice takes one event in each chunk, so an immediate release would cancel it |
 | pedal, wheel, bend, pressure, slide | as usual | gets the state at its start |
 | all notes off, all sound off | as usual | nothing is struck |
 
 Limits: an aftertouch message for one key in those milliseconds is not repeated for the new
 engine (nor was it before, for held keys). If a note is struck and released and *then* the pedal goes down, all within
-the fade-out, the pedal keeps the note until it is lifted. A host that changes its block size all the time can
+the fade-out, the pedal keeps the note until it is lifted; and if a pedal that holds such a short note is lifted
+in the new engine's first chunk, the note is cancelled. A host that changes its block size all the time can
 exceed 5 ms by one chunk. Below 25.6 kHz one chunk is longer than 5 ms.
 
 `tests/host` mode `changeover` compares the result with an engine that was started at that very moment with the
-expected events: identical from the end of the fade on, bit for bit, for 12 situations, 27 combinations of rate and
-block size and 8 pairs of sounds. `changenotes` measures the delay and plays at random over 132 changes;
+expected events: identical from the end of the fade on, bit for bit, for 14 situations, 27 combinations of rate and
+block size and 9 pairs of sounds. `changenotes` measures the delay, plays 126 short notes around changes and plays at
+random over 132 changes;
 `host_midi_mock` does the latter 19,000 times with a model of the keys and pedals.

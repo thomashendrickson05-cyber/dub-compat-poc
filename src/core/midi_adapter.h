@@ -69,7 +69,7 @@ namespace vcompat {
       }
 
       void reset() {
-        handover_ = false;
+        handover_ = starting_ = false;
         struckCount_ = lateCount_ = 0;
         for (int c = 0; c < kChannels; ++c) {
           msbPressure_[c] = 0;
@@ -160,20 +160,24 @@ namespace vcompat {
       }
 
       // The engine that plays is being faded out and another one takes over with replay().
-      // Until then process() goes on talking to the old engine, with two differences: a
-      // struck note is only remembered (it sounds in the new engine alone), and the release
-      // of such a note is remembered too, so that a note shorter than the fade is not lost.
+      // Until then process() goes on talking to the old engine, except that a struck note is
+      // only remembered: it sounds in the new engine alone.
+      // An engine takes one event for a voice in each chunk, so a release in the chunk that
+      // strikes the note would cancel it. The release of a remembered note therefore waits
+      // for finishHandover() if it comes during the fade or in the new engine's first chunk.
+      // (Not covered: a pedal that holds such a note and is lifted in that first chunk.)
       void beginHandover() {
         handover_ = true;
-        struckCount_ = 0;
-        for (int c = 0; c < kChannels; ++c)
-          for (int n = 0; n < kNotes; ++n) struck_[c][n] = 0;
+        starting_ = false;
+        forgetStruck();
       }
 
-      // After replay(), once the new engine has rendered a chunk (it takes one event for a
-      // voice in each): releases the notes that were struck and released during the fade.
-      bool hasLateReleases() const { return lateCount_ > 0; }
-      void sendLateReleases(Engine& engine) {
+      // True from replay() until finishHandover(), which belongs before the new engine's
+      // second chunk (or before the next hand-over, if that comes first).
+      bool starting() const { return starting_; }
+      void finishHandover(Engine& engine) {
+        starting_ = false;
+        forgetStruck();
         for (int c = 0; c < kChannels && lateCount_; ++c)
           for (int n = 0; n < kNotes && lateCount_; ++n)
             if (late_[c][n]) {
@@ -210,9 +214,7 @@ namespace vcompat {
           for (int n = 0; n < kNotes; ++n)
             if (!held_[c][n] && sustained_[c][n])
               engine.noteOff(n, 0.0f, 0, c);
-        for (int k = 0; k < struckCount_; ++k)
-          struck_[struckOrder_[k] / kNotes][struckOrder_[k] % kNotes] = 0;
-        struckCount_ = 0;
+        starting_ = handover_;
         handover_ = false;
       }
 
@@ -235,11 +237,18 @@ namespace vcompat {
         ++counters_.noteOff;
         if (late_[channel][note]) return;  // released already; its release is on its way
         const bool pedal = sustain_[channel] || sostenuto_[channel];
-        if (handover_ && struck_[channel][note] && held_[channel][note] && !pedal)
+        if (struck_[channel][note] && held_[channel][note] && !pedal) {
           setLate(channel, note, lift);
-        else
-          releaseNote(channel, note);
+          return;
+        }
+        releaseNote(channel, note);
         engine.noteOff(note, lift / kControlMax, sample, channel);
+      }
+
+      void forgetStruck() {
+        for (int k = 0; k < struckCount_; ++k)
+          struck_[struckOrder_[k] / kNotes][struckOrder_[k] % kNotes] = 0;
+        struckCount_ = 0;
       }
 
       void noteStruck(int channel, int note) {
@@ -255,6 +264,8 @@ namespace vcompat {
             held_[channel][n] = sustained_[channel][n];
             setLate(channel, n, 0);
           }
+          else if (sustained_[channel][n] && !handover_)
+            struck_[channel][n] = 0;  // over: if it is struck again, that is a new note
           sustained_[channel][n] = 0;
         }
       }
@@ -280,6 +291,7 @@ namespace vcompat {
           for (int n = 0; n < kNotes; ++n)
             held_[c][n] = sustained_[c][n] = late_[c][n] = 0;
         lateCount_ = 0;
+        forgetStruck();
       }
 
       void sendPressure(Engine& engine, int channel, int sample) {
@@ -382,8 +394,9 @@ namespace vcompat {
       bool sostenuto_[kChannels];
       std::uint8_t held_[kChannels][kNotes];
       std::uint8_t sustained_[kChannels][kNotes];
-      // Only during a hand-over (beginHandover).
+      // Only for a hand-over (beginHandover ... replay ... finishHandover).
       bool handover_;
+      bool starting_;
       int struckCount_;
       int lateCount_;
       std::uint8_t struck_[kChannels][kNotes];

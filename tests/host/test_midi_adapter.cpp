@@ -299,23 +299,39 @@ void testHandover() {
   send(m, old, {0x90, 73, 50}, 12);    // struck, released, struck again: held
   send(m, old, {0x80, 73, 1}, 13);
   send(m, old, {0x90, 73, 55}, 14);
-  expectCalls(old, {{"noteOff", 33 / kC, 0, 72, 9, 0}, {"noteOff", 11 / kC, 0, 67, 10, 0},
-                    {"setZonedPitchWheel", 2 * ((0 | (80 << 7)) / kH) - 1.0f, 0, 0, 0},
-                    {"noteOff", 1 / kC, 0, 73, 13, 0}}, "the old engine gets no new notes");
+  expectCalls(old, {{"noteOff", 11 / kC, 0, 67, 10, 0}, {"setZonedPitchWheel", 2 * ((0 | (80 << 7)) / kH) - 1.0f, 0, 0, 0}},
+              "the old engine gets no new notes");
   RecordingEngine next;
   m.replay(next);
   expectCalls(next, {{"setZonedPitchWheel", 2 * ((0 | (80 << 7)) / kH) - 1.0f, 0, 0, 0},
                      {"noteOn", 100 / kC, 0, 60, 0, 0}, {"noteOn", 80 / kC, 0, 64, 0, 0},
                      {"noteOn", 70 / kC, 0, 40, 0, 0}, {"noteOn", 60 / kC, 0, 72, 0, 0},
                      {"noteOn", 55 / kC, 0, 73, 0, 0}}, "held notes, then the new ones in their order");
-  CHECK(m.hasLateReleases());
-  send(m, next, {0x90, 41, 20}, 7);    // the change is over: straight to the new engine
+  CHECK(m.starting());
+  RecordingEngine first;               // still the chunk that struck them
+  send(m, first, {0x90, 41, 20}, 7);   // straight to the new engine
+  send(m, first, {0x80, 60, 5}, 8);    // held before the change: as usual
+  send(m, first, {0x80, 64, 6}, 9);    // struck during it: released in the next chunk
+  expectCalls(first, {{"noteOn", 20 / kC, 0, 41, 7, 0}, {"noteOff", 5 / kC, 0, 60, 8, 0}}, "the first chunk");
   RecordingEngine later;
-  m.sendLateReleases(later);
-  expectCalls(later, {{"noteOff", 33 / kC, 0, 72, 0, 0}}, "the short note ends one chunk later");
-  CHECK(!m.hasLateReleases());
-  CHECK(m.heldNoteCount() == 5);
-  CHECK(next.calls.back() == (Call{"noteOn", 20 / kC, 0, 41, 7, 0}));
+  m.finishHandover(later);
+  expectCalls(later, {{"noteOff", 6 / kC, 0, 64, 0, 0}, {"noteOff", 33 / kC, 0, 72, 0, 0}}, "short notes end one chunk later");
+  CHECK(!m.starting());
+  CHECK(m.heldNoteCount() == 3);
+  RecordingEngine after;
+  send(m, after, {0x80, 73, 2}, 1);
+  expectCalls(after, {{"noteOff", 2 / kC, 0, 73, 1, 0}}, "then everything is as usual");
+  // A short note under the pedal, which is lifted during the fade as well.
+  m.beginHandover();
+  send(m, old, {0xb1, 64, 127}, 0);
+  send(m, old, {0x91, 80, 90}, 1);
+  send(m, old, {0x81, 80, 0}, 2);
+  send(m, old, {0xb1, 64, 0}, 3);
+  RecordingEngine struck, released;
+  m.replay(struck);
+  CHECK(struck.calls.back() == (Call{"noteOn", 90 / kC, 0, 80, 0, 1}));
+  m.finishHandover(released);
+  expectCalls(released, {{"noteOff", 0, 0, 80, 0, 1}}, "is not lost either");
   // All notes off during the fade: nothing is struck, nothing is released later.
   for (const std::uint8_t number : {std::uint8_t(123), std::uint8_t(120)}) {
     m.beginHandover();
@@ -325,19 +341,25 @@ void testHandover() {
     RecordingEngine quiet;
     m.replay(quiet);
     for (const auto& c : quiet.calls) CHECK_MSG(c.fn != "noteOn", "nothing struck after all notes off during the fade");
-    CHECK(!m.hasLateReleases());
+    RecordingEngine silent;
+    m.finishHandover(silent);
+    CHECK(silent.calls.empty());
     CHECK(m.heldNoteCount() == 0);
   }
 }
 
-// What a synthesizer does with the calls: which notes sound, and for whom.
+// What the engine does with the calls: which notes sound, and which were cancelled because they
+// ended in the chunk that struck them (a voice takes one event in each chunk).
 struct SoundingEngine {
+  bool fresh[16][128] = {}, cancelled[16][128] = {};
+  void end(int c, int n) { if (sounding[c][n] && fresh[c][n]) cancelled[c][n] = true; sounding[c][n] = released[c][n] = false; }
+  void chunk() { for (auto& c : fresh) for (bool& n : c) n = false; }
   bool pedal[16] = {}, sounding[16][128] = {}, released[16][128] = {};
   int struck[16][128] = {};
-  void noteOn(int n, float, int, int c) { sounding[c][n] = true; released[c][n] = false; ++struck[c][n]; }
-  void noteOff(int n, float, int, int c) { if (pedal[c]) released[c][n] = true; else sounding[c][n] = false; }
+  void noteOn(int n, float, int, int c) { sounding[c][n] = fresh[c][n] = true; released[c][n] = cancelled[c][n] = false; ++struck[c][n]; }
+  void noteOff(int n, float, int, int c) { if (pedal[c]) released[c][n] = true; else end(c, n); }
   void sustainOn(int c) { pedal[c] = true; }
-  void sustainOff(int, int c) { pedal[c] = false; for (int n = 0; n < 128; ++n) if (released[c][n]) sounding[c][n] = released[c][n] = false; }
+  void sustainOff(int, int c) { pedal[c] = false; for (int n = 0; n < 128; ++n) if (released[c][n]) end(c, n); }
   void allNotesOff(int, int) {
     for (int c = 0; c < 16; ++c) for (int n = 0; n < 128; ++n) sounding[c][n] = released[c][n] = false;
   }
@@ -367,7 +389,12 @@ void testRandomHandovers() {
     // A note shorter than the fade is released a chunk after the change. A pedal that went
     // down in between, within the same few milliseconds, keeps it until the pedal is up.
     const auto lateReleases = [&] {
-      if (m.hasLateReleases()) m.sendLateReleases(engines[now]);
+      if (fresh)
+        for (int k = 0; k < 2; ++k)
+          for (int i = 0; i < 128; ++i)
+            CHECK_MSG(!wanted[k][i] || !engines[now].cancelled[k][i], "a note struck during the fade is not cancelled");
+      engines[now].chunk();
+      if (m.starting()) m.finishHandover(engines[now]);
       for (int k = 0; k < 2; ++k)
         for (int i = 0; i < 128; ++i) {
           if (brief[k][i] && !key[k][i] && pedal[k]) ringing[k][i] = true;
@@ -385,7 +412,7 @@ void testRandomHandovers() {
       else if (action < 15) {
         b[0] = static_cast<std::uint8_t>(0x80 | c);
         if (key[c][n] && pedal[c]) ringing[c][n] = true;
-        else if (key[c][n] && fading && wanted[c][n]) brief[c][n] = true;
+        else if (key[c][n] && (fading || fresh) && wanted[c][n]) brief[c][n] = true;
         key[c][n] = false;
       }
       else if (action < 17) {
@@ -394,6 +421,7 @@ void testRandomHandovers() {
         if (!pedal[c])
           for (int i = 0; i < 128; ++i) {
             if (fading && wanted[c][i] && ringing[c][i]) brief[c][i] = true;
+            if (fresh && ringing[c][i]) wanted[c][i] = false;  // the case that is not covered
             ringing[c][i] = false;
           }
       }

@@ -286,7 +286,7 @@ struct EngineHost::Impl {
     next->published = true;
     bump(stats.swaps);
     if (live) {
-      if (midi.hasLateReleases()) midi.sendLateReleases(*live->engine);
+      if (midi.starting()) midi.finishHandover(*live->engine);
       midi.beginHandover();
       fading = live;
       fadePos = 0;
@@ -403,8 +403,8 @@ struct EngineHost::Impl {
           midi.replay(*live->engine);
           replayPending = false;
         }
-        else if (midi.hasLateReleases())
-          midi.sendLateReleases(*live->engine);
+        else if (midi.starting())
+          midi.finishHandover(*live->engine);
       },
       [&](const MidiEvent& e, int sampleInChunk) {
         if (live)
