@@ -1,4 +1,8 @@
 # Development handoff (for Codex or any other coding agent)
+## Independent G9 follow-up
+
+See [the validation handoff](docs/G9_FOLLOWUP.md). G9 is published for combination. The engine pin remains unchanged. The official full-engine campaign is on hold.
+
 
 ## Isolated G9 candidate for independent review
 

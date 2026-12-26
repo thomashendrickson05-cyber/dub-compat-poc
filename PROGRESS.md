@@ -1,4 +1,8 @@
 # Progress log (newest first)
+## G9 publication and follow-up validation
+
+The isolated head 012d234 was published. See [G9 follow-up](docs/G9_FOLLOWUP.md) and [logs](docs/evidence/g9-followup/). The exact file-source discrepancy follows the compiler used for common.cpp. The original Clang 18 failure is preserved. No integration decision was made.
+
 
 ## G9 candidate on top of the P10 pin
 

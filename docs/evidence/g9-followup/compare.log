@@ -1,0 +1,11 @@
+457f85bfb5d00741e9606471756a288525180adcdd6353b0bdc7c584b8898dbd  tests/fixtures/wavetable_filesource.vital
+2eb3f30db799c3f20d7b8db7eb35b25755c161cc8ecae98e534664cac1f7484d  tests/goldens/clang/wavetable_filesource.state.json
+2ad7e27f9b8ca3ce88d7b2cf532f2b43e503ec594faaedc3fd75eddcb73dcc2c  tests/goldens/ubuntu-24.04/clang/wavetable_filesource.state.json
+2ad7e27f9b8ca3ce88d7b2cf532f2b43e503ec594faaedc3fd75eddcb73dcc2c  /workspace/review/base18.json
+2ad7e27f9b8ca3ce88d7b2cf532f2b43e503ec594faaedc3fd75eddcb73dcc2c  /workspace/review/candidate18.json
+2eb3f30db799c3f20d7b8db7eb35b25755c161cc8ecae98e534664cac1f7484d  /workspace/review/candidate19.json
+2eb3f30db799c3f20d7b8db7eb35b25755c161cc8ecae98e534664cac1f7484d  /workspace/review/c18-common19.json
+2ad7e27f9b8ca3ce88d7b2cf532f2b43e503ec594faaedc3fd75eddcb73dcc2c  /workspace/review/c19-common18.json
+2ad7e27f9b8ca3ce88d7b2cf532f2b43e503ec594faaedc3fd75eddcb73dcc2c  /workspace/review/c18-no-fma.json
+2eb3f30db799c3f20d7b8db7eb35b25755c161cc8ecae98e534664cac1f7484d  /workspace/review/c19-no-fma.json
+/wavetables/0/frame_sha256 257 of 257 changed [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]

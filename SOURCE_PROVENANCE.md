@@ -237,3 +237,8 @@ The local G9 measurement probes and scripts under `docs/evidence/g9/` were
 written for this project (AGPL-3.0-only). They reuse the project's benchmark
 via include and consume only project fixtures and generated data. Logs and
 measurement tables were generated locally. No new engine source was imported.
+
+The scripts in docs/evidence/g9-followup are local project diagnostics
+(AGPL-3.0-only). All inputs derive from the project's own fixtures. Debian
+Clang 19.1.7-3+b1 and the earlier Clang 18.1.8 environment were used for
+comparison only. No compiler or additional upstream source was vendored.

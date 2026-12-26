@@ -1,0 +1,186 @@
+Internal ctest changing into directory: /workspace/g9-tsan
+UpdateCTestConfiguration  from :/workspace/g9-tsan/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/workspace/g9-tsan/DartConfiguration.tcl
+Test project /workspace/g9-tsan
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 9
+      Start  9: preset_roundtrip
+
+9: Test command: /workspace/g9-tsan/tests/test_roundtrip "/workspace/g9-candidate/tests/fixtures"
+9: Working Directory: /workspace/g9-tsan/tests
+9: Test timeout computed to be: 900
+9: roundtrip init.vital                         A==B yes (57879 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip osc_basic.vital                    A==B yes (57885 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip osc_three_unison.vital             A==B yes (57891 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_custom.vital             A==B yes (69265 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_filesource.vital         A==B yes (63635 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip sample_osc.vital                   A==B yes (59273 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filters_each.vital                 A==B yes (57887 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_0.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_1.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_2.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_3.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_4.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_5.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip filter_model_6.vital               A==B yes (57889 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip mod_matrix.vital                   A==B yes (58087 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip fx_chain.vital                     A==B yes (57883 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip oversampling_4x.vital              A==B yes (57890 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip random_phase.vital                 A==B yes (57887 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip version_0_x.vital                  A==B yes (57915 bytes), dumps equal (except metadata.synth_version, relabelled), kept 0 unknown key(s), tier 1
+9: roundtrip version_1_5.vital                  A==B yes (57886 bytes), dumps equal (except metadata.synth_version, relabelled), kept 0 unknown key(s), tier 2
+9: roundtrip version_1_6.vital                  A==B yes (58103 bytes), dumps equal (except metadata.synth_version, relabelled), kept 5 unknown key(s), tier 2
+9: roundtrip tier_3.vital                       A==B yes (57921 bytes), dumps equal (except metadata.synth_version, relabelled), kept 1 unknown key(s), tier 3
+9: roundtrip normalize.vital                    A==B yes (57869 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip wavetable_modifiers.vital          A==B yes (58724 bytes), dumps equal, kept 0 unknown key(s), tier 1
+9: roundtrip roundtrip/unknown_keys.vital       A==B yes (69974 bytes), dumps equal, kept 12 unknown key(s), tier 1
+9: T-ROUNDTRIP: 25 fixtures
+9: seed control: a deterministic build of random_phase constructs 163 RandomGenerators
+9: test_roundtrip: 275 checks, 0 failures
+ 1/10 Test  #9: preset_roundtrip .................   Passed  415.47 sec
+test 20
+      Start 20: ring_storage
+
+20: Test command: /workspace/g9-tsan/tests/test_ring_storage
+20: Working Directory: /workspace/g9-tsan/tests
+20: Test timeout computed to be: 10000000
+20: ring_storage: 49581498 checks, 0 failures
+ 2/10 Test #20: ring_storage .....................   Passed   11.52 sec
+test 30
+      Start 30: host_lifecycle
+
+30: Test command: /workspace/g9-tsan/tests/test_engine_host "lifecycle" "/workspace/g9-candidate/tests/fixtures"
+30: Working Directory: /workspace/g9-tsan/tests
+30: Test timeout computed to be: 900
+30: counting allocator: none
+30: lifecycle: MXCSR restored after process() for 3 host modes; flush bits 0x8040 set inside
+30: EngineHost lifecycle: 275 checks, 0 failures
+ 3/10 Test #30: host_lifecycle ...................   Passed   15.33 sec
+test 32
+      Start 32: host_crossfade
+
+32: Test command: /workspace/g9-tsan/tests/test_engine_host "crossfade" "/workspace/g9-candidate/tests/fixtures"
+32: Working Directory: /workspace/g9-tsan/tests
+32: Test timeout computed to be: 900
+32: counting allocator: none
+32: EngineHost crossfade: 976 checks, 0 failures
+ 4/10 Test #32: host_crossfade ...................   Passed   22.34 sec
+test 33
+      Start 33: host_retire
+
+33: Test command: /workspace/g9-tsan/tests/test_engine_host "retire" "/workspace/g9-candidate/tests/fixtures"
+33: Working Directory: /workspace/g9-tsan/tests
+33: Test timeout computed to be: 900
+33: counting allocator: none
+33: allocation check not measured (counting mode none): audio-thread allocations/frees in process after warm-up: 0/0
+33: retire: swaps=5 crossfades=4 retirePushes=4 deferredByEpoch=0 warmupAllocations=0
+33: EngineHost retire: 40 checks, 0 failures
+ 5/10 Test #33: host_retire ......................   Passed   54.48 sec
+test 34
+      Start 34: host_saturation
+
+34: Test command: /workspace/g9-tsan/tests/test_engine_host "saturation" "/workspace/g9-candidate/tests/fixtures"
+34: Working Directory: /workspace/g9-tsan/tests
+34: Test timeout computed to be: 900
+34: counting allocator: none
+34: allocation check not measured (counting mode none): saturation: no process allocations
+34: allocation check not measured (counting mode none): saturation: no process allocations
+34: saturation: swaps=4 retirePushes=3 fullBlocks=24 deferredSwaps=10 superseded=0
+34: EngineHost saturation: 15 checks, 0 failures
+ 6/10 Test #34: host_saturation ..................   Passed   27.63 sec
+test 36
+      Start 36: host_rapid_100
+
+36: Test command: /workspace/g9-tsan/tests/test_engine_host "rapid" "/workspace/g9-candidate/tests/fixtures" "100"
+36: Working Directory: /workspace/g9-tsan/tests
+36: Test timeout computed to be: 900
+36: counting allocator: none
+36: rapid: 100 requests (coalesce=0) in 543.68 s: built=100 skipped=0 other=0 swaps=101 superseded=0 crossfades=100 blocks=88926 nonfinite=0 allocs=0 frees=0 (none)
+36: allocation check not measured (counting mode none): audio-thread allocations/frees during rapid loads
+36: EngineHost rapid: 14 checks, 0 failures
+ 7/10 Test #36: host_rapid_100 ...................   Passed  552.06 sec
+test 37
+      Start 37: host_multi
+
+37: Test command: /workspace/g9-tsan/tests/test_engine_host "multi" "/workspace/g9-candidate/tests/fixtures" "4" "25"
+37: Working Directory: /workspace/g9-tsan/tests
+37: Test timeout computed to be: 1800
+37: counting allocator: none
+37: multi: host 0 requests=22 live=23 swaps=3 crossfades=2 blocks=22986
+37: multi: host 1 requests=27 live=28 swaps=3 crossfades=2 blocks=52280
+37: multi: host 2 requests=21 live=22 swaps=3 crossfades=2 blocks=80654
+37: multi: host 3 requests=30 live=31 swaps=3 crossfades=2 blocks=107213
+37: multi: 4 hosts, 4 loader threads x 25 requests (coalesce=1) in 156.15 s: built=8 skipped=92 other=0 blocks=263133 nonfinite=0 allocs=0 frees=0 (none)
+37: allocation check not measured (counting mode none): audio-thread allocations/frees across four hosts
+37: multi: engines destroyed 12, on an audio thread 0
+37: EngineHost multi: 51 checks, 0 failures
+ 8/10 Test #37: host_multi .......................   Passed  198.06 sec
+test 39
+      Start 39: host_loaders
+
+39: Test command: /workspace/g9-tsan/tests/test_engine_host "loaders" "/workspace/g9-candidate/tests/fixtures" "8"
+39: Working Directory: /workspace/g9-tsan/tests
+39: Test timeout computed to be: 1800
+39: counting allocator: none
+39: loaders: 2 threads x 8 builds, 0 mismatching states
+39: EngineHost loaders: 10 checks, 0 failures
+ 9/10 Test #39: host_loaders .....................   Passed   84.15 sec
+test 41
+      Start 41: host_multidet_small
+
+41: Test command: /workspace/g9-tsan/tests/test_engine_host "multidet" "/workspace/g9-candidate/tests/fixtures" "2" "4" "small"
+41: Working Directory: /workspace/g9-tsan/tests
+41: Test timeout computed to be: 3600
+41: counting allocator: none
+41: allocation check not measured (counting mode none): multidet: audio-thread allocations/frees (whole round, including every swap)
+41: multidet round 0 (deterministic): host 0 requests=4 final=osc_basic.vital swaps=2 live-at-frame=2635264 script-at-frame=3099520 single-instance-equal=yes seed-sensitive=no rms=0.1993
+41: multidet round 0 (deterministic): host 1 requests=7 final=init.vital swaps=2 live-at-frame=1795968 script-at-frame=3107072 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+41: multidet round 0 (deterministic): host 2 requests=2 final=osc_basic.vital swaps=2 live-at-frame=2653696 script-at-frame=3123584 single-instance-equal=yes seed-sensitive=no rms=0.1993
+41: multidet round 0 (deterministic): host 3 requests=3 final=init.vital swaps=2 live-at-frame=1539712 script-at-frame=3100416 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+41: multidet round 0: distractor builds (non-deterministic, other threads) 9, audio-thread allocations 0 frees 0 (none), engines destroyed on an audio thread 0
+41: allocation check not measured (counting mode none): multidet: audio-thread allocations/frees (whole round, including every swap)
+41: multidet round 1 (deterministic): host 0 requests=4 final=init.vital swaps=2 live-at-frame=3001728 script-at-frame=3704704 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+41: multidet round 1 (deterministic): host 1 requests=4 final=osc_basic.vital swaps=2 live-at-frame=2999680 script-at-frame=3692032 single-instance-equal=yes seed-sensitive=no rms=0.1993
+41: multidet round 1 (deterministic): host 2 requests=4 final=init.vital swaps=2 live-at-frame=3316352 script-at-frame=3764992 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+41: multidet round 1 (deterministic): host 3 requests=4 final=init.vital swaps=2 live-at-frame=1280000 script-at-frame=3638656 single-instance-equal=yes seed-sensitive=yes rms=0.2145
+41: multidet round 1: distractor builds (non-deterministic, other threads) 7, audio-thread allocations 0 frees 0 (none), engines destroyed on an audio thread 0
+41: allocation check not measured (counting mode none): multidet: audio-thread allocations/frees (whole round, including every swap)
+41: multidet round 2 (NOT deterministic, negative control): host 0 requests=2 final=init.vital swaps=2 live-at-frame=1814656 script-at-frame=3546624 single-instance-equal=NO seed-sensitive=n/a rms=0.2135
+41: multidet round 2 (NOT deterministic, negative control): host 1 requests=3 final=init.vital swaps=2 live-at-frame=3175424 script-at-frame=3596800 single-instance-equal=NO seed-sensitive=n/a rms=0.2130
+41: multidet round 2 (NOT deterministic, negative control): host 2 requests=1 final=random_phase.vital swaps=1 live-at-frame=482304 script-at-frame=3586048 single-instance-equal=NO seed-sensitive=n/a rms=0.2055
+41: multidet round 2 (NOT deterministic, negative control): host 3 requests=2 final=init.vital swaps=2 live-at-frame=2328320 script-at-frame=3597696 single-instance-equal=NO seed-sensitive=n/a rms=0.2104
+41: multidet round 2: distractor builds (non-deterministic, other threads) 9, audio-thread allocations 0 frees 0 (none), engines destroyed on an audio thread 0
+41: multidet: deterministic rounds 2, instances compared 8, equal to single-instance render 8, seed-sensitive (seed base 1 differs) 5; negative control without deterministic seeds: 4 of 4 differ
+41: EngineHost multidet: 177 checks, 0 failures
+10/10 Test #41: host_multidet_small ..............   Passed  398.39 sec
+
+The following tests passed:
+	preset_roundtrip
+	ring_storage
+	host_lifecycle
+	host_crossfade
+	host_retire
+	host_saturation
+	host_rapid_100
+	host_multi
+	host_loaders
+	host_multidet_small
+
+100% tests passed, 0 tests failed out of 10
+
+Label Time Summary:
+g9             =  11.52 sec*proc (1 test)
+integration    = 119.77 sec*proc (4 tests)
+p4             = 671.83 sec*proc (5 tests)
+p5             = 282.21 sec*proc (2 tests)
+p6             = 813.86 sec*proc (2 tests)
+preset         = 415.47 sec*proc (1 test)
+stress         = 1232.66 sec*proc (4 tests)
+unit           =  11.52 sec*proc (1 test)
+
+Total Test time (real) = 1779.49 sec
