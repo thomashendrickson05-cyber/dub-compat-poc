@@ -406,6 +406,14 @@ struct ChangeCase {
   std::vector<TimedEvent> expectedNext;  // ... and at its second chunk
 };
 
+// A fixture, or "synced": a sound whose level follows an LFO that runs with the time line.
+using Route = std::pair<std::string, std::string>;
+std::vector<std::uint8_t> withModulations(const std::vector<Route>& routes, const std::vector<std::pair<std::string, double>>& settings = {});
+std::vector<std::uint8_t> changeSound(const std::string& name) {
+  if (name != "synced") return fixture(name);
+  return withModulations({{"lfo_1", "osc_1_level"}}, {{"lfo_1_sync_type", 1}, {"lfo_1_sync", 0}, {"lfo_1_frequency", 2.3}, {"modulation_1_amount", 0.6}});
+}
+
 void checkChange(const ChangeCase& c, const char* from, const char* to, double rate, long block, bool print) {
   const std::string name = std::string(c.name) + " (" + from + " to " + to + ", " + std::to_string(int(rate)) + " Hz, blocks of " + std::to_string(block) + ")";
   const long change = (static_cast<long>(rate) / 5 / block + 1) * block, end = change + (static_cast<long>(rate) / 2 / block + 1) * block;
@@ -439,15 +447,15 @@ void checkChange(const ChangeCase& c, const char* from, const char* to, double r
   for (Stereo* s : {&out, &old, &next}) s->resize(static_cast<size_t>(end));
   {
     EngineHost host(repeatable());
-    CHECK(host.prepare(rate, 1024) && loadAndWait(host, fixture(from)));
+    CHECK(host.prepare(rate, 1024) && loadAndWait(host, changeSound(from)));
     renderCuts(host, out, steadyCuts(0, change, block), played);
-    CHECK_MSG(loadAndWait(host, fixture(to)), name);
+    CHECK_MSG(loadAndWait(host, changeSound(to)), name);
     renderCuts(host, out, steadyCuts(change, end, block), played);
     CHECK(!host.crossfading() && host.stats().crossfadesCompleted == 1 && host.stats().swaps == 2);
   }
   {
     EngineHost host(repeatable());
-    CHECK(host.prepare(rate, 1024) && loadAndWait(host, fixture(from)));
+    CHECK(host.prepare(rate, 1024) && loadAndWait(host, changeSound(from)));
     renderCuts(host, old, steadyCuts(0, change + (start - change + block - 1) / block * block, block), oldOnly);
   }
   {
@@ -457,7 +465,7 @@ void checkChange(const ChangeCase& c, const char* from, const char* to, double r
     std::vector<long> silent = steadyCuts(0, change, block), rest;
     for (long p = change; p < start;) silent.push_back(p = std::min(start, p + block));
     renderCuts(host, next, silent, {});
-    CHECK_MSG(loadAndWait(host, fixture(to)), name);
+    CHECK_MSG(loadAndWait(host, changeSound(to)), name);
     const long boundary = change + (start - change + block - 1) / block * block;
     rest.push_back(start);
     if (boundary > start) rest.push_back(boundary);
@@ -537,6 +545,7 @@ void testChangeover() {
       checkChange(cases[block % 3 == 0 ? 7 : 3], "osc_basic.vital", "random_phase.vital", rate, block, true);
   for (const char* to : {"wavetable_modifiers.vital", "filters_each.vital", "fx_chain.vital", "oversampling_4x.vital", "sample_osc.vital"})
     checkChange(cases[3], "osc_three_unison.vital", to, 48000, 256, false);
+  checkChange(cases[3], "synced", "synced", 48000, 64, false);
   const auto allocAfter = vcompat_alloc::snapshot();
   ALLOC_CHECK(allocAfter.allocations == allocBefore.allocations && allocAfter.frees == allocBefore.frees, "changeover: allocations/frees in process");
 }
@@ -567,6 +576,25 @@ void testChangeNotes() {
     }
   }
   std::printf("changenotes: a note struck with the change is heard after at most %.2f ms\n", latest);
+
+  // At low rates a change can be over before the release of a note shorter than its fade was
+  // sent. The next change must not strike that note again.
+  {
+    EngineHost host;
+    CHECK(host.prepare(8000, 64) && loadAndWait(host, fixture("init.vital")));
+    Stereo out;
+    out.resize(64 * 40);
+    run(host, out, 0, 64);
+    CHECK(loadAndWait(host, fixture("osc_basic.vital")));
+    run(host, out, 64, 64, {makeMidiEvent(1, 0x90, 60, 100), makeMidiEvent(9, 0x80, 60, 0)});
+    CHECK(loadAndWait(host, fixture("init.vital")));
+    run(host, out, 128, 64);
+    CHECK(host.stats().crossfadesCompleted == 1);
+    CHECK_MSG(rms(out, 128, 192) > 1e-3, "the short note sounds in the engine that started then");
+    for (size_t at = 192; at < out.l.size(); at += 64) run(host, out, at, 64);
+    CHECK(host.stats().swaps == 3);
+    CHECK_MSG(firstAudible(out, 256) < 0, "and not once more in the next one");
+  }
 
   // Random playing and block sizes over many changes; at the end every key and pedal is up.
   std::mt19937 random(7);
@@ -1777,8 +1805,7 @@ void testAlloc(const std::string& only) {
 
 // ----------------------------------------------------------------------- cycles
 // osc_basic with the given modulations (source, destination), made here from the fixture.
-using Route = std::pair<std::string, std::string>;
-std::vector<std::uint8_t> withModulations(const std::vector<Route>& routes) {
+std::vector<std::uint8_t> withModulations(const std::vector<Route>& routes, const std::vector<std::pair<std::string, double>>& extra) {
   namespace json = vcompat::json;
   const auto bytes = fixture("osc_basic.vital");
   json::Value root;
@@ -1795,6 +1822,7 @@ std::vector<std::uint8_t> withModulations(const std::vector<Route>& routes) {
   }
   settings->set("modulations", list);
   settings->set("polyphony", json::Value::number(32));
+  for (const auto& one : extra) settings->set(one.first, json::Value::number(one.second));
   const auto text = json::writeCanonical(root);
   return std::vector<std::uint8_t>(text.begin(), text.end());
 }
