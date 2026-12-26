@@ -1,0 +1,66 @@
+One part of the comparison record taken out at a time
+without edits: exit 1, wave reuse: 659 checks, 12 failures
+without morph: exit 1, wave reuse: 659 checks, 4 failures
+without table_index: exit 1, wave reuse: 659 checks, 24 failures
+without last_harmonic: exit 1, wave reuse: 659 checks, 25 failures
+without shift: exit 1, wave reuse: 659 checks, 13 failures
+without leftover: exit 1, wave reuse: 659 checks, 54 failures
+without float_mode: exit 1, wave reuse: 659 checks, 10 failures
+without version: exit 0, wave reuse: 659 checks, 0 failures
+without data: exit 0, wave reuse: 659 checks, 0 failures
+without buffer: exit 0, wave reuse: 659 checks, 0 failures
+without owner: exit 0, wave reuse: 659 checks, 0 failures
+
+The same faulty builds in the comparison (first differing sounds only)
+== without edits: presets
+174 generated presets and 200 random variations; 373 play, 1 are refused by both or fail; 463017154 bytes compared
+different: 0
+not played version_2_0.vital [2, 2]
+== moving
+100 random moving sounds; 100 play (94 not silent), 0 are refused or fail; 188347680 bytes compared
+different: 0
+== without morph: presets
+174 generated presets and 200 random variations; 373 play, 1 are refused by both or fail; 463017154 bytes compared
+different: 0
+not played version_2_0.vital [2, 2]
+== moving
+100 random moving sounds; 100 play (94 not silent), 0 are refused or fail; 188347680 bytes compared
+different: 0
+== without shift: presets
+174 generated presets and 60 random variations; 233 play, 1 are refused by both or fail; 298522634 bytes compared
+different: 14
+('tests/fixtures/parity/mod_sources.vital', False, [0, 0], 1996858)
+('n-shift-p/random0.vital', False, [0, 0], 1996858)
+== moving
+60 random moving sounds; 60 play (57 not silent), 0 are refused or fail; 120519064 bytes compared
+different: 6
+('n-shift-m/moving0.vital', False, [0, 0], 1234858, True)
+('n-shift-m/moving37.vital', False, [0, 0], 2096858, True)
+== without last_harmonic: presets
+174 generated presets and 60 random variations; 233 play, 1 are refused by both or fail; 298522634 bytes compared
+different: 19
+('tests/fixtures/parity/mod_sources.vital', False, [0, 0], 1996858)
+('tests/fixtures/parity/osc_morph_10.vital', False, [0, 0], 1996858)
+== moving
+60 random moving sounds; 60 play (57 not silent), 0 are refused or fail; 120519064 bytes compared
+different: 51
+('n-last_harmonic-m/moving1.vital', False, [0, 0], 1344058, True)
+('n-last_harmonic-m/moving2.vital', False, [0, 0], 1234858, True)
+== without leftover: presets
+174 generated presets and 60 random variations; 233 play, 1 are refused by both or fail; 298522634 bytes compared
+different: 207
+('tests/fixtures/filter_model_0.vital', False, [0, 0], 998458)
+('tests/fixtures/filter_model_1.vital', False, [0, 0], 917338)
+== moving
+60 random moving sounds; 60 play (57 not silent), 0 are refused or fail; 120519064 bytes compared
+different: 42
+('n-leftover-m/moving0.vital', False, [0, 0], 1234858, True)
+('n-leftover-m/moving1.vital', False, [0, 0], 1344058, True)
+== without table_index: presets
+174 generated presets and 60 random variations; 233 play, 1 are refused by both or fail; 298522634 bytes compared
+different: 6
+('tests/fixtures/parity/complex_wavetable_lead.vital', False, [0, 0], 998458)
+('tests/fixtures/parity/wt_filesource_sweep.vital', False, [0, 0], 998458)
+== moving
+60 random moving sounds; 60 play (57 not silent), 0 are refused or fail; 120519064 bytes compared
+different: 0

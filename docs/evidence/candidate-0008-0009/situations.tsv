@@ -1,0 +1,21 @@
+sound	pinned average	pinned 99 of 100	cand average	cand 99 of 100	pinned-fast average	pinned-fast 99 of 100	cand-fast average	cand-fast 99 of 100
+one oscillator, held chord	12.1	21.9	5.1	6.0	5.8	7.4	5.4	6.2
+three oscillators, 8 unison, all effects, held chord	27.2	42.6	18.4	23.3	20.2	24.6	17.4	23.0
+the same, chord stabs four times a second	21.0	42.6	15.7	43.1	15.3	23.7	14.9	24.7
+the same, filter automated	26.9	43.2	17.0	20.0	18.9	23.9	16.9	21.2
+the same, morph automated	27.5	43.9	21.9	29.4	19.7	24.5	18.2	22.0
+the same, vibrato on all voices	27.9	45.6	18.1	25.2	17.6	21.9	15.4	20.3
+the same, slow LFOs on filter, level, pan	25.3	40.0	19.0	22.5	20.3	25.9	17.0	21.1
+the same, LFOs on wave position and morph	27.6	42.9	24.9	37.1	20.7	25.6	17.6	21.3
+the same, 16 notes	44.9	75.9	29.2	43.2	34.0	40.2	29.3	33.5
+two oscillators, 8 unison, spread morph vocode	30.7	70.1	9.3	11.6	13.7	22.2	9.9	12.2
+two oscillators, 8 unison, spread morph form_scale	30.4	68.2	8.9	10.9	14.0	22.8	9.6	11.6
+two oscillators, 8 unison, spread morph harmonic_stretch	30.7	71.0	9.9	13.0	14.2	23.2	9.8	12.2
+two oscillators, 8 unison, spread morph inharmonic	34.3	76.8	10.0	12.6	14.6	28.1	8.2	11.2
+two oscillators, 8 unison, spread morph smear	31.6	69.0	14.8	18.5	13.5	21.6	9.6	11.6
+two oscillators, 8 unison, spread morph random	31.8	71.0	10.0	12.4	13.3	21.8	9.3	11.8
+two oscillators, 8 unison, spread morph low_pass	30.6	66.8	8.9	11.1	12.3	19.8	9.8	12.4
+two oscillators, 8 unison, spread morph high_pass	31.2	68.1	8.1	10.9	12.6	20.4	9.9	12.9
+two oscillators, 8 unison, spread morph phase	31.8	71.9	9.4	11.9	14.1	23.7	9.5	12.2
+two oscillators, 8 unison, spread morph shepard	30.1	68.3	9.4	11.8	14.2	25.6	9.5	12.0
+two oscillators, 8 unison, spread morph skew	29.3	66.9	9.9	12.6	12.4	19.9	9.8	12.2

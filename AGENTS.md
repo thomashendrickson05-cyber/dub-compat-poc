@@ -57,6 +57,10 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   these records. I2 and later integration milestones, P11 or any later P-milestone, any engine
   change for integration, and any further macOS run need new approval. Never merge the pull
   request, never force-push.
+- **Engine candidate (owner, 2026-12-25):** patches 0008 and 0009 may be prepared and tested on the
+  branch `candidate/engine-performance-rt-safety` only. Codex investigates memory (G9) and prepares
+  T-FUZZ on its own branch. No new pin, no 10,000,000-run fuzz test, no macOS run and no merge
+  without the owner's further approval. See the top of `HANDOFF.md`.
 - **P9 rule:** never claim exact compatibility with modern retail Vital versions (1.5 and
   later, or any retail binary) until independently verified. REF-A is the public 1.0.6
   source; cross-architecture differences are reported (T-ARCH), not hidden; exact goldens

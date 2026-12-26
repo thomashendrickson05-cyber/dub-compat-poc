@@ -1,0 +1,25 @@
+Comparison of 7729997 with 7591941 by compat-render, byte by byte (tools/identity)
+== gcc presets
+174 generated presets and 200 random variations; 373 play, 1 are refused by both or fail; 463017154 bytes compared
+different: 0
+not played version_2_0.vital [2, 2]
+== gcc moving
+300 random moving sounds; 300 play (287 not silent), 0 are refused or fail; 543991784 bytes compared
+different: 0
+00:05:46
+== verify presets
+174 generated presets and 200 random variations; 373 play, 1 are refused by both or fail; 463017154 bytes compared
+different: 0
+not played version_2_0.vital [2, 2]
+== verify moving
+300 random moving sounds; 300 play (286 not silent), 0 are refused or fail; 554825464 bytes compared
+different: 0
+00:09:12
+== fma presets
+174 generated presets and 200 random variations; 373 play, 1 are refused by both or fail; 463017154 bytes compared
+different: 0
+not played version_2_0.vital [2, 2]
+== fma moving
+300 random moving sounds; 300 play (288 not silent), 0 are refused or fail; 549587128 bytes compared
+different: 0
+00:12:23

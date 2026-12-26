@@ -1,0 +1,29 @@
+Engine test suite at 7591941 (Linux x86-64, 2026-12-25/26)
+gcc build 0 warnings outside upstream 0
+gcc: 100% tests passed, 0 tests failed out of 49
+gcc: 100% tests passed, 0 tests failed out of 2
+23:16:49
+verify build 0 warnings outside upstream 0
+verify: 100% tests passed, 0 tests failed out of 49
+verify: 100% tests passed, 0 tests failed out of 2
+23:25:26
+clang build 0 warnings outside upstream 0
+clang: 100% tests passed, 0 tests failed out of 49
+clang: 100% tests passed, 0 tests failed out of 2
+23:31:20
+asan build 0 warnings outside upstream 0
+asan: 100% tests passed, 0 tests failed out of 49
+asan: 100% tests passed, 0 tests failed out of 2
+23:49:17
+tsan build 0 warnings outside upstream 0
+tsan: 	 35 - host_alloc (Skipped)
+tsan: 	 36 - host_cycles (Skipped)
+tsan: 100% tests passed, 0 tests failed out of 49
+tsan: 32/49 Test #35: host_alloc .......................***Skipped   0.02 sec
+tsan: 33/49 Test #36: host_cycles ......................***Skipped   0.02 sec
+tsan: 100% tests passed, 0 tests failed out of 2
+00:25:43
+kissup build 0 warnings outside upstream 0
+kissup: 100% tests passed, 0 tests failed out of 46
+kissup: 100% tests passed, 0 tests failed out of 2
+00:31:42

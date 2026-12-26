@@ -1,8 +1,32 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state — P10 accepted; integration I0 and I1 authorized (work is in DUB MACHINE)
+## Active state — engine candidate on `candidate/engine-performance-rt-safety` (2026-12-26)
 
-**Read this section first.**
+**Read this section first.** The sections below describe the pinned revision and stay true for it.
+
+- **The pin is still `772999756b674457d71c97e22f2e286ca4fb35e5`.** Nobody changes it without the
+  owner's approval.
+- **Claude Code** prepared patches 0008 (copy unchanged waves) and 0009 (prepare voices before
+  playing) on this branch. Tested code: `7591941`; later commits are documents and evidence.
+  Everything about it: `docs/CANDIDATE_0008_0009.md`. State: finished on Linux, waiting for the
+  owner's decision.
+- **Codex** investigates the engine's memory (G9) and prepares the final fuzz test (T-FUZZ) on its
+  own branch. **Nobody starts the 10,000,000 executions** before the owner has approved the final
+  revision. Runs on any earlier code do not count.
+- **For the fuzz test:** run a part of it with `-DVCOMPAT_VERIFY_WAVE_REUSE=ON`. That build
+  calculates every copied wave again and aborts at a difference, so a mistake in patch 0008 becomes a
+  crash that the fuzzer finds. It is slower: use it for a part, not for all of the runs.
+- **If the memory work changes `SynthOscillator`, `FilterModule`, `ProcessorRouter` or the builder**
+  (0008 and 0009 change the first and third and call into the builder), join the two on one
+  branch and repeat: the full suite, the suite with the self-check, both tools in `tools/identity`
+  against the pinned revision, and `tests/bench/bench_situations.cpp`.
+- To repeat the comparison: build `compat-render` from both revisions, then
+  `python3 -I tools/identity/compare_presets.py OLD NEW tests/fixtures EMPTY_FOLDER 200` and
+  `python3 -I tools/identity/moving_sounds.py OLD NEW tests/fixtures EMPTY_FOLDER 300 SEED`.
+- **Not approved:** adopting the candidate, any macOS run, any external fuzz job, merging pull
+  request #1 or this branch, force-pushing, anything on `main`.
+
+## Active state — P10 accepted; integration I0 and I1 authorized (work is in DUB MACHINE)
 
 - 2026-12-22: the owner **accepted P10 within its documented scope**, approved the integration
   plan and authorized **integration milestones I0 and I1 only**. I1 is a separate experimental

@@ -1,5 +1,23 @@
 # Progress log (newest first)
 
+## 2026-12-26 — Candidate 0008 + 0009 prepared and tested on Linux; not adopted
+
+On 2026-12-25 the owner approved **preparing and testing** two engine improvements on a separate
+branch, `candidate/engine-performance-rt-safety` (based on `abf0c31`): copy unchanged waves
+(patch 0008) and take all memory for cyclic modulation before playing (patch 0009). Code:
+`7591941`. Results, limits and speed: `docs/CANDIDATE_0008_0009.md`; design: `docs/DESIGN.md`
+section 18.
+
+- Bit-identical to `7729997` on Linux x86-64 in everything compared: 373 presets and 300 moving
+  sounds in each of three builds (900 different moving sounds).
+- The complete suite passes in six builds (GCC, Clang, address and undefined-behaviour checks,
+  thread check, self-check, `kiss_upstream`). Deliberately faulty versions are noticed.
+- 0 allocations for cyclic modulation instead of 85 for each cycle.
+- Held chords need about half the time with KISS FFT and about a sixth less with a fast
+  transform; note starts and the change of preset gain nothing. **G8 and G9 stay failed.**
+- DUB MACHINE, built with the candidate in a scratch copy, passes its own regression.
+- Not done: macOS, ARM64, fuzzing. T-FUZZ starts from zero for any new revision.
+
 ## 2026-12-23 — I1 second macOS run (in DUB MACHINE): passed
 
 The owner authorized one more manual macOS run for integration milestone I1. It ran in the
