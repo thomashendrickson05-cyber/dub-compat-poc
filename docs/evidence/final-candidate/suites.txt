@@ -1,3 +1,46 @@
+Engine test suite, 2026-12-27, Linux x86-64, engine code a28b8ee (with the repair for short notes) in all runs. First run of 2026-12-26 with 3af24b9: below.
+
+engine a28b8ee2d653bf24c3f501b1b025040f20403e25, changed files 0
+gcc build 0 warnings outside upstream 0
+gcc: 100% tests passed, 0 tests failed out of 52
+gcc: 100% tests passed, 0 tests failed out of 2
+gcc done 17:04:09
+verify build 0 warnings outside upstream 0
+verify: 100% tests passed, 0 tests failed out of 52
+verify: 100% tests passed, 0 tests failed out of 2
+verify done 17:09:31
+clang build 0 warnings outside upstream 0
+clang: 100% tests passed, 0 tests failed out of 52
+clang: 100% tests passed, 0 tests failed out of 2
+clang done 17:16:09
+kissup build 0 warnings outside upstream 0
+kissup: 100% tests passed, 0 tests failed out of 49
+kissup: 100% tests passed, 0 tests failed out of 2
+kissup done 17:25:17
+tsan build 0 warnings outside upstream 0
+tsan, first part (interrupted by the time limit of the machine's tasks; what had passed was not run again):
+Test project /tmp/claude-0/s/803513711732/scratchpad/fin/tsan
+ 1/52 Test #13: oscillator_wave_reuse ............   Passed  831.34 sec
+ 3/52 Test #51: render_det .......................   Passed  761.12 sec
+ 4/52 Test #52: fuzz_replay_preset ...............   Passed  860.59 sec
+ 5/52 Test #40: host_rapid_100 ...................   Passed  267.63 sec
+ 6/52 Test #42: host_multi_all ...................   Passed  276.64 sec
+ 7/52 Test  #5: preset_load ......................   Passed  170.73 sec
+tsan, host_changenotes again, alone: exit 0 after 543 s: EngineHost changenotes: 4626 checks, 0 failures   (one check counts memory; not possible under this check)
+tsan, all others:
+tsan: 	 35 - host_alloc (Skipped)
+tsan: 	 36 - host_cycles (Skipped)
+tsan: 100% tests passed, 0 tests failed out of 45
+tsan: 44/45 Test #35: host_alloc .......................***Skipped   0.04 sec
+tsan: 45/45 Test #36: host_cycles ......................***Skipped   0.03 sec
+tsan: 100% tests passed, 0 tests failed out of 2
+tsan done 18:39:02
+asan build 0 warnings outside upstream 0
+asan: 100% tests passed, 0 tests failed out of 52
+asan: 100% tests passed, 0 tests failed out of 2
+asan done 19:07:17
+
+
 Engine test suite (Linux x86-64, 2026-12-26). Engine code 3af24b9 in all runs.
 
 == first run: GCC and the self-check with the tests of 3af24b9, the other four with those of 83b26b8

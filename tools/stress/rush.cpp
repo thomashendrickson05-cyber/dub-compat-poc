@@ -155,6 +155,11 @@ int main(int argc, char** argv) {
                 static_cast<double>(r.peak), static_cast<double>(r.after), r.failed ? "  FAILED" : "");
     failed = failed || r.failed;
   }
-  std::printf("memory taken or given back in process(): %ld\n%s\n", memoryCalls.load(), failed || memoryCalls > 0 ? "FAILED" : "PASSED");
+#ifdef RUSH_NO_COUNT
+  std::printf("memory in process(): not counted in this build\n");
+#else
+  std::printf("memory taken or given back in process(): %ld\n", memoryCalls.load());
+#endif
+  std::printf("%s\n", failed || memoryCalls > 0 ? "FAILED" : "PASSED");
   return failed || memoryCalls > 0 ? 1 : 0;
 }

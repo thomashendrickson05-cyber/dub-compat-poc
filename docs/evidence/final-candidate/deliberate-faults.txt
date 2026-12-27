@@ -1,3 +1,61 @@
+Second round, 2026-12-27: the code of a28b8ee (with the repair for short notes), GCC 13.3, Linux x86-64. One fault at a time: [original] -> [fault].
+Four tests in this order, until one notices the fault: host_midi_mock, crossfade, changeover, changenotes. 1 to 14: faults of the first round that still fit the code; 15 to 24: new, in the repair.
+23 of 24 are noticed. Fault 2 has no effect any more: since the repair, a second release of the same note is also ignored one step later (setLate). The line is harmless and stays.
+
+0 (no fault)
+    noticed by nothing
+1 [if (handover_) noteStruck(channel, d1); else] -> [if (handover_) noteStruck(channel, d1);]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193315 checks, 3 failures
+2 [if (late_[channel][note]) return; // released already; its release is on its way] -> []
+    noticed by nothing
+3 [if (!struck_[c][n]) strikeIfSounding(engine, c, n);] -> [strikeIfSounding(engine, c, n);]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193315 checks, 40392 failures
+4 [else if (midi.starting())] -> [else if (false)]
+    noticed by changeover: EngineHost changeover: 23529 checks, 38 failures
+5 [fadePos = last ? fadeOutLength : end;] -> [fadePos = end;]
+    noticed by changeover: EngineHost changeover: 23529 checks, 9 failures
+6 [|| end + size > fadeOutLimit] -> []
+    noticed by changeover: EngineHost changeover: 23529 checks, 6 failures
+7 [midi.process(playing(), e.data] -> [midi.process(*live->engine, e.data]
+    noticed by changeover: EngineHost changeover: 23529 checks, 38 failures
+8 [playing().correctToTime(seconds);] -> [live->engine->correctToTime(seconds);]
+    noticed by changeover: EngineHost changeover: 23529 checks, 1 failures
+9 [if (leaving()) return;] -> []
+    noticed by changeover: EngineHost changeover: 23529 checks, 178 failures
+10 [if (midi.starting()) midi.finishHandover(*live->engine);] -> []
+    noticed by changenotes: EngineHost changenotes: 4627 checks, 1 failures
+11 [fadePos - fadeOutLength + i, length] -> [fadePos + i, length]
+    noticed by changeover: EngineHost changeover: 23529 checks, 66 failures
+12 [playing().correctToTime(seconds);] -> [if (leaving()) playing().correctToTime(seconds);]
+    noticed by changeover: EngineHost changeover: 23529 checks, 16 failures
+13 [starting_ = handover_; handover_ = false;] -> [starting_ = handover_; handover_ = false; forgetStruck();]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193314 checks, 7763 failures
+14 [lateCount_ = 0; forgetStruck();] -> [lateCount_ = 0;]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193315 checks, 36 failures
+15 [midi.advance(size);] -> []
+    noticed by changeover: EngineHost changeover: 23529 checks, 8 failures
+16 [<= static_cast<std::uint32_t>(recentFrames)] -> [== static_cast<std::uint32_t>(recentFrames) + 0x70000000u]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193314 checks, 12661 failures
+17 [midi.beginHandover(fadeLength);] -> [midi.beginHandover(100 * fadeLength);]
+    noticed by changeover: EngineHost changeover: 23529 checks, 82 failures
+18 [(starting_ || !pedal)] -> [!pedal]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193315 checks, 1325 failures
+19 [if (handover_ && !struck_[channel][note]) engine.noteOff(note, lift / kControlMax, sample, channel);] -> []
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193314 checks, 1 failures
+20 [if (handover_ && isNew(c, n))] -> [if (false)]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193314 checks, 1659 failures
+21 [std::memset(recent_, 0, sizeof(recent_));] -> []
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193315 checks, 3256 failures
+22 [struckAt_[channel][d1] = now_ + static_cast<std::uint32_t>(sample);] -> [struckAt_[channel][d1] = 0;]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193314 checks, 12291 failures
+23 [if (handover_ && isNew(channel, n) && sustained_] -> [if (handover_ && struck_[channel][n] && sustained_]
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193315 checks, 2353 failures
+24 [held_[channel][note] = sustained_[channel][note];] -> []
+    noticed by host_midi_mock: T-MIDI mock (adapter + chunk scheduler): 14193315 checks, 5440 failures
+
+
+First round, 2026-12-26: the code of 3af24b9, without that repair
+
 One fault at a time in the code of change 4: [original] -> [fault], then the results of four tests (Linux x86-64, GCC 13.3).
 Fault 8 ran with the later changeover test, which has one more sound (20,805 checks); the others ran before that sound was added.
 

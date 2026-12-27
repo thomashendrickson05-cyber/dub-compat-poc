@@ -1,22 +1,22 @@
 # Development handoff (for Codex or any other coding agent)
 
-## Active state: final engine candidate on `candidate/final-engine` (2026-12-26)
+## Active state: final engine candidate on `candidate/final-engine` (2026-12-27)
 
 **Read this section first.** The sections below describe earlier revisions and stay true for them.
 
 - **The pin is still `772999756b674457d71c97e22f2e286ca4fb35e5`.** Nobody changes it without the owner's approval.
-- On 2026-12-26 the owner approved **preparing and fully validating** one combined candidate with four
-  improvements: patches 0008 (copy unchanged waves), 0009 (memory for cyclic modulation before playing),
-  0010 (Codex's compact delay buffers) and a change of preset that fades the old engine out before the new
-  one fades in (`EngineHost`, `MidiAdapter`, `chunk_scheduler.h`; no vendored file). The owner accepted a
-  delay of up to about 5 ms for notes that start in exactly that moment.
-- **Tested engine code: `3af24b9c4bbca5b2903fd53c48e32812b8df97e7`.** Everything after it is tests, tools, documents and
-  evidence. Results and limits: `docs/FINAL_CANDIDATE.md`; design of the change of preset:
-  `docs/DESIGN.md` section 19; raw results: `docs/evidence/final-candidate/`.
+- **Final candidate revision: `a28b8ee2d653bf24c3f501b1b025040f20403e25`.** Everything after it on the branch is tests' time limits, tools, the
+  macOS workflow, documents and evidence: `git diff a28b8ee -- src include third_party cmake CMakeLists.txt` is empty.
+- It contains five improvements the owner approved on 2026-12-26 and 2026-12-27: patches 0008 (copy unchanged waves), 0009 (memory for cyclic
+  modulation before playing), 0010 (Codex's compact delay buffers), a change of preset that fades the old engine out before the new one fades in, and
+  the repair for very short notes at a change of preset (both in `EngineHost`, `MidiAdapter`, `chunk_scheduler.h`; no vendored file).
+- The candidate before the repair is kept: branch `candidate/final-engine-checkpoint-1` (engine code `3af24b9`).
+- Results and limits: `docs/FINAL_CANDIDATE.md`; design: `docs/DESIGN.md` section 19; raw results: `docs/evidence/final-candidate/`.
 - **State: finished on Linux, not adopted.** G8 and G9 stay failed until a Mac has measured them.
-- **The order that is proposed to the owner:** one macOS run with this revision, a listening test, the
-  decision to adopt it, then T-FUZZ. **Nobody starts the 10,000,000 executions before the owner has approved
-  the final revision.** Runs on any earlier code do not count (47,685 exist for the old pin; none for this one).
+- **Next, only with the owner's approval:** the macOS run. `macos-arm64.yml` is prepared for it (started by hand only) and also builds `7729997` on
+  the same Mac and compares sound, speed and memory; what decides is in `docs/APPLE_SILICON_PLAN.md`. Then a listening test, the decision to adopt
+  the revision, then T-FUZZ. **Nobody starts the 10,000,000 executions before the owner has approved the final revision.** Runs on any other code do
+  not count (47,685 exist for the pin; none for this one).
 - **For the fuzz test:** run a part of it with `-DVCOMPAT_VERIFY_WAVE_REUSE=ON`. That build calculates every
   copied wave again and aborts at a difference, so a mistake in patch 0008 becomes a crash that the fuzzer finds.
   It is slower: use it for a part, not for all of the runs.
@@ -25,7 +25,7 @@
   `python3 -I tools/identity/moving_sounds.py OLD NEW tests/fixtures EMPTY_FOLDER 300 SEED` and
   `python3 -I tools/identity/after_change.py` (its head says how).
 - **If later work changes `EngineHost`, `MidiAdapter` or `chunk_scheduler.h`:** run `host_midi_mock`,
-  `host_changeover`, `host_changenotes` and `host_crossfade`, and all of the comparison above.
+  `host_changeover`, `host_changenotes`, `host_crossfade` and `tools/stress`, and all of the comparison above.
 - The three branches it was made from are untouched: `candidate/engine-performance-rt-safety` (`1c723f9`),
   `candidate/g9-compact-rings` (`012d234`), `validation/g9-independent` (`842f51b`).
 - **Not approved:** adopting the candidate, any macOS run, any external fuzz job, merging pull

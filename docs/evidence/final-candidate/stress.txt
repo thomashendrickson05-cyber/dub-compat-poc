@@ -1,0 +1,32 @@
+tools/stress/rush, engine code a28b8ee, Linux x86-64, 2026-12-27, while other tests kept the machine busy. 175 generated presets. One line for each instance.
+How many changes happen in a run depends on how fast presets are loaded; the playing is random from the seed.
+
+== GCC 13.3, 4 instances, 40 s of sound, seed 10
+changes 56, refused 0, notes 895 (short 642), keys at once 36, not finite 0, peak 2.10, left over 0
+changes 57, refused 0, notes 1067 (short 766), keys at once 40, not finite 0, peak 2.10, left over 0
+changes 56, refused 0, notes 911 (short 633), keys at once 35, not finite 0, peak 2.10, left over 0
+changes 55, refused 0, notes 699 (short 482), keys at once 31, not finite 0, peak 2.10, left over 0
+memory taken or given back in process(): 0
+PASSED
+
+== Clang 18, 6 instances, 40 s, seed 40
+changes 29, refused 0, notes 480 (short 348), keys at once 31, not finite 0, peak 2.10, left over 0
+changes 31, refused 0, notes 416 (short 296), keys at once 34, not finite 0, peak 2.10, left over 0
+changes 27, refused 0, notes 398 (short 274), keys at once 35, not finite 0, peak 2.10, left over 0
+changes 26, refused 0, notes 365 (short 263), keys at once 40, not finite 0, peak 2.10, left over 0
+changes 29, refused 1, notes 319 (short 210), keys at once 33, not finite 0, peak 2.01, left over 0
+changes 28, refused 0, notes 313 (short 215), keys at once 31, not finite 0, peak 2.10, left over 0
+memory taken or given back in process(): 0
+PASSED
+
+== Clang 18, address, leak and undefined-behaviour check, self-check of the waves on, 2 instances, 60 s, seed 60: no report
+changes 43, refused 0, notes 548 (short 392), keys at once 33, not finite 0, peak 2.10, left over 0
+changes 42, refused 0, notes 491 (short 351), keys at once 33, not finite 0, peak 2.10, left over 0
+memory in process(): not counted in this build
+PASSED
+
+== Clang 18, thread check, 2 instances, 45 s, seed 20: no report
+changes 12, refused 1, notes 214 (short 147), keys at once 31, not finite 0, peak 2.07, left over 0
+changes 14, refused 0, notes 140 (short 95), keys at once 29, not finite 0, peak 2.10, left over 0
+memory in process(): not counted in this build
+PASSED
