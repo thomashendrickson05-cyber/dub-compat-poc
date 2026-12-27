@@ -309,6 +309,8 @@ foreach(_mode lifecycle timing crossfade changeover changenotes retire saturatio
   add_test(NAME host_${_mode} COMMAND test_engine_host ${_mode} ${CMAKE_CURRENT_SOURCE_DIR}/fixtures)
   set_tests_properties(host_${_mode} PROPERTIES LABELS "integration;p4" TIMEOUT 900 SKIP_RETURN_CODE 77)
 endforeach()
+# The longest of them; ten minutes under the thread check, more on a busy machine.
+set_tests_properties(host_changeover host_changenotes PROPERTIES TIMEOUT 3600)
 add_test(NAME host_rapid_100 COMMAND test_engine_host rapid ${CMAKE_CURRENT_SOURCE_DIR}/fixtures 100)
 set_tests_properties(host_rapid_100 PROPERTIES LABELS "stress;p4" TIMEOUT 900)
 # P5: T-MULTI and concurrent loaders (also run under TSan for T-TSAN).
