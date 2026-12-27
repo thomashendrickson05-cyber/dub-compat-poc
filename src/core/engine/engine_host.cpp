@@ -287,7 +287,7 @@ struct EngineHost::Impl {
     bump(stats.swaps);
     if (live) {
       if (midi.starting()) midi.finishHandover(*live->engine);
-      midi.beginHandover();
+      midi.beginHandover(fadeLength);
       fading = live;
       fadePos = 0;
       crossfading.store(true, std::memory_order_relaxed);
@@ -377,6 +377,7 @@ struct EngineHost::Impl {
       }
     }
     seconds += size * sampleTime;
+    midi.advance(size);
   }
 
   void process(float* const* out, int numSamples, const MidiEvent* events, int numEvents) {

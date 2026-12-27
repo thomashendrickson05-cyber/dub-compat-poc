@@ -288,7 +288,8 @@ void testHandover() {
   RecordingEngine before;
   send(m, before, {0x90, 60, 100}, 0);
   send(m, before, {0x90, 67, 90}, 0);
-  m.beginHandover();
+  m.advance(481);
+  m.beginHandover(480);
   RecordingEngine old;
   send(m, old, {0x90, 64, 80}, 3);     // struck and still held at the change
   send(m, old, {0x90, 40, 70}, 4);     // struck after it, lower
@@ -322,7 +323,8 @@ void testHandover() {
   send(m, after, {0x80, 73, 2}, 1);
   expectCalls(after, {{"noteOff", 2 / kC, 0, 73, 1, 0}}, "then everything is as usual");
   // A short note under the pedal, which is lifted during the fade as well.
-  m.beginHandover();
+  m.advance(481);
+  m.beginHandover(480);
   send(m, old, {0xb1, 64, 127}, 0);
   send(m, old, {0x91, 80, 90}, 1);
   send(m, old, {0x81, 80, 0}, 2);
@@ -332,9 +334,41 @@ void testHandover() {
   CHECK(struck.calls.back() == (Call{"noteOn", 90 / kC, 0, 80, 0, 1}));
   m.finishHandover(released);
   expectCalls(released, {{"noteOff", 0, 0, 80, 0, 1}}, "is not lost either");
+  // The pedal is lifted only in the chunk that strikes the note: the note-off waits for the next one.
+  m.beginHandover(480);
+  send(m, old, {0xb1, 64, 127}, 0);
+  send(m, old, {0x91, 81, 90}, 1);
+  send(m, old, {0x81, 81, 0}, 2);
+  RecordingEngine under, lifted, ended;
+  m.replay(under);
+  CHECK(under.calls[under.calls.size() - 2] == (Call{"noteOn", 90 / kC, 0, 81, 0, 1}) && under.calls.back().fn == "sustainOn");
+  send(m, lifted, {0xb1, 64, 0}, 3);
+  expectCalls(lifted, {{"sustainOff", 0, 0, 3, 1}}, "only the pedal");
+  m.finishHandover(ended);
+  expectCalls(ended, {{"noteOff", 0, 0, 81, 0, 1}}, "the note ends one chunk later");
+  // Struck just before the change, released during the fade: the old engine is told, and the new
+  // one plays the note as briefly as it can. A note that is a little older is over.
+  RecordingEngine playing, fadingOut, brief, over;
+  send(m, playing, {0x92, 30, 90}, 0);
+  m.advance(100);
+  send(m, playing, {0x92, 31, 90}, 0);
+  m.advance(450);
+  m.beginHandover(480);
+  send(m, fadingOut, {0x82, 30, 7}, 5);
+  send(m, fadingOut, {0x82, 31, 8}, 6);
+  expectCalls(fadingOut, {{"noteOff", 7 / kC, 0, 30, 5, 2}, {"noteOff", 8 / kC, 0, 31, 6, 2}}, "the old engine hears both releases");
+  m.replay(brief);
+  int struckAgain = 0;
+  for (const auto& c : brief.calls)
+    if (c.fn == "noteOn" && c == Call{"noteOn", 90 / kC, 0, 31, 0, 2}) ++struckAgain;
+    else CHECK(!(c == Call{"noteOn", 90 / kC, 0, 30, 0, 2}));
+  CHECK(struckAgain == 1);
+  m.finishHandover(over);
+  expectCalls(over, {{"noteOff", 8 / kC, 0, 31, 0, 2}}, "and ends in the second chunk");
   // All notes off during the fade: nothing is struck, nothing is released later.
   for (const std::uint8_t number : {std::uint8_t(123), std::uint8_t(120)}) {
-    m.beginHandover();
+    m.advance(481);
+    m.beginHandover(480);
     send(m, old, {0x90, 50, 80}, 0);
     send(m, old, {0x80, 50, 0}, 1);
     send(m, old, {0xb0, number, 0}, 2);
@@ -374,11 +408,11 @@ struct SoundingEngine {
 };
 
 // Random playing over many changes of engine: no note hangs, none is missing and none that was
-// struck during a fade is lost, compared with a plain model of the keys and pedals.
+// struck during a fade or just before it is lost, compared with a plain model of the keys and pedals.
 void testRandomHandovers() {
   std::uint32_t state = 12345;
   const auto random = [&](int n) { state = state * 1664525u + 1013904223u; return static_cast<int>((state >> 8) % static_cast<std::uint32_t>(n)); };
-  long changes = 0, struckInFade = 0;
+  long changes = 0, struckInFade = 0, struckBefore = 0, pedalInFirstChunk = 0;
   for (int run = 0; run < 1000; ++run) {
     vcompat::MidiAdapter<SoundingEngine> m;
     SoundingEngine engines[2];
@@ -386,6 +420,8 @@ void testRandomHandovers() {
     bool fading = false, fresh = false;
     bool key[2][128] = {}, pedal[2] = {}, ringing[2][128] = {};
     bool wanted[2][128] = {}, brief[2][128] = {};
+    long time = 0, struckAt[2][128] = {};
+    const int recent = 480;
     // A note shorter than the fade is released a chunk after the change. A pedal that went
     // down in between, within the same few milliseconds, keeps it until the pedal is up.
     const auto lateReleases = [&] {
@@ -402,17 +438,20 @@ void testRandomHandovers() {
         }
     };
     for (int step = 0; step < 400; ++step) {
+      const int passed = random(60);
+      time += passed;
+      m.advance(passed);
       const int action = random(20), c = random(2), n = 50 + random(6);
       std::uint8_t b[3] = {0, static_cast<std::uint8_t>(n), static_cast<std::uint8_t>(1 + random(127))};
       if (action < 8) {
         b[0] = static_cast<std::uint8_t>(0x90 | c);
-        key[c][n] = true; ringing[c][n] = brief[c][n] = false;
+        key[c][n] = true; ringing[c][n] = brief[c][n] = false; struckAt[c][n] = time;
         if (fading) { wanted[c][n] = true; ++struckInFade; }
       }
       else if (action < 15) {
         b[0] = static_cast<std::uint8_t>(0x80 | c);
         if (key[c][n] && pedal[c]) ringing[c][n] = true;
-        else if (key[c][n] && (fading || fresh) && wanted[c][n]) brief[c][n] = true;
+        if (key[c][n] && (fresh || (fading && !pedal[c])) && wanted[c][n]) brief[c][n] = true;
         key[c][n] = false;
       }
       else if (action < 17) {
@@ -420,8 +459,8 @@ void testRandomHandovers() {
         b[0] = static_cast<std::uint8_t>(0xb0 | c); b[1] = 64; b[2] = pedal[c] ? 127 : 0;
         if (!pedal[c])
           for (int i = 0; i < 128; ++i) {
-            if (fading && wanted[c][i] && ringing[c][i]) brief[c][i] = true;
-            if (fresh && ringing[c][i]) wanted[c][i] = false;  // the case that is not covered
+            if ((fading || fresh) && wanted[c][i] && ringing[c][i]) brief[c][i] = true;
+            if (fresh && wanted[c][i] && ringing[c][i]) ++pedalInFirstChunk;
             ringing[c][i] = false;
           }
       }
@@ -435,9 +474,13 @@ void testRandomHandovers() {
           lateReleases();
           fresh = false;
           if (random(2)) {
-            m.beginHandover();
+            m.beginHandover(recent);
             fading = true;
-            for (auto& k : wanted) for (bool& w : k) w = false;
+            for (int k = 0; k < 2; ++k)
+              for (int i = 0; i < 128; ++i) {
+                wanted[k][i] = (key[k][i] || ringing[k][i]) && time - struckAt[k][i] <= recent;
+                struckBefore += wanted[k][i];
+              }
           }
         }
         else {
@@ -462,8 +505,9 @@ void testRandomHandovers() {
       m.process(engines[now], b, 3, 0);
     }
   }
-  std::printf("random hand-overs: %ld changes, %ld notes struck during a fade\n", changes, struckInFade);
-  CHECK(changes > 1000 && struckInFade > 1000);
+  std::printf("random hand-overs: %ld changes, %ld notes struck during a fade, %ld just before it, %ld ended by the pedal in the first chunk\n",
+              changes, struckInFade, struckBefore, pedalInFirstChunk);
+  CHECK(changes > 1000 && struckInFade > 1000 && struckBefore > 1000 && pedalInFirstChunk > 1000);
 }
 
 void testHighResolutionHelper() {

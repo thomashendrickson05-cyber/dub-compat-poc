@@ -401,7 +401,7 @@ EngineHost::Options repeatable() {
 struct ChangeCase {
   const char* name;
   std::vector<TimedEvent> before;     // absolute
-  std::vector<TimedEvent> during;     // from the change on, in the first frames
+  std::vector<TimedEvent> during;     // from the change on, in the first frames (negative: just before it)
   std::vector<TimedEvent> expected;   // what the new engine must behave as if it had received at its start
   std::vector<TimedEvent> expectedNext = {};  // ... and at its second chunk
   std::vector<TimedEvent> first = {};  // from the start of the new engine on, in its first chunk
@@ -440,7 +440,7 @@ void checkChange(const ChangeCase& c, const char* from, const char* to, double r
     e.at += change;
     CHECK_MSG(e.at < start, name + ": the test's event lies in the fade-out");
     played.push_back(e);
-    if ((e.status & 0xf0) != 0x90) oldOnly.push_back(e);  // the old engine gets no new notes
+    if ((e.status & 0xf0) != 0x90 || e.at < change) oldOnly.push_back(e);  // the old engine gets no new notes
   }
   for (auto e : c.first) {
     e.at += start;
@@ -539,6 +539,16 @@ void testChangeover() {
        {{0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}, {0, 0x90, 72, 110}, {0, 0x90, 74, 100}}, {{0, 0x80, 72, 50}}, {{25, 0x80, 72, 50}}},
       {"a short note under the pedal, both over within the fade", {}, {{1, 0xb0, 64, 127}, {2, 0x90, 72, 110}, {9, 0x80, 72, 0}, {12, 0xb0, 64, 0}},
        {{0, 0x90, 72, 110}}, {{0, 0x80, 72, 0}}},
+      {"a short note under the pedal, which is lifted in the new engine's first chunk", chord, {{1, 0xb0, 64, 127}, {2, 0x90, 72, 110}, {9, 0x80, 72, 0}},
+       {{0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}, {0, 0x90, 72, 110}, {0, 0xb0, 64, 127}, {0, 0xb0, 64, 0}}, {{0, 0x80, 72, 0}}, {{5, 0xb0, 64, 0}}},
+      {"a note struck in the fade, its key and then the pedal lifted in the first chunk", {}, {{1, 0xb0, 64, 127}, {2, 0x90, 72, 110}},
+       {{0, 0x90, 72, 110}}, {{0, 0x80, 72, 9}}, {{3, 0x80, 72, 9}, {5, 0xb0, 64, 0}}},
+      {"a short note with the sostenuto pedal down", {}, {{1, 0xb0, 66, 127}, {2, 0x90, 72, 110}, {9, 0x80, 72, 0}},
+       {{0, 0x90, 72, 110}, {0, 0xb0, 66, 127}}, {{0, 0x80, 72, 0}}},
+      {"a note struck just before the change, released in the fade", chord, {{-40, 0x90, 72, 110}, {30, 0x80, 72, 50}, {31, 0x80, 48, 0}},
+       {{0, 0x90, 55, 90}, {0, 0x90, 60, 80}, {0, 0x90, 72, 110}}, {{0, 0x80, 72, 50}}},
+      {"a note struck just before the change, released right after the fade", chord, {{-40, 0x90, 72, 110}},
+       {{0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}, {0, 0x90, 72, 110}}, {{0, 0x80, 72, 50}}, {{4, 0x80, 72, 50}}},
       {"notes held by the pedal", pedalled, {}, {{0, 0x90, 48, 100}, {0, 0x90, 55, 90}, {0, 0x90, 60, 80}, {0, 0xb0, 64, 127}, {0, 0x80, 55, 0}}, {}},
       {"the pedal lifted in the fade", pedalled, {{20, 0xb0, 64, 0}}, {{0, 0x90, 48, 100}, {0, 0x90, 60, 80}}, {}},
       {"the pedal pressed, a key released in the fade", chord, {{20, 0xb0, 64, 127}, {30, 0x80, 60, 0}},
@@ -612,6 +622,34 @@ void testChangeNotes() {
           ++notes;
         }
     std::printf("changenotes: %d short notes around changes\n", notes);
+  }
+
+  // A key that is down at the change, or a note that a pedal holds then, struck so shortly before
+  // that the old engine has hardly played it: the new one plays it however soon it ends.
+  {
+    int notes = 0;
+    double quietest = 1;
+    for (const bool pedal : {false, true})
+      for (const long block : {32L, 128L, 480L})
+        for (const long before : {1L, 100L, 450L})
+          for (const long after : {5L, 127L, 158L, 254L, 300L}) {
+            EngineHost host;
+            CHECK(host.prepare(48000, 1024) && loadAndWait(host, fixture("init.vital")));
+            Stereo out;
+            out.resize(960 + 3840);
+            // The key goes up with the pedal down, then the pedal.
+            std::vector<TimedEvent> events = {{960 - before, 0x90, 60, 127}, {960 + after, 0x80, 60, 0}};
+            if (pedal) events = {{10, 0xb0, 64, 127}, {960 - before, 0x90, 60, 127}, {960 + after / 2, 0x80, 60, 0}, {960 + after, 0xb0, 64, 0}};
+            renderCuts(host, out, steadyCuts(0, 960, block), events);
+            CHECK(loadAndWait(host, fixture("init.vital")));
+            renderCuts(host, out, steadyCuts(960, 960 + 3840, block), events);
+            const double heard = rms(out, 960 + 240, 960 + 1200);
+            quietest = std::min(quietest, heard);
+            CHECK_MSG(heard > 0.01, std::string(pedal ? "pedal, " : "") + "struck " + std::to_string(before) + " before and ended " + std::to_string(after) + " after the change, blocks of " + std::to_string(block) + ": " + std::to_string(heard));
+            for (int k = 0; k < 40; ++k) { Stereo tail; tail.resize(1024); run(host, tail, 0, 1024); if (k == 39) CHECK(rms(tail, 0, 1024) < 1e-6); }
+            ++notes;
+          }
+    std::printf("changenotes: %d notes struck just before a change, quietest rms %.3f\n", notes, quietest);
   }
 
   // At low rates a change can be over before the release of a note shorter than its fade was

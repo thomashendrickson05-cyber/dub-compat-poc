@@ -16,6 +16,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cstring>
 
 namespace vcompat {
 
@@ -71,6 +72,7 @@ namespace vcompat {
       void reset() {
         handover_ = starting_ = false;
         struckCount_ = lateCount_ = 0;
+        now_ = 0;
         for (int c = 0; c < kChannels; ++c) {
           msbPressure_[c] = 0;
           lsbPressure_[c] = -1;
@@ -85,6 +87,8 @@ namespace vcompat {
             sustained_[c][n] = 0;
             struck_[c][n] = 0;
             late_[c][n] = 0;
+            recent_[c][n] = 0;
+            struckAt_[c][n] = 0;
           }
         }
       }
@@ -120,6 +124,7 @@ namespace vcompat {
               ++counters_.noteOn;
               held_[channel][d1] = static_cast<std::uint8_t>(d2);
               sustained_[channel][d1] = 0;
+              struckAt_[channel][d1] = now_ + static_cast<std::uint32_t>(sample);
               clearLate(channel, d1);
               if (handover_)
                 noteStruck(channel, d1);
@@ -164,13 +169,21 @@ namespace vcompat {
       // only remembered: it sounds in the new engine alone.
       // An engine takes one event for a voice in each chunk, so a release in the chunk that
       // strikes the note would cancel it. The release of a remembered note therefore waits
-      // for finishHandover() if it comes during the fade or in the new engine's first chunk.
-      // (Not covered: a pedal that holds such a note and is lifted in that first chunk.)
-      void beginHandover() {
+      // for finishHandover() if it comes during the fade or in the new engine's first chunk,
+      // whether the key or a pedal ends the note.
+      // The same goes for a note that sounds now and was struck in the last `recentFrames`:
+      // the old engine has hardly played it. Older ones that end during the fade are over.
+      void beginHandover(int recentFrames) {
         handover_ = true;
         starting_ = false;
         forgetStruck();
+        for (int c = 0; c < kChannels; ++c)
+          for (int n = 0; n < kNotes; ++n)
+            recent_[c][n] = (held_[c][n] || sustained_[c][n]) && now_ - struckAt_[c][n] <= static_cast<std::uint32_t>(recentFrames);
       }
+
+      // The audio time that has passed; belongs after every chunk.
+      void advance(int frames) { now_ += static_cast<std::uint32_t>(frames); }
 
       // True from replay() until finishHandover(), which belongs before the new engine's
       // second chunk (or before the next hand-over, if that comes first).
@@ -193,7 +206,8 @@ namespace vcompat {
       // per channel: pitch, mod wheel, pressure, slide; then held and
       // pedal-sustained notes; then notes struck since beginHandover(), in the order in
       // which they were first struck; then pedals; then note-offs for notes that are only
-      // sounding because of a pedal (the new engine then sustains them).
+      // sounding because of a pedal (the new engine then sustains them). The note-off of a
+      // note that must not be lost waits for finishHandover(): the pedal may be lifted before.
       void replay(Engine& engine) {
         for (int c = 0; c < kChannels; ++c) {
           if (pitchSent_[c]) engine.setZonedPitchWheel(pitch_[c], c, c);
@@ -212,8 +226,12 @@ namespace vcompat {
         }
         for (int c = 0; c < kChannels; ++c)
           for (int n = 0; n < kNotes; ++n)
-            if (!held_[c][n] && sustained_[c][n])
-              engine.noteOff(n, 0.0f, 0, c);
+            if (!held_[c][n] && sustained_[c][n]) {
+              if (handover_ && isNew(c, n))
+                endLater(c, n);
+              else
+                engine.noteOff(n, 0.0f, 0, c);
+            }
         starting_ = handover_;
         handover_ = false;
       }
@@ -237,8 +255,9 @@ namespace vcompat {
         ++counters_.noteOff;
         if (late_[channel][note]) return;  // released already; its release is on its way
         const bool pedal = sustain_[channel] || sostenuto_[channel];
-        if (struck_[channel][note] && held_[channel][note] && !pedal) {
+        if (isNew(channel, note) && held_[channel][note] && (starting_ || !pedal)) {
           setLate(channel, note, lift);
+          if (handover_ && !struck_[channel][note]) engine.noteOff(note, lift / kControlMax, sample, channel);
           return;
         }
         releaseNote(channel, note);
@@ -249,6 +268,17 @@ namespace vcompat {
         for (int k = 0; k < struckCount_; ++k)
           struck_[struckOrder_[k] / kNotes][struckOrder_[k] % kNotes] = 0;
         struckCount_ = 0;
+        std::memset(recent_, 0, sizeof(recent_));
+      }
+
+      // Struck during the hand-over or just before it: must be heard in the new engine.
+      bool isNew(int channel, int note) const { return struck_[channel][note] || recent_[channel][note]; }
+
+      // Sounds because of a pedal only: ends with finishHandover(), or then goes on because of it.
+      void endLater(int channel, int note) {
+        held_[channel][note] = sustained_[channel][note];
+        sustained_[channel][note] = 0;
+        setLate(channel, note, 0);
       }
 
       void noteStruck(int channel, int note) {
@@ -260,12 +290,8 @@ namespace vcompat {
       // The pedal that held them is up: the released notes end.
       void releasePedalNotes(int channel) {
         for (int n = 0; n < kNotes; ++n) {
-          if (handover_ && struck_[channel][n] && sustained_[channel][n] && !held_[channel][n]) {
-            held_[channel][n] = sustained_[channel][n];
-            setLate(channel, n, 0);
-          }
-          else if (sustained_[channel][n] && !handover_)
-            struck_[channel][n] = 0;  // over: if it is struck again, that is a new note
+          if (handover_ && isNew(channel, n) && sustained_[channel][n] && !held_[channel][n])
+            endLater(channel, n);
           sustained_[channel][n] = 0;
         }
       }
@@ -397,10 +423,13 @@ namespace vcompat {
       // Only for a hand-over (beginHandover ... replay ... finishHandover).
       bool handover_;
       bool starting_;
+      std::uint32_t now_;  // in frames; wraps around
       int struckCount_;
       int lateCount_;
       std::uint8_t struck_[kChannels][kNotes];
       std::uint8_t late_[kChannels][kNotes];  // release velocity + 1, or 0
+      std::uint8_t recent_[kChannels][kNotes];
+      std::uint32_t struckAt_[kChannels][kNotes];
       std::uint16_t struckOrder_[kChannels * kNotes];
   };
 

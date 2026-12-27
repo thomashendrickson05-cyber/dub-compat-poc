@@ -65,6 +65,9 @@ from the Vital 1.0.6 synthesis engine, that will later let DUB MACHINE play impo
   and a change of preset without two engines rendering at once may be joined and validated on the branch
   `candidate/final-engine` only. The pin stays; no 10,000,000-run fuzz test, no macOS run, no merge and
   no adoption without the owner's separate approval. See the top of `HANDOFF.md`.
+- **Short-note repair (owner, 2026-12-27):** the tested repair for very short notes at a change of preset may be
+  added to `candidate/final-engine`, and the complete candidate validated again. The state before it is kept as
+  `candidate/final-engine-checkpoint-1` (`0104200`). Nothing else changed: no new pin, no macOS run, no T-FUZZ, no merge.
 - **P9 rule:** never claim exact compatibility with modern retail Vital versions (1.5 and
   later, or any retail binary) until independently verified. REF-A is the public 1.0.6
   source; cross-architecture differences are reported (T-ARCH), not hidden; exact goldens
