@@ -14,6 +14,7 @@
 #                     vDSP, the fx_chain render with --report, T-BENCH, scan_symbols.sh,
 #                     T-ARCH (x86-64 vs ARM64, and vDSP vs KISS FFT on the same Mac), and a
 #                     downloadable compat-render package with its corresponding source.
+#   macos-against-pinned  this revision against the one DUB MACHINE uses: same sound, speed, memory.
 #   macos-sanitizers  ASan+UBSan and TSan over the full suite on macos-15.
 # Results are printed in the job logs (TARCH, TBENCH lines) as well as uploaded.
 name: macos-arm64
@@ -232,6 +233,70 @@ jobs:
             dist/*.zip
             dist/*.zip.sha256
           if-no-files-found: error
+
+  macos-against-pinned:
+    # Final candidate: this revision and the revision DUB MACHINE uses today, built and compared on
+    # the same Mac. Same sound sample by sample, then speed and memory of both in turn.
+    name: same sound, speed and memory as the pinned revision / macos-15 arm64
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      PINNED: 772999756b674457d71c97e22f2e286ca4fb35e5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions and tools
+        run: |
+          sw_vers && uname -m && xcrun clang --version && cmake --version
+          sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
+          command -v ninja >/dev/null || brew install ninja
+          git rev-parse HEAD
+      - name: Build both revisions (vDSP, as DUB MACHINE does)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$PINNED"
+          git worktree add --detach pinned "$PINNED"
+          for v in new pinned; do
+            s=.; [ $v = pinned ] && s=pinned
+            cmake -S $s -B out-$v -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
+              -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 > configure-$v.log
+            cmake --build out-$v --parallel 3 --target compat-render bench_engine > build-$v.log 2>&1 || { tail -40 build-$v.log; exit 1; }
+          done
+      - name: Presets, sample by sample
+        id: presets
+        run: |
+          set -o pipefail
+          mkdir -p w-presets
+          P=3 python3 -I tools/identity/compare_presets.py out-pinned/compat-render out-new/compat-render \
+            tests/fixtures w-presets 200 2>&1 | tee identity-presets.log
+          grep -q '^different: 0$' identity-presets.log
+      - name: Moving sounds, sample by sample
+        if: ${{ !cancelled() && steps.presets.conclusion != 'skipped' }}
+        run: |
+          set -o pipefail
+          mkdir -p w-moving
+          P=3 python3 -I tools/identity/moving_sounds.py out-pinned/compat-render out-new/compat-render \
+            tests/fixtures w-moving 300 4 2>&1 | tee identity-moving.log
+          grep -q '^different: 0$' identity-moving.log
+      - name: Speed and memory, three times in turn (G8 and G9; no limit is enforced here)
+        if: ${{ !cancelled() && steps.presets.conclusion != 'skipped' }}
+        run: |
+          for i in 1 2 3; do for v in pinned new; do
+            echo "=== $v, pass $i"
+            out-$v/tests/bench_engine --seconds 2 --out bench-$v-$i.json
+          done; done 2>&1 | tee bench-both.log
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64-against-pinned
+          path: |
+            identity-presets.log
+            identity-moving.log
+            bench-both.log
+            bench-*.json
+            build-new.log
+            build-pinned.log
+          if-no-files-found: warn
 
   macos-sanitizers:
     name: ${{ matrix.name }} / macos-15 arm64
