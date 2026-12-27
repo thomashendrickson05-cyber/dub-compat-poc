@@ -1,5 +1,17 @@
 # Progress log (newest first)
 
+## 2026-12-27: final engine candidate, revision `a28b8ee`, with the repair for short notes; not adopted
+
+The owner approved the repair for very short notes at a change of preset. It is in `candidate/final-engine` (`a28b8ee`), and everything was tested again. Results and limits: `docs/FINAL_CANDIDATE.md`. The state before is kept as
+`candidate/final-engine-checkpoint-1`.
+
+- Bit-identical to `7729997` in everything compared, except the first 10 ms after a change of preset, as intended: 373 presets in three builds, 900 moving sounds, 400 changes of preset; ARM64 only emulated.
+- The complete suite passes in six builds. 23 of 24 deliberate faults are noticed; the last one has no effect any more. New: `tools/stress`, everything at once around fast changes of preset, in four builds without a finding.
+- On this Linux computer: heavy sound 22 instead of 46 % of a block's time (21 instead of 26 with a fast transform), change of preset 54 instead of 137 % (41 instead of 68), first engine 125 instead of 155 MiB.
+  **G8 and G9 stay failed** until Apple Silicon has been measured.
+- Prepared, not started: `macos-arm64.yml` compares both revisions on the same Mac (`docs/APPLE_SILICON_PLAN.md`).
+- Not done: macOS, listening test, fuzzing (0 executions on this revision).
+
 ## 2026-12-26: final engine candidate, four improvements, tested on Linux; not adopted
 
 The owner approved preparing and fully validating one combined candidate on `candidate/final-engine`:

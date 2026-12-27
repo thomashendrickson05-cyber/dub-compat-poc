@@ -4,7 +4,7 @@ Branch `candidate/final-engine`, 2026-12-27. **Final candidate revision: `a28b8e
 **A proposal for the owner, not adopted.** DUB MACHINE keeps using `7729997` until the owner approves another revision. No macOS run was done for it and no fuzzing.
 
 The candidate of 2026-12-26 (`3af24b9`, its last commit is `candidate/final-engine-checkpoint-1`) had four improvements. On 2026-12-27 the owner approved the fifth, the repair for very short notes. Everything below was
-**measured again with it**; numbers of the day before are marked.
+**done again with it**; what is from the day before says so.
 
 ## What is in it
 
@@ -57,7 +57,7 @@ had no effect since change 5, because a second release of a note is ignored one 
 instances (GCC, Clang, address and undefined-behaviour check, thread check): 505 changes, 7,256 notes, 5,114 of them short. No memory call in the audio call, every sample finite, no report, and nothing sounds
 after the last key and pedal are up. `evidence/final-candidate/stress.txt`.
 
-**Musical check** with three generated sounds, before and after, by measurement (the owner has not listened yet):
+**Musical check** with three generated sounds, before and after, by measurement on 2026-12-26, without change 5, which does not concern held notes (the owner has not listened yet):
 
 - A chord struck together with the change reaches its level 2 to 4 ms later.
 - A bass or chord held through the change is 2.5 to 4 dB quieter in the first 20 ms, 10 dB if a slowly rising pad follows.
@@ -82,29 +82,32 @@ Under the thread check `host_changenotes` first met its limit of 900 s, because 
 `host_multidet` compares with an engine that starts at the frame of the change. A replacing engine now starts one chunk later, so the start of its reference was moved on 2026-12-26 (`83b26b8`, test only). It still
 compares bit for bit; no threshold and no stored result was changed.
 
-**ARM64, emulated** (GCC 13 for `aarch64`, run with QEMU; not a Mac, not Apple's compiler or Fourier transform): the MIDI model, `ring_storage` (49,581,498 checks), wave reuse and six modes of `test_engine_host` pass; 233 presets and 100 moving sounds are bit-identical to an ARM64 build of `7729997`.
+**ARM64, emulated** (GCC 13 for `aarch64`, run with QEMU; not a Mac, not Apple's compiler or Fourier transform): the MIDI model, `ring_storage` (49,581,498 checks), wave reuse and five modes of `test_engine_host` pass; 233 presets and 100 moving sounds are bit-identical to an ARM64 build of `7729997`.
 `evidence/final-candidate/arm64-emulated.txt`.
 
 `verify_upstream` passes.
 
 ## Inside DUB MACHINE
 
-DUB MACHINE's unified instrument and the experimental plug-in, built with this engine in a scratch copy: its complete regression passes in two builds (GCC; Clang with FMA), its longest tests also under
-the address, undefined-behaviour and thread checks. Projects and library sounds written with one engine open bit-identically with the other, in both directions.
+DUB MACHINE, built with this engine in a scratch copy: its complete regression, 113 groups, passes in two builds (GCC; Clang with FMA). 31 groups also ran under the address and undefined-behaviour checks and 13 under the thread check, without a report. 90 projects and 66 library sounds written with one engine open bit-identically with the other, in both
+directions. 70 more sounds made for it are bit-identical with both engines.
 
 ## Speed and memory
 
-This computer only, 48 kHz, 128 samples, median of three runs, 99 of 100 blocks at or below; per cent of a block's time. All runs: `evidence/final-candidate/bench_engine.tsv`.
+This computer only, 48 kHz, 128 samples, median of three runs, 99 of 100 blocks at or below; per cent of a block's time. Measured on 2026-12-27 with nothing else running; the computer was a little slower than the
+day before, for both revisions. All runs of both days: `evidence/final-candidate/bench_engine.tsv`.
 
 | | `7729997` | Final candidate | `7729997`, fast transform | Final candidate, fast transform |
 |---|---|---|---|---|
-| G8 heavy sound (limit 50) | 44.7 | **20.2** | 24.8 | **19.8** |
-| G8 change of preset (limit 75) | 91.2 | **50.5** | 65.8 | **45.0** |
-| Eight notes, one oscillator | 9.8 | 3.2 | 3.6 | 2.9 |
-| Sixteen notes | 20.9 | 4.7 | 6.7 | 5.3 |
-| G9 first engine, worst case, MiB (limit 128) | 154.7 | **125.1** | 156.5 | **127.0** |
-| First engine, usual case, MiB | 145.6 | 114.5 | 147.5 | 116.3 |
+| G8 heavy sound (limit 50) | 45.6 | **21.8** | 25.8 | **21.1** |
+| G8 change of preset (limit 75) | 136.5 | **54.3** | 68.4 | **41.4** |
+| Eight notes, one oscillator | 11.1 | 3.6 | 4.5 | 3.3 |
+| Sixteen notes | 22.2 | 6.0 | 10.8 | 5.6 |
+| G9 first engine, worst case, MiB (limit 128) | 154.7 | **125.2** | 156.5 | **126.9** |
+| First engine, usual case, MiB | 145.6 | 114.4 | 147.4 | 116.2 |
 | Each further engine, usual case, MiB | 144.9 | 113.7 | 144.9 | 113.7 |
+
+The change of preset scatters most: 115 to 164 for `7729997`, 52 to 63 for the candidate (day before: 88 to 94, and 50 to 55).
 
 "Fast transform" is a build with FFTW, for measuring only. Apple's transform is a fast one too, so these two columns are the better guess for a Mac, not a
 prediction. The change of preset gains with both; the heavy sound gains much less with a fast transform. G9 has only 1 MiB of room there.
@@ -112,7 +115,7 @@ prediction. The change of preset gains with both; the heavy sound gains much les
 ## Open
 
 - **G8 and G9 are judged on Apple Silicon and stay failed** until a macOS run has shown otherwise. All numbers here are from Linux.
-- macOS ARM64: build, tests, bit identity, speed, memory.
+- macOS ARM64: build, tests, bit identity, speed, memory. Prepared, not started: `APPLE_SILICON_PLAN.md`.
 - **T-FUZZ** (10,000,000 executions of `fuzz_preset`) was not started. It begins with zero on the revision that the owner approves. A part of it should run with
   `-DVCOMPAT_VERIFY_WAVE_REUSE=ON`: then a wrongly copied wave is a crash that the fuzzer finds.
 - A listening test of change 4.
