@@ -1,0 +1,201 @@
+Run 52177824930, macOS ARM64, 2026-12-27, head cc20fd6 (engine code a28b8ee). Extracts of GitHub's job logs.
+
+== job 161348766214: suites, T-JUCE8, speed, comparison with Linux
+1/3 Test #56: juce8_selftest ...................   Passed    1.42 sec
+57: T-JUCE8 render comparison: 32 of 32 renders bit-identical to compat-render
+2/3 Test #57: juce8_render .....................   Passed   22.15 sec
+3/3 Test #58: juce8_audit ......................   Passed    3.25 sec
+100% tests passed out of 3
+ 1/33 Test #11: decimal_number ...................   Passed    0.25 sec
+ 2/33 Test #13: oscillator_wave_reuse ............   Passed   37.12 sec
+ 3/33 Test #15: shim_unit ........................   Passed    0.03 sec
+ 4/33 Test #16: shim_no_file_access ..............***Skipped   0.01 sec
+ 5/33 Test #17: fft_patch_kiss_fixed .............   Passed   18.14 sec
+ 6/33 Test #18: fft_patch_kiss_upstream ..........   Passed   18.59 sec
+ 7/33 Test #20: arch_conversions .................   Passed    0.00 sec
+ 8/33 Test #21: ring_storage .....................   Passed    0.38 sec
+ 9/33 Test #22: fft_vdsp .........................   Passed   18.12 sec
+10/33 Test #31: host_midi_mock ...................   Passed    0.17 sec
+11/33 Test #32: host_lifecycle ...................   Passed    0.49 sec
+12/33 Test #33: host_timing ......................   Passed    3.99 sec
+13/33 Test #34: host_crossfade ...................   Passed    0.31 sec
+14/33 Test #35: host_changeover ..................   Passed   26.43 sec
+15/33 Test #36: host_changenotes .................   Passed   46.30 sec
+16/33 Test #37: host_retire ......................   Passed    1.47 sec
+17/33 Test #38: host_saturation ..................   Passed    0.31 sec
+18/33 Test #39: host_alloc .......................   Passed   16.41 sec
+19/33 Test #40: host_cycles ......................   Passed    2.63 sec
+20/33 Test #41: host_rapid_100 ...................   Passed    9.13 sec
+21/33 Test #42: host_multi .......................   Passed    2.64 sec
+22/33 Test #43: host_multi_all ...................   Passed    3.24 sec
+23/33 Test #44: host_loaders .....................   Passed    1.84 sec
+24/33 Test #45: host_multidet ....................   Passed   14.98 sec
+25/33 Test #46: host_multidet_small ..............   Passed    9.70 sec
+26/33 Test #48: render_formats ...................   Passed    0.01 sec
+27/33 Test #49: render_fixtures ..................   Passed    5.53 sec
+28/33 Test #50: render_cli .......................   Passed    3.59 sec
+29/33 Test #51: render_midi ......................   Passed    1.15 sec
+30/33 Test #52: render_det .......................   Passed   33.62 sec
+31/33 Test #56: juce8_selftest ...................   Passed    0.86 sec
+32/33 Test #57: juce8_render .....................   Passed   20.23 sec
+33/33 Test #58: juce8_audit ......................   Passed    2.17 sec
+100% tests passed out of 33
+ 1/54 Test  #1: preset_validate ..................   Passed    2.95 sec
+ 2/54 Test  #2: preset_tier ......................   Passed    1.75 sec
+ 3/54 Test  #3: preset_linked ....................   Passed    0.40 sec
+ 4/54 Test  #4: preset_render ....................   Passed    3.32 sec
+ 5/54 Test  #5: preset_load ......................***Skipped   9.65 sec
+ 6/54 Test  #6: preset_upgrade ...................***Skipped   0.28 sec
+ 7/54 Test  #7: fixture_reproducibility ..........***Skipped   0.58 sec
+ 8/54 Test  #8: preset_api .......................   Passed    0.20 sec
+ 9/54 Test  #9: preset_roundtrip .................   Passed    5.94 sec
+10/54 Test #10: preset_primitives ................   Passed    0.03 sec
+11/54 Test #11: decimal_number ...................   Passed    0.27 sec
+12/54 Test #12: preset_engine_boundary ...........   Passed    0.01 sec
+13/54 Test #13: oscillator_wave_reuse ............   Passed   33.89 sec
+14/54 Test #14: preset_boundaries ................   Passed    2.00 sec
+15/54 Test #15: shim_unit ........................   Passed    0.05 sec
+16/54 Test #16: shim_no_file_access ..............***Skipped   0.01 sec
+17/54 Test #17: fft_patch_kiss_fixed .............   Passed   16.30 sec
+18/54 Test #18: fft_patch_kiss_upstream ..........   Passed   14.99 sec
+19/54 Test #20: arch_conversions .................   Passed    0.00 sec
+20/54 Test #21: ring_storage .....................   Passed    0.27 sec
+21/54 Test #22: fft_vdsp .........................   Passed   14.52 sec
+22/54 Test #23: engine_link_smoke ................   Passed    0.07 sec
+23/54 Test #24: core_no_shim_leak ................   Passed    0.00 sec
+24/54 Test #25: no_shim_leak .....................   Passed    0.00 sec
+25/54 Test #26: verify_upstream ..................   Passed    0.57 sec
+26/54 Test #27: verify_upstream_negative .........   Passed    1.85 sec
+27/54 Test #28: symbol_scan ......................   Passed    0.49 sec
+28/54 Test #29: net_unshare ......................   Passed    0.31 sec
+29/54 Test #30: build_isolation ..................   Passed    2.69 sec
+31: T-MIDI mock (adapter + chunk scheduler): 14193315 checks, 0 failures
+30/54 Test #31: host_midi_mock ...................   Passed    0.13 sec
+32: EngineHost lifecycle: 275 checks, 0 failures
+31/54 Test #32: host_lifecycle ...................   Passed    0.31 sec
+33: EngineHost timing: 193 checks, 0 failures
+32/54 Test #33: host_timing ......................   Passed    3.01 sec
+34: EngineHost crossfade: 976 checks, 0 failures
+33/54 Test #34: host_crossfade ...................   Passed    0.23 sec
+35: EngineHost changeover: 23529 checks, 0 failures
+34/54 Test #35: host_changeover ..................   Passed   21.02 sec
+36: EngineHost changenotes: 4627 checks, 0 failures
+35/54 Test #36: host_changenotes .................   Passed   36.98 sec
+37: EngineHost retire: 41 checks, 0 failures
+36/54 Test #37: host_retire ......................   Passed    1.25 sec
+38: EngineHost saturation: 17 checks, 0 failures
+37/54 Test #38: host_saturation ..................   Passed    0.34 sec
+39: EngineHost alloc: 120 checks, 0 failures
+38/54 Test #39: host_alloc .......................   Passed   15.27 sec
+40: EngineHost cycles: 130 checks, 0 failures
+39/54 Test #40: host_cycles ......................   Passed    2.13 sec
+41: EngineHost rapid: 15 checks, 0 failures
+40/54 Test #41: host_rapid_100 ...................   Passed    6.41 sec
+42: EngineHost multi: 52 checks, 0 failures
+41/54 Test #42: host_multi .......................   Passed    2.52 sec
+43: EngineHost multi: 49 checks, 0 failures
+42/54 Test #43: host_multi_all ...................   Passed    3.33 sec
+44: EngineHost loaders: 10 checks, 0 failures
+43/54 Test #44: host_loaders .....................   Passed    1.81 sec
+45: EngineHost multidet: 272 checks, 0 failures
+44/54 Test #45: host_multidet ....................   Passed   13.33 sec
+46: EngineHost multidet: 180 checks, 0 failures
+45/54 Test #46: host_multidet_small ..............   Passed    8.99 sec
+47: EngineHost denorm: 42 checks, 0 failures
+46/54 Test #47: host_denorm ......................   Passed    4.32 sec
+47/54 Test #48: render_formats ...................   Passed    0.00 sec
+48/54 Test #49: render_fixtures ..................   Passed    5.26 sec
+49/54 Test #50: render_cli .......................   Passed    4.27 sec
+50/54 Test #51: render_midi ......................   Passed    1.25 sec
+51/54 Test #52: render_det .......................   Passed   30.67 sec
+52/54 Test #53: fuzz_replay_preset ...............   Passed   30.83 sec
+53/54 Test #54: fuzz_replay_preset_read ..........   Passed    0.21 sec
+54/54 Test #55: fuzz_replay_base64_lfo ...........   Passed    0.16 sec
+100% tests passed out of 54
+19: TBENCH {"scenario":"silence","rate":48000,"block":128,"blocks":1875,"budget_us":2666.67,"avg_us":11.13,"p99_us":11.50,"max_us":14.67,"avg_pct":0.42,"p99_pct":0.43,"max_pct":0.55,"swaps":0,"ok":true,"error":""}
+19: TBENCH {"scenario":"note_1","rate":48000,"block":128,"blocks":1875,"budget_us":2666.67,"avg_us":22.18,"p99_us":25.12,"max_us":28.38,"avg_pct":0.83,"p99_pct":0.94,"max_pct":1.06,"swaps":0,"ok":true,"error":""}
+19: TBENCH {"scenario":"chord_8","rate":48000,"block":128,"blocks":1875,"budget_us":2666.67,"avg_us":49.14,"p99_us":52.79,"max_us":85.04,"avg_pct":1.84,"p99_pct":1.98,"max_pct":3.19,"swaps":0,"ok":true,"error":""}
+19: TBENCH {"scenario":"chord_8_unison_8","rate":48000,"block":128,"blocks":1875,"budget_us":2666.67,"avg_us":63.82,"p99_us":68.58,"max_us":85.29,"avg_pct":2.39,"p99_pct":2.57,"max_pct":3.20,"swaps":0,"ok":true,"error":""}
+19: TBENCH {"scenario":"chord_8_3osc_unison_8_fx","rate":48000,"block":128,"blocks":1875,"budget_us":2666.67,"avg_us":314.24,"p99_us":341.67,"max_us":383.58,"avg_pct":11.78,"p99_pct":12.81,"max_pct":14.38,"swaps":0,"ok":true,"error":""}
+19: TBENCH {"scenario":"chord_8_os_4x","rate":48000,"block":128,"blocks":1875,"budget_us":2666.67,"avg_us":90.61,"p99_us":108.62,"max_us":128.00,"avg_pct":3.40,"p99_pct":4.07,"max_pct":4.80,"swaps":0,"ok":true,"error":""}
+19: TBENCH {"scenario":"poly_16","rate":48000,"block":128,"blocks":1875,"budget_us":2666.67,"avg_us":87.40,"p99_us":95.75,"max_us":185.33,"avg_pct":3.28,"p99_pct":3.59,"max_pct":6.95,"swaps":0,"ok":true,"error":""}
+19: TBENCH {"scenario":"crossfade","rate":48000,"block":128,"blocks":120,"budget_us":2666.67,"avg_us":353.48,"p99_us":469.92,"max_us":538.12,"avg_pct":13.26,"p99_pct":17.62,"max_pct":20.18,"swaps":31,"ok":true,"error":""}
+19: TBENCH_MEMORY {"scenario":"silence","start_mib":115.84,"first_engine_mib":11.67,"marginal_engine_mib":111.95,"peak_growth_mib":123.62,"start_peak_mib":116.73}
+19: TBENCH_MEMORY {"scenario":"note_1","start_mib":115.84,"first_engine_mib":11.75,"marginal_engine_mib":115.23,"peak_growth_mib":126.98,"start_peak_mib":116.73}
+19: TBENCH_MEMORY {"scenario":"chord_8","start_mib":115.84,"first_engine_mib":11.75,"marginal_engine_mib":111.95,"peak_growth_mib":123.70,"start_peak_mib":116.73}
+19: TBENCH_MEMORY {"scenario":"chord_8_unison_8","start_mib":116.27,"first_engine_mib":102.75,"marginal_engine_mib":113.81,"peak_growth_mib":216.56,"start_peak_mib":117.14}
+19: TBENCH_MEMORY {"scenario":"chord_8_3osc_unison_8_fx","start_mib":118.80,"first_engine_mib":17.83,"marginal_engine_mib":111.84,"peak_growth_mib":129.67,"start_peak_mib":119.77}
+19: TBENCH_MEMORY {"scenario":"chord_8_os_4x","start_mib":119.34,"first_engine_mib":38.06,"marginal_engine_mib":119.73,"peak_growth_mib":157.80,"start_peak_mib":120.31}
+19: TBENCH_MEMORY {"scenario":"poly_16","start_mib":115.84,"first_engine_mib":113.42,"marginal_engine_mib":112.22,"peak_growth_mib":225.64,"start_peak_mib":116.73}
+19: TBENCH_GATES (information only; judged on macos-15 ARM64): G8 chord_8_3osc_unison_8_fx p99 at 48 kHz/128 = 12.8% (limit 50%), crossfade p99 = 17.6% (limit 75%); G9 largest first-engine resident growth = 113.4 MiB (provisional limit 128 MiB)
+1/1 Test #19: bench ............................   Passed   44.46 sec
+100% tests passed out of 1
+T-ARCH summary: macos-arm64-appleclang-kiss_fixed (kiss_fixed) vs linux-x86_64-clang-kiss_fixed (kiss_fixed): 346 renders compared, 0 could not be compared
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 32, "<=-60dBFS": 57, "<=-90dBFS": 3, "identical": 2, "investigate": 252}, "compared": 346, "problems": 0}
+T-ARCH summary: macos-arm64-appleclang-vdsp (vdsp) vs macos-arm64-appleclang-kiss_fixed (kiss_fixed): 346 renders compared, 0 could not be compared
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 293, "<=-60dBFS": 15, "<=-90dBFS": 30, "identical": 8, "investigate": 0}, "compared": 346, "problems": 0}
+T-ARCH summary: macos-arm64-appleclang-vdsp (vdsp) vs linux-x86_64-clang-kiss_fixed (kiss_fixed): 346 renders compared, 0 could not be compared
+TARCH_SUMMARY {"bands": {"<=-120dBFS": 33, "<=-60dBFS": 57, "<=-90dBFS": 2, "identical": 2, "investigate": 252}, "compared": 346, "problems": 0}
+[36;1mif cmp -s fx_chain.wav pkg_fx_chain.wav; then echo "package render identical to the tested build: yes"[0m
+[36;1melse echo "package render identical to the tested build: NO"; exit 1; fi[0m
+package render identical to the tested build: yes
+
+== job 161348013188: address and undefined-behaviour checks
+ 1/54 Test  #3: preset_linked ....................   Passed    3.59 sec
+ 2/54 Test  #2: preset_tier ......................   Passed    9.84 sec
+ 3/54 Test  #1: preset_validate ..................   Passed   16.53 sec
+ 4/54 Test  #6: preset_upgrade ...................***Skipped   1.17 sec
+ 5/54 Test  #7: fixture_reproducibility ..........***Skipped   0.97 sec
+ 6/54 Test  #4: preset_render ....................   Passed   15.41 sec
+ 7/54 Test  #8: preset_api .......................   Passed    0.87 sec
+ 8/54 Test #10: preset_primitives ................   Passed    0.14 sec
+ 9/54 Test #11: decimal_number ...................   Passed    0.58 sec
+10/54 Test #12: preset_engine_boundary ...........   Passed    0.09 sec
+11/54 Test  #9: preset_roundtrip .................   Passed   25.89 sec
+12/54 Test #14: preset_boundaries ................   Passed    8.56 sec
+13/54 Test #15: shim_unit ........................   Passed    0.19 sec
+14/54 Test #16: shim_no_file_access ..............***Skipped   0.06 sec
+15/54 Test  #5: preset_load ......................***Skipped  45.25 sec
+16/54 Test #17: fft_patch_kiss_fixed .............   Passed   19.12 sec
+17/54 Test #20: arch_conversions .................   Passed    0.12 sec
+18/54 Test #21: ring_storage .....................   Passed    1.30 sec
+19/54 Test #18: fft_patch_kiss_upstream ..........   Passed   19.53 sec
+20/54 Test #23: engine_link_smoke ................   Passed    0.32 sec
+21/54 Test #24: core_no_shim_leak ................   Passed    0.09 sec
+22/54 Test #25: no_shim_leak .....................   Passed    0.09 sec
+23/54 Test #26: verify_upstream ..................   Passed    0.51 sec
+24/54 Test #27: verify_upstream_negative .........   Passed    1.87 sec
+25/54 Test #28: symbol_scan ......................   Passed    3.79 sec
+26/54 Test #29: net_unshare ......................   Passed    0.96 sec
+27/54 Test #30: build_isolation ..................   Passed    2.93 sec
+28/54 Test #31: host_midi_mock ...................   Passed    0.62 sec
+29/54 Test #32: host_lifecycle ...................   Passed    1.30 sec
+30/54 Test #22: fft_vdsp .........................   Passed   21.04 sec
+31/54 Test #34: host_crossfade ...................   Passed    1.26 sec
+32/54 Test #33: host_timing ......................   Passed   17.38 sec
+33/54 Test #13: oscillator_wave_reuse ............   Passed  146.58 sec
+34/54 Test #37: host_retire ......................   Passed    2.63 sec
+35/54 Test #38: host_saturation ..................   Passed    1.30 sec
+36/54 Test #35: host_changeover ..................   Passed  120.61 sec
+37/54 Test #39: host_alloc .......................   Passed   53.17 sec
+38/54 Test #40: host_cycles ......................   Passed   10.54 sec
+39/54 Test #42: host_multi .......................   Passed    6.13 sec
+40/54 Test #43: host_multi_all ...................   Passed   19.49 sec
+41/54 Test #44: host_loaders .....................   Passed   10.28 sec
+42/54 Test #41: host_rapid_100 ...................   Passed   50.73 sec
+43/54 Test #46: host_multidet_small ..............   Passed   32.55 sec
+44/54 Test #48: render_formats ...................   Passed    0.18 sec
+45/54 Test #45: host_multidet ....................   Passed   45.77 sec
+46/54 Test #50: render_cli .......................   Passed   16.90 sec
+47/54 Test #49: render_fixtures ..................   Passed   19.74 sec
+48/54 Test #51: render_midi ......................   Passed    3.57 sec
+49/54 Test #36: host_changenotes .................   Passed  236.10 sec
+50/54 Test #54: fuzz_replay_preset_read ..........   Passed    0.88 sec
+51/54 Test #55: fuzz_replay_base64_lfo ...........   Passed    0.79 sec
+52/54 Test #52: render_det .......................   Passed  113.65 sec
+53/54 Test #53: fuzz_replay_preset ...............   Passed  183.68 sec
+54/54 Test #47: host_denorm ......................   Passed   16.05 sec
+100% tests passed out of 54
+
+== job 161348013210: thread check
+not run: The job was not acquired by Runner of type hosted even after multiple attempts

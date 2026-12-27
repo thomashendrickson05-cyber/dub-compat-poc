@@ -1,7 +1,7 @@
 # Final engine candidate: five improvements on one branch
 
 Branch `candidate/final-engine`, 2026-12-27. **Final candidate revision: `a28b8ee2d653bf24c3f501b1b025040f20403e25`.** Later commits change no engine code, only tools, the macOS workflow, documents and evidence.
-**A proposal for the owner, not adopted.** DUB MACHINE keeps using `7729997` until the owner approves another revision. No macOS run was done for it and no fuzzing.
+**A proposal for the owner, not adopted.** DUB MACHINE keeps using `7729997` until the owner approves another revision. One macOS run was done for it (below: not passed as a whole), no fuzzing.
 
 The candidate of 2026-12-26 (`3af24b9`, its last commit is `candidate/final-engine-checkpoint-1`) had four improvements. On 2026-12-27 the owner approved the fifth, the repair for very short notes. Everything below was
 **done again with it**; what is from the day before says so.
@@ -112,10 +112,32 @@ The change of preset scatters most: 115 to 164 for `7729997`, 52 to 63 for the c
 "Fast transform" is a build with FFTW, for measuring only. Apple's transform is a fast one too, so these two columns are the better guess for a Mac, not a
 prediction. The change of preset gains with both; the heavy sound gains much less with a fast transform. G9 has only 1 MiB of room there.
 
+## On Apple Silicon
+
+Run 52177824930, 2026-12-27, one start, GitHub's virtual Apple M1. **Not passed as a whole**, by the rules written down before it (`APPLE_SILICON_PLAN.md`). Evidence: `evidence/final-candidate/macos-52177824930/`.
+
+| | Result |
+|---|---|
+| Complete suite | passes: 54 of 54, 4 of them skipped as on every Mac. With them the changes of preset, short notes, no memory taken on the audio thread, 32 of 32 renders the same inside JUCE 8 |
+| Address and undefined-behaviour checks | pass, 54 of 54 (the same 4 skipped), no report |
+| Thread check | **not run**: GitHub had no machine. Clean on Linux |
+| Same sound as `7729997` on the same Mac | **gate failed: 2 of 373 presets differ**; 300 of 300 moving sounds are identical |
+| G8, heavy sound, limit 50 % | **not passed, not settled.** Same Mac in turn: `7729997` 58.1, 67.5, 81.7; candidate 54.9, 49.9, 81.4 (median 54.9). On the second Mac 12.8 for the candidate |
+| G8, change of preset, limit 75 % | below: 54.9, 58.2, 52.2; second Mac 17.6. `7729997`: 116.9, 113.1, 112.6 |
+| G9, first engine, limit 128 MiB | below: 108.9, 126.6, 102.9; second Mac 113.4. `7729997`: 99.0, 144.6, 158.6. The method scatters: memory left from the step before is used again and not counted |
+
+The first Mac was disturbed: single blocks of *silence* and of one note took five to seven times their time there. So its heavy-sound numbers say little about either engine.
+
+**The two presets** (`filter_m6_s2`, `filter_m6_s5`, the comb filter's two "negative flange" styles): the largest difference is 0.0000002 of full scale, 140 dB below the sound. Reproduced on Linux with Clang for ARM64: the same two differ,
+and 16 of 16 other settings of these two styles (139 to 149 dB below); 32 of 32 settings of the other four styles are identical. With reordering of arithmetic switched off in the compiler (`-fno-associative-math -ffp-contract=off`) both
+revisions are identical again. So it is rounding: patch 0010 changes the code next to that calculation, and under upstream's `-ffast-math` the compiler then groups it differently. It is no wrong read of the smaller buffer.
+The earlier emulated ARM64 comparison was built with GCC and could not show it.
+
 ## Open
 
-- **G8 and G9 are judged on Apple Silicon and stay failed** until a macOS run has shown otherwise. All numbers here are from Linux.
-- macOS ARM64: build, tests, bit identity, speed, memory. Prepared, not started: `APPLE_SILICON_PLAN.md`.
+- **G8 and G9 stay failed**: the heavy sound is not settled on a Mac, and the revision is not adopted.
+- The owner's decision about the rounding difference in two filter styles.
+- Thread check on macOS.
 - **T-FUZZ** (10,000,000 executions of `fuzz_preset`) was not started. It begins with zero on the revision that the owner approves. A part of it should run with
   `-DVCOMPAT_VERIFY_WAVE_REUSE=ON`: then a wrongly copied wave is a crash that the fuzzer finds.
 - A listening test of change 4.
@@ -125,4 +147,4 @@ prediction. The change of preset gains with both; the heavy sound gains much les
 
 ## Recommendation
 
-Use this revision as the final one, in this order: one macOS run with it (G8, G9, bit identity), a listening test, the owner's decision to adopt it, and only then the long fuzz test.
+Use this revision as the final one, in this order: the owner's decision about the two rounding differences, a listening test and a measurement on the owner's Mac, the owner's decision to adopt it, and only then the long fuzz test.

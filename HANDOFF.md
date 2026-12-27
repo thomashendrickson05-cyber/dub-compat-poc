@@ -12,8 +12,9 @@
   the repair for very short notes at a change of preset (both in `EngineHost`, `MidiAdapter`, `chunk_scheduler.h`; no vendored file).
 - The candidate before the repair is kept: branch `candidate/final-engine-checkpoint-1` (engine code `3af24b9`).
 - Results and limits: `docs/FINAL_CANDIDATE.md`; design: `docs/DESIGN.md` section 19; raw results: `docs/evidence/final-candidate/`.
-- **State: finished on Linux, not adopted.** G8 and G9 stay failed until a Mac has measured them.
-- **Next, only with the owner's approval:** the macOS run. `macos-arm64.yml` is prepared for it (started by hand only) and also builds `7729997` on
+- **State: finished on Linux, one macOS run done, not adopted.** Run 52177824930: suites and memory checks pass; the thread check got no machine; 2 of 373 presets differ from `7729997` by rounding, 140 dB down (cause proven), which fails the
+  written rule; the heavy sound of G8 is not settled. G8 and G9 stay failed.
+- **Next, the owner's decision** about the rounding difference; no further macOS run without approval. `macos-arm64.yml` was used for the run (started by hand only) and also builds `7729997` on
   the same Mac and compares sound, speed and memory; what decides is in `docs/APPLE_SILICON_PLAN.md`. Then a listening test, the decision to adopt
   the revision, then T-FUZZ. **Nobody starts the 10,000,000 executions before the owner has approved the final revision.** Runs on any other code do
   not count (47,685 exist for the pin; none for this one).

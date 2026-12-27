@@ -1,6 +1,6 @@
 # Checking the final candidate on Apple Silicon
 
-2026-12-27. **Prepared, not started.** Every run needs the owner's approval; the workflow has no automatic trigger. Revision to check: the engine code of `a28b8ee2d653bf24c3f501b1b025040f20403e25` on `candidate/final-engine`
+2026-12-27. **Started once, run 52177824930; the approval is used up.** Results: `FINAL_CANDIDATE.md`, "On Apple Silicon". The rules below are unchanged from before the run. Every run needs the owner's approval; the workflow has no automatic trigger. Revision to check: the engine code of `a28b8ee2d653bf24c3f501b1b025040f20403e25` on `candidate/final-engine`
 (later commits there are documents, tools and this workflow).
 
 ## How

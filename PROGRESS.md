@@ -1,5 +1,10 @@
 # Progress log (newest first)
 
+## 2026-12-27: first macOS run of the final candidate (52177824930): not passed as a whole
+
+Complete suite and address checks pass on Apple Silicon. Thread check not run (no machine). 371 of 373 presets and 300 of 300 moving sounds identical to `7729997`; two comb-filter presets differ by rounding, 140 dB down. Change of preset
+and memory below their limits, heavy sound not settled. Nothing adopted, G8 and G9 stay failed. Details: `docs/FINAL_CANDIDATE.md`.
+
 ## 2026-12-27: final engine candidate, revision `a28b8ee`, with the repair for short notes; not adopted
 
 The owner approved the repair for very short notes at a change of preset. It is in `candidate/final-engine` (`a28b8ee`), and everything was tested again. Results and limits: `docs/FINAL_CANDIDATE.md`. The state before is kept as
