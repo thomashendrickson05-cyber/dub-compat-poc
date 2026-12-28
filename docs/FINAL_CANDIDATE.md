@@ -133,10 +133,12 @@ and 16 of 16 other settings of these two styles (139 to 149 dB below); 32 of 32 
 revisions are identical again. So it is rounding: patch 0010 changes the code next to that calculation, and under upstream's `-ffast-math` the compiler then groups it differently. It is no wrong read of the smaller buffer.
 The earlier emulated ARM64 comparison was built with GCC and could not show it.
 
+**Accepted exception (owner, 2026-12-28), narrowly defined:** only the comb filter's two negative flange styles (model 6, styles 2 and 5), on ARM64, between `7729997` and `a28b8ee`, at the measured size of 138.6 to 149.2 dB below the signal, as long
+as the evidence above is kept. It is no general tolerance. These sounds are not bit-identical, and `compare_presets.py` stays strict and keeps listing them. Any other or larger difference is a fault.
+
 ## Open
 
 - **G8 and G9 stay failed**: the heavy sound is not settled on a Mac, and the revision is not adopted.
-- The owner's decision about the rounding difference in two filter styles.
 - Thread check on macOS.
 - **T-FUZZ** (10,000,000 executions of `fuzz_preset`) was not started. It begins with zero on the revision that the owner approves. A part of it should run with
   `-DVCOMPAT_VERIFY_WAVE_REUSE=ON`: then a wrongly copied wave is a crash that the fuzzer finds.
@@ -147,4 +149,4 @@ The earlier emulated ARM64 comparison was built with GCC and could not show it.
 
 ## Recommendation
 
-Use this revision as the final one, in this order: the owner's decision about the two rounding differences, a listening test and a measurement on the owner's Mac, the owner's decision to adopt it, and only then the long fuzz test.
+Use this revision as the final one, in this order: a listening test and a measurement on the owner's Mac, the owner's decision to adopt it, and only then the long fuzz test.

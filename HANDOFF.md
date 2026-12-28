@@ -14,7 +14,7 @@
 - Results and limits: `docs/FINAL_CANDIDATE.md`; design: `docs/DESIGN.md` section 19; raw results: `docs/evidence/final-candidate/`.
 - **State: finished on Linux, one macOS run done, not adopted.** Run 52177824930: suites and memory checks pass; the thread check got no machine; 2 of 373 presets differ from `7729997` by rounding, 140 dB down (cause proven), which fails the
   written rule; the heavy sound of G8 is not settled. G8 and G9 stay failed.
-- **Next, the owner's decision** about the rounding difference; no further macOS run without approval. `macos-arm64.yml` was used for the run (started by hand only) and also builds `7729997` on
+- **The owner accepted the rounding difference on 2026-12-28 as one narrow exception** (`docs/FINAL_CANDIDATE.md`); the comparison tools stay strict. No further macOS run without approval. `macos-arm64.yml` was used for the run (started by hand only) and also builds `7729997` on
   the same Mac and compares sound, speed and memory; what decides is in `docs/APPLE_SILICON_PLAN.md`. Then a listening test, the decision to adopt
   the revision, then T-FUZZ. **Nobody starts the 10,000,000 executions before the owner has approved the final revision.** Runs on any other code do
   not count (47,685 exist for the pin; none for this one).
